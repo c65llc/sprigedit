@@ -1,0 +1,48 @@
+/* Image edit popover for seamless "Visual" (rich) mode — ADR 0002: co-located
+ * CSS, `au-` prefix, tokens only. CM6's tooltip layer owns positioning (anchored
+ * below the image); this file owns the chrome. The root element IS the
+ * .cm-tooltip, so unset CM's default tooltip colours.
+ *
+ * Deliberately the same chrome as `link-popover.css` — same surface, border,
+ * shadow and field metrics — because it is the same idiom (edit the thing the
+ * caret is in) and the two should not read as different components. The only
+ * structural difference is that this one stacks two labelled rows. */
+
+.cm-tooltip.au-md-imgpop {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: var(--surface-raised);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  color: var(--ink);
+}
+
+.au-md-imgpop__row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.au-md-imgpop__label {
+  font-size: var(--fs-meta);
+  color: var(--ink-muted);
+}
+
+.au-md-imgpop__input {
+  width: 240px;
+  max-width: 60vw;
+  padding: 4px 6px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-meta);
+}
+.au-md-imgpop__input:focus {
+  outline: none;
+  border-color: var(--accent);
+}

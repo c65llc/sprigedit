@@ -1,0 +1,198 @@
+[
+  {
+    "name": "unchecked",
+    "source": "- [ ]",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "inserted": "a",
+    "expected": {
+      "newSource": "- [ ] a",
+      "selection": {
+        "start": 7,
+        "end": 7
+      }
+    }
+  },
+  {
+    "name": "checked",
+    "source": "- [X]",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "inserted": "日本",
+    "expected": {
+      "newSource": "- [X] 日本",
+      "selection": {
+        "start": 8,
+        "end": 8
+      }
+    }
+  },
+  {
+    "name": "star",
+    "source": "* [x]",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "inserted": "a",
+    "expected": {
+      "newSource": "* [x] a",
+      "selection": {
+        "start": 7,
+        "end": 7
+      }
+    }
+  },
+  {
+    "name": "plus",
+    "source": "+ [ ]",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "inserted": "a",
+    "expected": {
+      "newSource": "+ [ ] a",
+      "selection": {
+        "start": 7,
+        "end": 7
+      }
+    }
+  },
+  {
+    "name": "unicode prefix",
+    "source": "😀\n\n- [ ]",
+    "range": {
+      "start": 8,
+      "end": 8
+    },
+    "inserted": "🐦",
+    "expected": {
+      "newSource": "😀\n\n- [ ] 🐦",
+      "selection": {
+        "start": 10,
+        "end": 10
+      }
+    }
+  },
+  {
+    "name": "following line",
+    "source": "- [ ]\n- next",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "inserted": "label",
+    "expected": {
+      "newSource": "- [ ] label\n- next",
+      "selection": {
+        "start": 11,
+        "end": 11
+      }
+    }
+  },
+  {
+    "name": "already spaced",
+    "source": "- [ ] ",
+    "range": {
+      "start": 6,
+      "end": 6
+    },
+    "inserted": "a",
+    "expected": null
+  },
+  {
+    "name": "selection",
+    "source": "- [ ]",
+    "range": {
+      "start": 4,
+      "end": 5
+    },
+    "inserted": "a",
+    "expected": null
+  },
+  {
+    "name": "mid marker",
+    "source": "- [ ]",
+    "range": {
+      "start": 3,
+      "end": 3
+    },
+    "inserted": "a",
+    "expected": null
+  },
+  {
+    "name": "space",
+    "source": "- [ ]",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "inserted": " ",
+    "expected": null
+  },
+  {
+    "name": "newline",
+    "source": "- [ ]",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "inserted": "\n",
+    "expected": null
+  },
+  {
+    "name": "multiline",
+    "source": "- [ ]",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "inserted": "a\nb",
+    "expected": null
+  },
+  {
+    "name": "fence",
+    "source": "```\n- [ ]\n```",
+    "range": {
+      "start": 9,
+      "end": 9
+    },
+    "inserted": "a",
+    "expected": null
+  },
+  {
+    "name": "frontmatter",
+    "source": "---\n- [ ]\n---\n",
+    "range": {
+      "start": 9,
+      "end": 9
+    },
+    "inserted": "a",
+    "expected": null
+  },
+  {
+    "name": "plain bullet",
+    "source": "- text",
+    "range": {
+      "start": 6,
+      "end": 6
+    },
+    "inserted": "a",
+    "expected": null
+  },
+  {
+    "name": "invalid caret",
+    "source": "- [ ]",
+    "range": {
+      "start": 9,
+      "end": 9
+    },
+    "inserted": "a",
+    "expected": null
+  }
+]

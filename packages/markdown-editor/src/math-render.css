@@ -1,0 +1,94 @@
+/* Rendered TeX (design 014 · 3, wave 3).
+ *
+ * KaTeX's own stylesheet is loaded LAZILY, beside the runtime itself
+ * (`katex-loader.ts`) — a static `@import` here would fold its ~23KB and its
+ * whole `@font-face` table into every app's main stylesheet, so a document with
+ * no math would pay for the ones that do.
+ *
+ * What lives here is only what Daylight has an opinion about: the ink, the
+ * containment, and the failure strip. */
+
+.au-math {
+  color: var(--ink);
+}
+
+/* A display formula is CENTRED — the first of the design's two deltas from the
+ * 012 signature block. A formula has no reading direction to preserve; it is a
+ * single object, so half-committing to the page's left edge would be worse
+ * than not committing at all. */
+.au-math--block {
+  display: block;
+}
+.au-math--block .au-math__render {
+  display: block;
+  text-align: center;
+  /* Contained: a formula wider than the measure scrolls INSIDE ITSELF, and the
+   * page never widens (the 012 rule every unwrappable block obeys). */
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 4px 0;
+}
+
+/* Inline math sits on the prose baseline at text size, and the line's height
+ * does not change — that constraint is what makes inline math possible at all.
+ * KaTeX's own line-height would open the leading up, so it is pinned. */
+.au-math--inline {
+  display: inline;
+}
+.au-math--inline .au-math__render {
+  display: inline;
+}
+.au-math--inline .katex {
+  font-size: 1.02em;
+  line-height: 0;
+}
+
+/* The formula under the caret is tinted to show it is the caret's object —
+ * the same "this is what you are touching" the editor already speaks. */
+.au-math[data-caret='true'] .au-math__render {
+  background: var(--accent-tint);
+  border-radius: 3px;
+}
+
+/* Failure is WARN, never DANGER: a formula mid-typing is not an error, and
+ * `--danger` is reserved for destruction. One calm mono line naming the fault —
+ * the same treatment 012 gave the mermaid island's "couldn't render". */
+.au-math__fault {
+  display: block;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 5px;
+  background: var(--warn-wash);
+  color: var(--warn-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+}
+.au-math--inline .au-math__fault {
+  display: none; /* an inline formula has no room for a strip; it just dims */
+}
+.au-math__fault[hidden] {
+  display: none;
+}
+
+/* A block that has NEVER parsed has no render to hold, so it shows its own TeX
+ * in mono at the block's own width. Raw text, contained — not a broken
+ * graphic. */
+.au-math[data-state='fault'] .au-math__render:not(:has(.katex)) {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  text-align: left;
+  white-space: pre-wrap;
+}
+
+/* The render transitions its opacity, not its height: dimming a stale formula
+ * should read as "this is last known good", never as movement. */
+.au-math__render {
+  transition: opacity 120ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .au-math__render {
+    transition: none;
+  }
+}

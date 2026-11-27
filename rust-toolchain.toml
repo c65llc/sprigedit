@@ -1,0 +1,7 @@
+[toolchain]
+channel = "1.99.0"
+# Components the CI gates need (fmt/clippy), so a fresh runner provisions them
+# when `rustup show` installs this toolchain.
+components = ["rustfmt", "clippy"]
+# wasm32-unknown-unknown is the web binding's target (wasm-pack, `make wasm-editor`).
+targets = ["wasm32-unknown-unknown"]

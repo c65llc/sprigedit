@@ -1,0 +1,5382 @@
+[
+  {
+    "name": "segment: a single paragraph",
+    "op": "segment",
+    "source": "hello world",
+    "expect": [
+      {
+        "sourceRange": {
+          "start": 0,
+          "end": 11
+        },
+        "kind": "paragraph"
+      }
+    ]
+  },
+  {
+    "name": "segment: an HTML comment across blank lines is one block (#3212)",
+    "op": "segment",
+    "source": "a\n\n<!-- h\n\nS\n-->\n\nb",
+    "expect": [
+      {
+        "sourceRange": {
+          "start": 0,
+          "end": 1
+        },
+        "kind": "paragraph"
+      },
+      {
+        "sourceRange": {
+          "start": 3,
+          "end": 16
+        },
+        "kind": "paragraph"
+      },
+      {
+        "sourceRange": {
+          "start": 18,
+          "end": 19
+        },
+        "kind": "paragraph"
+      }
+    ]
+  },
+  {
+    "name": "segment: heading then paragraph split on a blank line",
+    "op": "segment",
+    "source": "# Title\n\nbody",
+    "expect": [
+      {
+        "sourceRange": {
+          "start": 0,
+          "end": 7
+        },
+        "kind": "heading"
+      },
+      {
+        "sourceRange": {
+          "start": 9,
+          "end": 13
+        },
+        "kind": "paragraph"
+      }
+    ]
+  },
+  {
+    "name": "segment: fenced code absorbs a # line (inert) as one block",
+    "op": "segment",
+    "source": "```\n# x\n```",
+    "expect": [
+      {
+        "sourceRange": {
+          "start": 0,
+          "end": 11
+        },
+        "kind": "code"
+      }
+    ]
+  },
+  {
+    "name": "segment: nested bullet list is one block",
+    "op": "segment",
+    "source": "- a\n  - b",
+    "expect": [
+      {
+        "sourceRange": {
+          "start": 0,
+          "end": 9
+        },
+        "kind": "list"
+      }
+    ]
+  },
+  {
+    "name": "segment: ordered list is one block",
+    "op": "segment",
+    "source": "1. a\n2. b",
+    "expect": [
+      {
+        "sourceRange": {
+          "start": 0,
+          "end": 9
+        },
+        "kind": "list"
+      }
+    ]
+  },
+  {
+    "name": "segment: GFM table is one block",
+    "op": "segment",
+    "source": "| a | b |\n| - | - |\n| 1 | 2 |",
+    "expect": [
+      {
+        "sourceRange": {
+          "start": 0,
+          "end": 29
+        },
+        "kind": "table"
+      }
+    ]
+  },
+  {
+    "name": "segment: a # without a space is not a heading",
+    "op": "segment",
+    "source": "#tag here",
+    "expect": [
+      {
+        "sourceRange": {
+          "start": 0,
+          "end": 9
+        },
+        "kind": "paragraph"
+      }
+    ]
+  },
+  {
+    "name": "segment: a blockquote is its own kind (#1015)",
+    "op": "segment",
+    "source": "> quoted",
+    "expect": [
+      {
+        "sourceRange": {
+          "start": 0,
+          "end": 8
+        },
+        "kind": "quote"
+      }
+    ]
+  },
+  {
+    "name": "segment: a blockquote absorbs a lazy continuation line (#1015)",
+    "op": "segment",
+    "source": "> quoted\nlazy line",
+    "expect": [
+      {
+        "sourceRange": {
+          "start": 0,
+          "end": 18
+        },
+        "kind": "quote"
+      }
+    ]
+  },
+  {
+    "name": "segment: a blockquote interrupts adjacent prose, no blank line (#1015)",
+    "op": "segment",
+    "source": "prose\n> quoted",
+    "expect": [
+      {
+        "sourceRange": {
+          "start": 0,
+          "end": 5
+        },
+        "kind": "paragraph"
+      },
+      {
+        "sourceRange": {
+          "start": 6,
+          "end": 14
+        },
+        "kind": "quote"
+      }
+    ]
+  },
+  {
+    "name": "offsetMap: ATX heading prefix collapses to zero width",
+    "op": "offsetMap",
+    "source": "## Hi",
+    "visual": "Hi"
+  },
+  {
+    "name": "offsetMap: bold delimiters collapse",
+    "op": "offsetMap",
+    "source": "a **b** c",
+    "visual": "a b c"
+  },
+  {
+    "name": "offsetMap: italic delimiters collapse",
+    "op": "offsetMap",
+    "source": "*hi*",
+    "visual": "hi"
+  },
+  {
+    "name": "offsetMap: strike delimiters collapse",
+    "op": "offsetMap",
+    "source": "~~no~~",
+    "visual": "no"
+  },
+  {
+    "name": "offsetMap: a link shows only its text",
+    "op": "offsetMap",
+    "source": "[text](url)",
+    "visual": "text"
+  },
+  {
+    "name": "offsetMap: a link inside surrounding prose",
+    "op": "offsetMap",
+    "source": "see [GH](http://x) now",
+    "visual": "see GH now"
+  },
+  {
+    "name": "offsetMap: heading prefix and bold combine",
+    "op": "offsetMap",
+    "source": "# **Hi**",
+    "visual": "Hi"
+  },
+  {
+    "name": "offsetMap: code content is inert (no collapse)",
+    "op": "offsetMap",
+    "source": "```\n**x**\n```",
+    "visual": "```\n**x**\n```"
+  },
+  {
+    "name": "offsetMap: plain text round-trips unchanged",
+    "op": "offsetMap",
+    "source": "plain text",
+    "visual": "plain text"
+  },
+  {
+    "name": "offsetMap: an unmatched asterisk stays visible",
+    "op": "offsetMap",
+    "source": "2 * 3 = 6",
+    "visual": "2 * 3 = 6"
+  },
+  {
+    "name": "offsetMap: space-flanked asterisks are not emphasis (#1134)",
+    "op": "offsetMap",
+    "source": "a * b * c",
+    "visual": "a * b * c"
+  },
+  {
+    "name": "offsetMap: a valid single-star emphasis still collapses",
+    "op": "offsetMap",
+    "source": "a *b* c",
+    "visual": "a b c"
+  },
+  {
+    "name": "offsetMap: space-flanked tildes are not strikethrough",
+    "op": "offsetMap",
+    "source": "a ~~ b ~~ c",
+    "visual": "a ~~ b ~~ c"
+  },
+  {
+    "name": "offsetMap: emphasis nested inside bold collapses",
+    "op": "offsetMap",
+    "source": "**a *b* c**",
+    "visual": "a b c"
+  },
+  {
+    "name": "offsetMap: emphasis does not straddle a link boundary",
+    "op": "offsetMap",
+    "source": "*a [b*](c)",
+    "visual": "*a b*"
+  },
+  {
+    "name": "toggleInline: wrap a partial selection in bold",
+    "op": "toggleInline",
+    "source": "hello",
+    "range": {
+      "start": 1,
+      "end": 4
+    },
+    "mark": "bold",
+    "expectSource": "h**ell**o",
+    "expectSelection": {
+      "start": 3,
+      "end": 6
+    }
+  },
+  {
+    "name": "toggleInline: removing bold across the existing marks",
+    "op": "toggleInline",
+    "source": "h**ell**o",
+    "range": {
+      "start": 3,
+      "end": 6
+    },
+    "mark": "bold",
+    "expectSource": "hello",
+    "expectSelection": {
+      "start": 1,
+      "end": 4
+    }
+  },
+  {
+    "name": "toggleInline: wrap a whole block in bold",
+    "op": "toggleInline",
+    "source": "done",
+    "range": {
+      "start": 0,
+      "end": 4
+    },
+    "mark": "bold",
+    "expectSource": "**done**",
+    "expectSelection": {
+      "start": 2,
+      "end": 6
+    }
+  },
+  {
+    "name": "toggleInline: italic uses single-star delimiters",
+    "op": "toggleInline",
+    "source": "ab",
+    "range": {
+      "start": 0,
+      "end": 2
+    },
+    "mark": "italic",
+    "expectSource": "*ab*",
+    "expectSelection": {
+      "start": 1,
+      "end": 3
+    }
+  },
+  {
+    "name": "toggleInline: strike uses tilde delimiters",
+    "op": "toggleInline",
+    "source": "ab",
+    "range": {
+      "start": 0,
+      "end": 2
+    },
+    "mark": "strike",
+    "expectSource": "~~ab~~",
+    "expectSelection": {
+      "start": 2,
+      "end": 4
+    }
+  },
+  {
+    "name": "toggleInline: wrap a selection in inline code",
+    "op": "toggleInline",
+    "source": "use the api here",
+    "range": {
+      "start": 8,
+      "end": 11
+    },
+    "mark": "code",
+    "expectSource": "use the `api` here",
+    "expectSelection": {
+      "start": 9,
+      "end": 12
+    }
+  },
+  {
+    "name": "toggleInline: removing inline code across the existing backticks",
+    "op": "toggleInline",
+    "source": "use the `api` here",
+    "range": {
+      "start": 9,
+      "end": 12
+    },
+    "mark": "code",
+    "expectSource": "use the api here",
+    "expectSelection": {
+      "start": 8,
+      "end": 11
+    }
+  },
+  {
+    "name": "toggleInline: caret-only inline code inserts an empty pair",
+    "op": "toggleInline",
+    "source": "ab",
+    "range": {
+      "start": 1,
+      "end": 1
+    },
+    "mark": "code",
+    "expectSource": "a``b",
+    "expectSelection": {
+      "start": 2,
+      "end": 2
+    }
+  },
+  {
+    "name": "toggleInline: inline code out-of-range clamps",
+    "op": "toggleInline",
+    "source": "x",
+    "range": {
+      "start": 5,
+      "end": 9
+    },
+    "mark": "code",
+    "expectSource": "x``",
+    "expectSelection": {
+      "start": 2,
+      "end": 2
+    }
+  },
+  {
+    "name": "highlightSpans: a plain paragraph is one bodyText span",
+    "op": "highlightSpans",
+    "source": "hello world",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 11
+        },
+        "kind": "bodyText"
+      }
+    ]
+  },
+  {
+    "name": "highlightSpans: an empty document yields no spans",
+    "op": "highlightSpans",
+    "source": "",
+    "expect": []
+  },
+  {
+    "name": "highlightSpans: ATX heading splits marker and leveled text",
+    "op": "highlightSpans",
+    "source": "# Title",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 2
+        },
+        "kind": "headingMarker"
+      },
+      {
+        "range": {
+          "start": 2,
+          "end": 7
+        },
+        "kind": "headingText",
+        "headingLevel": 1
+      }
+    ]
+  },
+  {
+    "name": "highlightSpans: heading levels 3 and 6 carry their level",
+    "op": "highlightSpans",
+    "source": "### Three\n###### Six",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 4
+        },
+        "kind": "headingMarker"
+      },
+      {
+        "range": {
+          "start": 4,
+          "end": 9
+        },
+        "kind": "headingText",
+        "headingLevel": 3
+      },
+      {
+        "range": {
+          "start": 9,
+          "end": 10
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 10,
+          "end": 17
+        },
+        "kind": "headingMarker"
+      },
+      {
+        "range": {
+          "start": 17,
+          "end": 20
+        },
+        "kind": "headingText",
+        "headingLevel": 6
+      }
+    ]
+  },
+  {
+    "name": "highlightSpans: a leading #tag is a hashtag run, not a heading",
+    "op": "highlightSpans",
+    "source": "#tag here",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 4
+        },
+        "kind": "hashtag"
+      },
+      {
+        "range": {
+          "start": 4,
+          "end": 9
+        },
+        "kind": "bodyText"
+      }
+    ]
+  },
+  {
+    "name": "highlightSpans: a mid-line #tag at a word boundary; C# is not a tag",
+    "op": "highlightSpans",
+    "source": "C# vs #life",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 6
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 6,
+          "end": 11
+        },
+        "kind": "hashtag"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: a #tag copies verbatim as a hashtag run",
+    "op": "richProjection",
+    "source": "see #life",
+    "expect": [
+      {
+        "kind": "copied",
+        "class": "plain",
+        "text": "see "
+      },
+      {
+        "kind": "copied",
+        "class": "hashtag",
+        "text": "#life"
+      }
+    ]
+  },
+  {
+    "name": "highlightSpans: bold delimiters and content inside prose",
+    "op": "highlightSpans",
+    "source": "a **b** c",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 2
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 2,
+          "end": 4
+        },
+        "kind": "boldDelimiter"
+      },
+      {
+        "range": {
+          "start": 4,
+          "end": 5
+        },
+        "kind": "boldContent"
+      },
+      {
+        "range": {
+          "start": 5,
+          "end": 7
+        },
+        "kind": "boldDelimiter"
+      },
+      {
+        "range": {
+          "start": 7,
+          "end": 9
+        },
+        "kind": "bodyText"
+      }
+    ]
+  },
+  {
+    "name": "highlightSpans: italic and bold coexist on one line",
+    "op": "highlightSpans",
+    "source": "*i* and **b**",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 1
+        },
+        "kind": "italicDelimiter"
+      },
+      {
+        "range": {
+          "start": 1,
+          "end": 2
+        },
+        "kind": "italicContent"
+      },
+      {
+        "range": {
+          "start": 2,
+          "end": 3
+        },
+        "kind": "italicDelimiter"
+      },
+      {
+        "range": {
+          "start": 3,
+          "end": 8
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 8,
+          "end": 10
+        },
+        "kind": "boldDelimiter"
+      },
+      {
+        "range": {
+          "start": 10,
+          "end": 11
+        },
+        "kind": "boldContent"
+      },
+      {
+        "range": {
+          "start": 11,
+          "end": 13
+        },
+        "kind": "boldDelimiter"
+      }
+    ]
+  },
+  {
+    "name": "highlightSpans: bold nested in a heading keeps the level on the gaps",
+    "op": "highlightSpans",
+    "source": "# A **bold** heading",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 2
+        },
+        "kind": "headingMarker"
+      },
+      {
+        "range": {
+          "start": 2,
+          "end": 4
+        },
+        "kind": "headingText",
+        "headingLevel": 1
+      },
+      {
+        "range": {
+          "start": 4,
+          "end": 6
+        },
+        "kind": "boldDelimiter"
+      },
+      {
+        "range": {
+          "start": 6,
+          "end": 10
+        },
+        "kind": "boldContent"
+      },
+      {
+        "range": {
+          "start": 10,
+          "end": 12
+        },
+        "kind": "boldDelimiter"
+      },
+      {
+        "range": {
+          "start": 12,
+          "end": 20
+        },
+        "kind": "headingText",
+        "headingLevel": 1
+      }
+    ]
+  },
+  {
+    "name": "highlightSpans: strike delimiters and content are classified",
+    "op": "highlightSpans",
+    "source": "x ~~gone~~ y",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 2
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 2,
+          "end": 4
+        },
+        "kind": "strikeDelimiter"
+      },
+      {
+        "range": {
+          "start": 4,
+          "end": 8
+        },
+        "kind": "strikeContent"
+      },
+      {
+        "range": {
+          "start": 8,
+          "end": 10
+        },
+        "kind": "strikeDelimiter"
+      },
+      {
+        "range": {
+          "start": 10,
+          "end": 12
+        },
+        "kind": "bodyText"
+      }
+    ]
+  },
+  {
+    "name": "highlightSpans: a link splits brackets, text and url",
+    "op": "highlightSpans",
+    "source": "see [GH](http://x) now",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 4
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 4,
+          "end": 5
+        },
+        "kind": "linkBracket"
+      },
+      {
+        "range": {
+          "start": 5,
+          "end": 7
+        },
+        "kind": "linkText"
+      },
+      {
+        "range": {
+          "start": 7,
+          "end": 9
+        },
+        "kind": "linkBracket"
+      },
+      {
+        "range": {
+          "start": 9,
+          "end": 17
+        },
+        "kind": "linkUrl"
+      },
+      {
+        "range": {
+          "start": 17,
+          "end": 18
+        },
+        "kind": "linkBracket"
+      },
+      {
+        "range": {
+          "start": 18,
+          "end": 22
+        },
+        "kind": "bodyText"
+      }
+    ]
+  },
+  {
+    "name": "highlightSpans: inline code splits delimiters and content",
+    "op": "highlightSpans",
+    "source": "use `f()` now",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 4
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 4,
+          "end": 5
+        },
+        "kind": "inlineCodeDelimiter"
+      },
+      {
+        "range": {
+          "start": 5,
+          "end": 8
+        },
+        "kind": "codeContent"
+      },
+      {
+        "range": {
+          "start": 8,
+          "end": 9
+        },
+        "kind": "inlineCodeDelimiter"
+      },
+      {
+        "range": {
+          "start": 9,
+          "end": 13
+        },
+        "kind": "bodyText"
+      }
+    ]
+  },
+  {
+    "name": "highlightSpans: greedy backtick matching pairs distant backticks (TrellisEdit fidelity)",
+    "op": "highlightSpans",
+    "source": "`` then `x`",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 1
+        },
+        "kind": "inlineCodeDelimiter"
+      },
+      {
+        "range": {
+          "start": 1,
+          "end": 8
+        },
+        "kind": "codeContent"
+      },
+      {
+        "range": {
+          "start": 8,
+          "end": 9
+        },
+        "kind": "inlineCodeDelimiter"
+      },
+      {
+        "range": {
+          "start": 9,
+          "end": 11
+        },
+        "kind": "bodyText"
+      }
+    ]
+  },
+  {
+    "name": "highlightSpans: fenced code with a language tag — one content span owning interior newlines",
+    "op": "highlightSpans",
+    "source": "```rust\nfn main() {}\n```",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 7
+        },
+        "kind": "codeFence"
+      },
+      {
+        "range": {
+          "start": 7,
+          "end": 21
+        },
+        "kind": "codeContent"
+      },
+      {
+        "range": {
+          "start": 21,
+          "end": 24
+        },
+        "kind": "codeFence"
+      }
+    ]
+  },
+  {
+    "name": "highlightSpans: tilde fence without a language tag",
+    "op": "highlightSpans",
+    "source": "~~~\ncode\n~~~",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 3
+        },
+        "kind": "codeFence"
+      },
+      {
+        "range": {
+          "start": 3,
+          "end": 9
+        },
+        "kind": "codeContent"
+      },
+      {
+        "range": {
+          "start": 9,
+          "end": 12
+        },
+        "kind": "codeFence"
+      }
+    ]
+  },
+  {
+    "name": "highlightSpans: an unterminated fence runs to end of document",
+    "op": "highlightSpans",
+    "source": "```js\nlet x = 1;",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 5
+        },
+        "kind": "codeFence"
+      },
+      {
+        "range": {
+          "start": 5,
+          "end": 16
+        },
+        "kind": "codeContent"
+      }
+    ]
+  },
+  {
+    "name": "highlightSpans: a longer fence line closes the fence (blocks.rs is_fence parity)",
+    "op": "highlightSpans",
+    "source": "```\ncode\n````\nafter",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 3
+        },
+        "kind": "codeFence"
+      },
+      {
+        "range": {
+          "start": 3,
+          "end": 9
+        },
+        "kind": "codeContent"
+      },
+      {
+        "range": {
+          "start": 9,
+          "end": 13
+        },
+        "kind": "codeFence"
+      },
+      {
+        "range": {
+          "start": 13,
+          "end": 14
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 14,
+          "end": 19
+        },
+        "kind": "bodyText"
+      }
+    ]
+  },
+  {
+    "name": "highlightSpans: bullet + ordered markers; an indented continuation is body text",
+    "op": "highlightSpans",
+    "source": "- a\n1. b\n  cont",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 2
+        },
+        "kind": "listMarker"
+      },
+      {
+        "range": {
+          "start": 2,
+          "end": 3
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 3,
+          "end": 4
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 4,
+          "end": 7
+        },
+        "kind": "listMarker"
+      },
+      {
+        "range": {
+          "start": 7,
+          "end": 8
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 8,
+          "end": 9
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 9,
+          "end": 15
+        },
+        "kind": "bodyText"
+      }
+    ]
+  },
+  {
+    "name": "highlightSpans: block quote splits marker and text",
+    "op": "highlightSpans",
+    "source": "> quoted text",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 2
+        },
+        "kind": "quoteMarker"
+      },
+      {
+        "range": {
+          "start": 2,
+          "end": 13
+        },
+        "kind": "quoteText"
+      }
+    ]
+  },
+  {
+    "name": "highlightSpans: inline grammars descend into a block quote (#2224)",
+    "op": "highlightSpans",
+    "source": "> see [[home]]",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 2
+        },
+        "kind": "quoteMarker"
+      },
+      {
+        "range": {
+          "start": 2,
+          "end": 6
+        },
+        "kind": "quoteText"
+      },
+      {
+        "range": {
+          "start": 6,
+          "end": 8
+        },
+        "kind": "wikilinkBracket"
+      },
+      {
+        "range": {
+          "start": 8,
+          "end": 12
+        },
+        "kind": "wikilinkTarget"
+      },
+      {
+        "range": {
+          "start": 12,
+          "end": 14
+        },
+        "kind": "wikilinkBracket"
+      }
+    ]
+  },
+  {
+    "name": "highlightSpans: inline grammars descend into a table cell, wikilink pipe is not a boundary (#2224)",
+    "op": "highlightSpans",
+    "source": "| a | [[home]] |",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 1
+        },
+        "kind": "tablePipe"
+      },
+      {
+        "range": {
+          "start": 1,
+          "end": 4
+        },
+        "kind": "tableCell"
+      },
+      {
+        "range": {
+          "start": 4,
+          "end": 5
+        },
+        "kind": "tablePipe"
+      },
+      {
+        "range": {
+          "start": 5,
+          "end": 6
+        },
+        "kind": "tableCell"
+      },
+      {
+        "range": {
+          "start": 6,
+          "end": 8
+        },
+        "kind": "wikilinkBracket"
+      },
+      {
+        "range": {
+          "start": 8,
+          "end": 12
+        },
+        "kind": "wikilinkTarget"
+      },
+      {
+        "range": {
+          "start": 12,
+          "end": 14
+        },
+        "kind": "wikilinkBracket"
+      },
+      {
+        "range": {
+          "start": 14,
+          "end": 15
+        },
+        "kind": "tableCell"
+      },
+      {
+        "range": {
+          "start": 15,
+          "end": 16
+        },
+        "kind": "tablePipe"
+      }
+    ]
+  },
+  {
+    "name": "highlightSpans: table — header cells above the separator, body cells below",
+    "op": "highlightSpans",
+    "source": "| H1 | H2 |\n| -- | -- |\n| C1 | C2 |",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 1
+        },
+        "kind": "tablePipe"
+      },
+      {
+        "range": {
+          "start": 1,
+          "end": 5
+        },
+        "kind": "tableHeaderCell"
+      },
+      {
+        "range": {
+          "start": 5,
+          "end": 6
+        },
+        "kind": "tablePipe"
+      },
+      {
+        "range": {
+          "start": 6,
+          "end": 10
+        },
+        "kind": "tableHeaderCell"
+      },
+      {
+        "range": {
+          "start": 10,
+          "end": 11
+        },
+        "kind": "tablePipe"
+      },
+      {
+        "range": {
+          "start": 11,
+          "end": 12
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 12,
+          "end": 23
+        },
+        "kind": "tableSeparator"
+      },
+      {
+        "range": {
+          "start": 23,
+          "end": 24
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 24,
+          "end": 25
+        },
+        "kind": "tablePipe"
+      },
+      {
+        "range": {
+          "start": 25,
+          "end": 29
+        },
+        "kind": "tableCell"
+      },
+      {
+        "range": {
+          "start": 29,
+          "end": 30
+        },
+        "kind": "tablePipe"
+      },
+      {
+        "range": {
+          "start": 30,
+          "end": 34
+        },
+        "kind": "tableCell"
+      },
+      {
+        "range": {
+          "start": 34,
+          "end": 35
+        },
+        "kind": "tablePipe"
+      }
+    ]
+  },
+  {
+    "name": "highlightSpans: a horizontal rule, with its trailing newline as body text",
+    "op": "highlightSpans",
+    "source": "---\n",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 3
+        },
+        "kind": "horizontalRule"
+      },
+      {
+        "range": {
+          "start": 3,
+          "end": 4
+        },
+        "kind": "bodyText"
+      }
+    ]
+  },
+  {
+    "name": "highlightSpans: whitespace-only lines are body text (full coverage)",
+    "op": "highlightSpans",
+    "source": "a\n   \nb",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 1
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 1,
+          "end": 2
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 2,
+          "end": 5
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 5,
+          "end": 6
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 6,
+          "end": 7
+        },
+        "kind": "bodyText"
+      }
+    ]
+  },
+  {
+    "name": "highlightSpans: offsets are characters, not bytes (astral emoji counts as one)",
+    "op": "highlightSpans",
+    "source": "# 💡 idea",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 2
+        },
+        "kind": "headingMarker"
+      },
+      {
+        "range": {
+          "start": 2,
+          "end": 8
+        },
+        "kind": "headingText",
+        "headingLevel": 1
+      }
+    ]
+  },
+  {
+    "name": "highlightSpans: mixed document — every class appears and coverage is total",
+    "op": "highlightSpans",
+    "source": "# Title\n\nSome **bold** text.\n\n```\ncode\n```\n\n> quote\n\n- item `c`\n\n| a | b |\n| - | - |\n| 1 | 2 |\n\n---\n",
+    "expect": [
+      {
+        "range": {
+          "start": 0,
+          "end": 2
+        },
+        "kind": "headingMarker"
+      },
+      {
+        "range": {
+          "start": 2,
+          "end": 7
+        },
+        "kind": "headingText",
+        "headingLevel": 1
+      },
+      {
+        "range": {
+          "start": 7,
+          "end": 8
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 8,
+          "end": 9
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 9,
+          "end": 14
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 14,
+          "end": 16
+        },
+        "kind": "boldDelimiter"
+      },
+      {
+        "range": {
+          "start": 16,
+          "end": 20
+        },
+        "kind": "boldContent"
+      },
+      {
+        "range": {
+          "start": 20,
+          "end": 22
+        },
+        "kind": "boldDelimiter"
+      },
+      {
+        "range": {
+          "start": 22,
+          "end": 28
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 28,
+          "end": 29
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 29,
+          "end": 30
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 30,
+          "end": 33
+        },
+        "kind": "codeFence"
+      },
+      {
+        "range": {
+          "start": 33,
+          "end": 39
+        },
+        "kind": "codeContent"
+      },
+      {
+        "range": {
+          "start": 39,
+          "end": 42
+        },
+        "kind": "codeFence"
+      },
+      {
+        "range": {
+          "start": 42,
+          "end": 43
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 43,
+          "end": 44
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 44,
+          "end": 46
+        },
+        "kind": "quoteMarker"
+      },
+      {
+        "range": {
+          "start": 46,
+          "end": 51
+        },
+        "kind": "quoteText"
+      },
+      {
+        "range": {
+          "start": 51,
+          "end": 52
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 52,
+          "end": 53
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 53,
+          "end": 55
+        },
+        "kind": "listMarker"
+      },
+      {
+        "range": {
+          "start": 55,
+          "end": 60
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 60,
+          "end": 61
+        },
+        "kind": "inlineCodeDelimiter"
+      },
+      {
+        "range": {
+          "start": 61,
+          "end": 62
+        },
+        "kind": "codeContent"
+      },
+      {
+        "range": {
+          "start": 62,
+          "end": 63
+        },
+        "kind": "inlineCodeDelimiter"
+      },
+      {
+        "range": {
+          "start": 63,
+          "end": 64
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 64,
+          "end": 65
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 65,
+          "end": 66
+        },
+        "kind": "tablePipe"
+      },
+      {
+        "range": {
+          "start": 66,
+          "end": 69
+        },
+        "kind": "tableHeaderCell"
+      },
+      {
+        "range": {
+          "start": 69,
+          "end": 70
+        },
+        "kind": "tablePipe"
+      },
+      {
+        "range": {
+          "start": 70,
+          "end": 73
+        },
+        "kind": "tableHeaderCell"
+      },
+      {
+        "range": {
+          "start": 73,
+          "end": 74
+        },
+        "kind": "tablePipe"
+      },
+      {
+        "range": {
+          "start": 74,
+          "end": 75
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 75,
+          "end": 84
+        },
+        "kind": "tableSeparator"
+      },
+      {
+        "range": {
+          "start": 84,
+          "end": 85
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 85,
+          "end": 86
+        },
+        "kind": "tablePipe"
+      },
+      {
+        "range": {
+          "start": 86,
+          "end": 89
+        },
+        "kind": "tableCell"
+      },
+      {
+        "range": {
+          "start": 89,
+          "end": 90
+        },
+        "kind": "tablePipe"
+      },
+      {
+        "range": {
+          "start": 90,
+          "end": 93
+        },
+        "kind": "tableCell"
+      },
+      {
+        "range": {
+          "start": 93,
+          "end": 94
+        },
+        "kind": "tablePipe"
+      },
+      {
+        "range": {
+          "start": 94,
+          "end": 95
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 95,
+          "end": 96
+        },
+        "kind": "bodyText"
+      },
+      {
+        "range": {
+          "start": 96,
+          "end": 99
+        },
+        "kind": "horizontalRule"
+      },
+      {
+        "range": {
+          "start": 99,
+          "end": 100
+        },
+        "kind": "bodyText"
+      }
+    ]
+  },
+  {
+    "name": "selectionContext: bold active inside the content",
+    "op": "selectionContext",
+    "source": "a **b** c",
+    "range": {
+      "start": 4,
+      "end": 5
+    },
+    "expect": {
+      "bold": true,
+      "italic": false,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": false,
+      "headingLevel": 0,
+      "inBlockQuote": false,
+      "inCodeFence": false,
+      "listKind": "none"
+    }
+  },
+  {
+    "name": "selectionContext: bold active when exactly bracketed",
+    "op": "selectionContext",
+    "source": "**bold**",
+    "range": {
+      "start": 2,
+      "end": 6
+    },
+    "expect": {
+      "bold": true,
+      "italic": false,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": false,
+      "headingLevel": 0,
+      "inBlockQuote": false,
+      "inCodeFence": false,
+      "listKind": "none"
+    }
+  },
+  {
+    "name": "selectionContext: selecting the delimiters too is not active",
+    "op": "selectionContext",
+    "source": "**bold**",
+    "range": {
+      "start": 0,
+      "end": 8
+    },
+    "expect": {
+      "bold": false,
+      "italic": false,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": false,
+      "headingLevel": 0,
+      "inBlockQuote": false,
+      "inCodeFence": false,
+      "listKind": "none"
+    }
+  },
+  {
+    "name": "selectionContext: italic active",
+    "op": "selectionContext",
+    "source": "*i*",
+    "range": {
+      "start": 1,
+      "end": 2
+    },
+    "expect": {
+      "bold": false,
+      "italic": true,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": false,
+      "headingLevel": 0,
+      "inBlockQuote": false,
+      "inCodeFence": false,
+      "listKind": "none"
+    }
+  },
+  {
+    "name": "selectionContext: triple-star is bold and italic",
+    "op": "selectionContext",
+    "source": "***x***",
+    "range": {
+      "start": 3,
+      "end": 4
+    },
+    "expect": {
+      "bold": true,
+      "italic": true,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": false,
+      "headingLevel": 0,
+      "inBlockQuote": false,
+      "inCodeFence": false,
+      "listKind": "none"
+    }
+  },
+  {
+    "name": "selectionContext: strike active",
+    "op": "selectionContext",
+    "source": "~~s~~",
+    "range": {
+      "start": 2,
+      "end": 3
+    },
+    "expect": {
+      "bold": false,
+      "italic": false,
+      "strike": true,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": false,
+      "headingLevel": 0,
+      "inBlockQuote": false,
+      "inCodeFence": false,
+      "listKind": "none"
+    }
+  },
+  {
+    "name": "selectionContext: inline code active",
+    "op": "selectionContext",
+    "source": "use `x` now",
+    "range": {
+      "start": 5,
+      "end": 6
+    },
+    "expect": {
+      "bold": false,
+      "italic": false,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": true,
+      "inLink": false,
+      "headingLevel": 0,
+      "inBlockQuote": false,
+      "inCodeFence": false,
+      "listKind": "none"
+    }
+  },
+  {
+    "name": "selectionContext: selection inside a link",
+    "op": "selectionContext",
+    "source": "[t](u)",
+    "range": {
+      "start": 1,
+      "end": 2
+    },
+    "expect": {
+      "bold": false,
+      "italic": false,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": true,
+      "headingLevel": 0,
+      "inBlockQuote": false,
+      "inCodeFence": false,
+      "listKind": "none"
+    }
+  },
+  {
+    "name": "selectionContext: caret strictly inside a link",
+    "op": "selectionContext",
+    "source": "[t](u)",
+    "range": {
+      "start": 3,
+      "end": 3
+    },
+    "expect": {
+      "bold": false,
+      "italic": false,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": true,
+      "headingLevel": 0,
+      "inBlockQuote": false,
+      "inCodeFence": false,
+      "listKind": "none"
+    }
+  },
+  {
+    "name": "selectionContext: caret hugging the link bracket is outside",
+    "op": "selectionContext",
+    "source": "[t](u)",
+    "range": {
+      "start": 0,
+      "end": 0
+    },
+    "expect": {
+      "bold": false,
+      "italic": false,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": false,
+      "headingLevel": 0,
+      "inBlockQuote": false,
+      "inCodeFence": false,
+      "listKind": "none"
+    }
+  },
+  {
+    "name": "selectionContext: caret at the bold content edge is active",
+    "op": "selectionContext",
+    "source": "**b**",
+    "range": {
+      "start": 2,
+      "end": 2
+    },
+    "expect": {
+      "bold": true,
+      "italic": false,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": false,
+      "headingLevel": 0,
+      "inBlockQuote": false,
+      "inCodeFence": false,
+      "listKind": "none"
+    }
+  },
+  {
+    "name": "selectionContext: plain caret reports defaults",
+    "op": "selectionContext",
+    "source": "hello",
+    "range": {
+      "start": 2,
+      "end": 2
+    },
+    "expect": {
+      "bold": false,
+      "italic": false,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": false,
+      "headingLevel": 0,
+      "inBlockQuote": false,
+      "inCodeFence": false,
+      "listKind": "none"
+    }
+  },
+  {
+    "name": "selectionContext: heading level of the line",
+    "op": "selectionContext",
+    "source": "## Hi",
+    "range": {
+      "start": 3,
+      "end": 5
+    },
+    "expect": {
+      "bold": false,
+      "italic": false,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": false,
+      "headingLevel": 2,
+      "inBlockQuote": false,
+      "inCodeFence": false,
+      "listKind": "none"
+    }
+  },
+  {
+    "name": "selectionContext: multi-line selection takes the start line's context",
+    "op": "selectionContext",
+    "source": "# A\nplain",
+    "range": {
+      "start": 2,
+      "end": 8
+    },
+    "expect": {
+      "bold": false,
+      "italic": false,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": false,
+      "headingLevel": 1,
+      "inBlockQuote": false,
+      "inCodeFence": false,
+      "listKind": "none"
+    }
+  },
+  {
+    "name": "selectionContext: multi-line selection has no inline marks",
+    "op": "selectionContext",
+    "source": "**a**\n**b**",
+    "range": {
+      "start": 2,
+      "end": 9
+    },
+    "expect": {
+      "bold": false,
+      "italic": false,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": false,
+      "headingLevel": 0,
+      "inBlockQuote": false,
+      "inCodeFence": false,
+      "listKind": "none"
+    }
+  },
+  {
+    "name": "selectionContext: block quote line",
+    "op": "selectionContext",
+    "source": "> q",
+    "range": {
+      "start": 2,
+      "end": 3
+    },
+    "expect": {
+      "bold": false,
+      "italic": false,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": false,
+      "headingLevel": 0,
+      "inBlockQuote": true,
+      "inCodeFence": false,
+      "listKind": "none"
+    }
+  },
+  {
+    "name": "selectionContext: bullet list line",
+    "op": "selectionContext",
+    "source": "- a",
+    "range": {
+      "start": 2,
+      "end": 3
+    },
+    "expect": {
+      "bold": false,
+      "italic": false,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": false,
+      "headingLevel": 0,
+      "inBlockQuote": false,
+      "inCodeFence": false,
+      "listKind": "bullet"
+    }
+  },
+  {
+    "name": "selectionContext: indented bullet still counts (segment agreement)",
+    "op": "selectionContext",
+    "source": "  - a",
+    "range": {
+      "start": 4,
+      "end": 5
+    },
+    "expect": {
+      "bold": false,
+      "italic": false,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": false,
+      "headingLevel": 0,
+      "inBlockQuote": false,
+      "inCodeFence": false,
+      "listKind": "bullet"
+    }
+  },
+  {
+    "name": "selectionContext: ordered list line",
+    "op": "selectionContext",
+    "source": "1. a",
+    "range": {
+      "start": 3,
+      "end": 3
+    },
+    "expect": {
+      "bold": false,
+      "italic": false,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": false,
+      "headingLevel": 0,
+      "inBlockQuote": false,
+      "inCodeFence": false,
+      "listKind": "ordered"
+    }
+  },
+  {
+    "name": "selectionContext: task list line",
+    "op": "selectionContext",
+    "source": "- [ ] t",
+    "range": {
+      "start": 6,
+      "end": 7
+    },
+    "expect": {
+      "bold": false,
+      "italic": false,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": false,
+      "headingLevel": 0,
+      "inBlockQuote": false,
+      "inCodeFence": false,
+      "listKind": "task"
+    }
+  },
+  {
+    "name": "selectionContext: a bare box ending its line is a task line (D-97)",
+    "op": "selectionContext",
+    "source": "- [ ]",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "expect": {
+      "bold": false,
+      "italic": false,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": false,
+      "headingLevel": 0,
+      "inBlockQuote": false,
+      "inCodeFence": false,
+      "listKind": "task"
+    }
+  },
+  {
+    "name": "selectionContext: fence content sets inCodeFence only",
+    "op": "selectionContext",
+    "source": "```\ncode\n```",
+    "range": {
+      "start": 4,
+      "end": 6
+    },
+    "expect": {
+      "bold": false,
+      "italic": false,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": false,
+      "headingLevel": 0,
+      "inBlockQuote": false,
+      "inCodeFence": true,
+      "listKind": "none"
+    }
+  },
+  {
+    "name": "selectionContext: a # inside a fence is not a heading",
+    "op": "selectionContext",
+    "source": "```\n# x\n```",
+    "range": {
+      "start": 4,
+      "end": 5
+    },
+    "expect": {
+      "bold": false,
+      "italic": false,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": false,
+      "headingLevel": 0,
+      "inBlockQuote": false,
+      "inCodeFence": true,
+      "listKind": "none"
+    }
+  },
+  {
+    "name": "selectionContext: caret on the opening fence line is outside",
+    "op": "selectionContext",
+    "source": "```\nx\n```",
+    "range": {
+      "start": 1,
+      "end": 1
+    },
+    "expect": {
+      "bold": false,
+      "italic": false,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": false,
+      "headingLevel": 0,
+      "inBlockQuote": false,
+      "inCodeFence": false,
+      "listKind": "none"
+    }
+  },
+  {
+    "name": "selectionContext: caret on the closing fence line is inside",
+    "op": "selectionContext",
+    "source": "```\nx\n```",
+    "range": {
+      "start": 7,
+      "end": 7
+    },
+    "expect": {
+      "bold": false,
+      "italic": false,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": false,
+      "headingLevel": 0,
+      "inBlockQuote": false,
+      "inCodeFence": true,
+      "listKind": "none"
+    }
+  },
+  {
+    "name": "selectionContext: out-of-range offsets clamp",
+    "op": "selectionContext",
+    "source": "ab",
+    "range": {
+      "start": 5,
+      "end": 9
+    },
+    "expect": {
+      "bold": false,
+      "italic": false,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": false,
+      "headingLevel": 0,
+      "inBlockQuote": false,
+      "inCodeFence": false,
+      "listKind": "none"
+    }
+  },
+  {
+    "name": "selectionContext: empty document",
+    "op": "selectionContext",
+    "source": "",
+    "range": {
+      "start": 0,
+      "end": 0
+    },
+    "expect": {
+      "bold": false,
+      "italic": false,
+      "strike": false,
+      "highlight": false,
+      "inlineCode": false,
+      "inLink": false,
+      "headingLevel": 0,
+      "inBlockQuote": false,
+      "inCodeFence": false,
+      "listKind": "none"
+    }
+  },
+  {
+    "name": "toggleBlock: heading1 sets the prefix",
+    "op": "toggleBlock",
+    "source": "Title",
+    "range": {
+      "start": 0,
+      "end": 5
+    },
+    "kind": "heading1",
+    "expectSource": "# Title",
+    "expectSelection": {
+      "start": 2,
+      "end": 7
+    }
+  },
+  {
+    "name": "toggleBlock: heading replaces the level",
+    "op": "toggleBlock",
+    "source": "# T",
+    "range": {
+      "start": 2,
+      "end": 3
+    },
+    "kind": "heading2",
+    "expectSource": "## T",
+    "expectSelection": {
+      "start": 3,
+      "end": 4
+    }
+  },
+  {
+    "name": "toggleBlock: same-level heading clears",
+    "op": "toggleBlock",
+    "source": "## T",
+    "range": {
+      "start": 3,
+      "end": 4
+    },
+    "kind": "heading2",
+    "expectSource": "T",
+    "expectSelection": {
+      "start": 0,
+      "end": 1
+    }
+  },
+  {
+    "name": "toggleBlock: heading acts on the start line only",
+    "op": "toggleBlock",
+    "source": "a\nb",
+    "range": {
+      "start": 0,
+      "end": 3
+    },
+    "kind": "heading1",
+    "expectSource": "# a\nb",
+    "expectSelection": {
+      "start": 2,
+      "end": 5
+    }
+  },
+  {
+    "name": "toggleBlock: caret inside the removed prefix clamps",
+    "op": "toggleBlock",
+    "source": "# T",
+    "range": {
+      "start": 1,
+      "end": 1
+    },
+    "kind": "heading1",
+    "expectSource": "T",
+    "expectSelection": {
+      "start": 0,
+      "end": 0
+    }
+  },
+  {
+    "name": "toggleBlock: heading on an empty document",
+    "op": "toggleBlock",
+    "source": "",
+    "range": {
+      "start": 0,
+      "end": 0
+    },
+    "kind": "heading1",
+    "expectSource": "# ",
+    "expectSelection": {
+      "start": 2,
+      "end": 2
+    }
+  },
+  {
+    "name": "toggleBlock: bullet add across lines",
+    "op": "toggleBlock",
+    "source": "a\nb",
+    "range": {
+      "start": 0,
+      "end": 3
+    },
+    "kind": "bulletList",
+    "expectSource": "- a\n- b",
+    "expectSelection": {
+      "start": 2,
+      "end": 7
+    }
+  },
+  {
+    "name": "toggleBlock: same-kind bullet removes",
+    "op": "toggleBlock",
+    "source": "- a\n- b",
+    "range": {
+      "start": 0,
+      "end": 7
+    },
+    "kind": "bulletList",
+    "expectSource": "a\nb",
+    "expectSelection": {
+      "start": 0,
+      "end": 3
+    }
+  },
+  {
+    "name": "toggleBlock: ordered add renumbers 1..n",
+    "op": "toggleBlock",
+    "source": "a\nb\nc",
+    "range": {
+      "start": 0,
+      "end": 5
+    },
+    "kind": "orderedList",
+    "expectSource": "1. a\n2. b\n3. c",
+    "expectSelection": {
+      "start": 3,
+      "end": 14
+    }
+  },
+  {
+    "name": "toggleBlock: mixed selection converts to ordered, renumbered",
+    "op": "toggleBlock",
+    "source": "- a\n2. b",
+    "range": {
+      "start": 0,
+      "end": 8
+    },
+    "kind": "orderedList",
+    "expectSource": "1. a\n2. b",
+    "expectSelection": {
+      "start": 3,
+      "end": 9
+    }
+  },
+  {
+    "name": "toggleBlock: paren-form ordered markers remove too",
+    "op": "toggleBlock",
+    "source": "1) a\n2) b",
+    "range": {
+      "start": 0,
+      "end": 9
+    },
+    "kind": "orderedList",
+    "expectSource": "a\nb",
+    "expectSelection": {
+      "start": 0,
+      "end": 3
+    }
+  },
+  {
+    "name": "toggleBlock: task add",
+    "op": "toggleBlock",
+    "source": "a",
+    "range": {
+      "start": 0,
+      "end": 1
+    },
+    "kind": "taskList",
+    "expectSource": "- [ ] a",
+    "expectSelection": {
+      "start": 6,
+      "end": 7
+    }
+  },
+  {
+    "name": "toggleBlock: task removal accepts checked boxes",
+    "op": "toggleBlock",
+    "source": "- [x] a\n- [ ] b",
+    "range": {
+      "start": 0,
+      "end": 15
+    },
+    "kind": "taskList",
+    "expectSource": "a\nb",
+    "expectSelection": {
+      "start": 0,
+      "end": 3
+    }
+  },
+  {
+    "name": "toggleBlock: task removal accepts a bare box (D-97)",
+    "op": "toggleBlock",
+    "source": "- [ ]\n- [x] b",
+    "range": {
+      "start": 0,
+      "end": 13
+    },
+    "kind": "taskList",
+    "expectSource": "\nb",
+    "expectSelection": {
+      "start": 0,
+      "end": 2
+    }
+  },
+  {
+    "name": "toggleBlock: bullet converts to task",
+    "op": "toggleBlock",
+    "source": "- a",
+    "range": {
+      "start": 0,
+      "end": 3
+    },
+    "kind": "taskList",
+    "expectSource": "- [ ] a",
+    "expectSelection": {
+      "start": 6,
+      "end": 7
+    }
+  },
+  {
+    "name": "toggleBlock: mixed selection converts to bullets",
+    "op": "toggleBlock",
+    "source": "1. a\n- b\nplain",
+    "range": {
+      "start": 0,
+      "end": 14
+    },
+    "kind": "bulletList",
+    "expectSource": "- a\n- b\n- plain",
+    "expectSelection": {
+      "start": 2,
+      "end": 15
+    }
+  },
+  {
+    "name": "toggleBlock: list toggles skip blank lines",
+    "op": "toggleBlock",
+    "source": "a\n\nb",
+    "range": {
+      "start": 0,
+      "end": 4
+    },
+    "kind": "bulletList",
+    "expectSource": "- a\n\n- b",
+    "expectSelection": {
+      "start": 2,
+      "end": 8
+    }
+  },
+  {
+    "name": "toggleBlock: all-blank selection starts the list on the caret's line",
+    "op": "toggleBlock",
+    "source": "\n",
+    "range": {
+      "start": 0,
+      "end": 1
+    },
+    "kind": "bulletList",
+    "expectSource": "- \n",
+    "expectSelection": {
+      "start": 2,
+      "end": 3
+    }
+  },
+  {
+    "name": "toggleBlock: checklist on an empty line starts a task item, caret after the marker",
+    "op": "toggleBlock",
+    "source": "a\n",
+    "range": {
+      "start": 2,
+      "end": 2
+    },
+    "kind": "taskList",
+    "expectSource": "a\n- [ ] ",
+    "expectSelection": {
+      "start": 8,
+      "end": 8
+    }
+  },
+  {
+    "name": "toggleBlock: quote add across lines",
+    "op": "toggleBlock",
+    "source": "a\nb",
+    "range": {
+      "start": 0,
+      "end": 3
+    },
+    "kind": "quote",
+    "expectSource": "> a\n> b",
+    "expectSelection": {
+      "start": 2,
+      "end": 7
+    }
+  },
+  {
+    "name": "toggleBlock: all-quoted removes",
+    "op": "toggleBlock",
+    "source": "> a\n> b",
+    "range": {
+      "start": 0,
+      "end": 7
+    },
+    "kind": "quote",
+    "expectSource": "a\nb",
+    "expectSelection": {
+      "start": 0,
+      "end": 3
+    }
+  },
+  {
+    "name": "toggleBlock: mixed quote adds to the unquoted line",
+    "op": "toggleBlock",
+    "source": "> a\nb",
+    "range": {
+      "start": 0,
+      "end": 5
+    },
+    "kind": "quote",
+    "expectSource": "> a\n> b",
+    "expectSelection": {
+      "start": 0,
+      "end": 7
+    }
+  },
+  {
+    "name": "toggleBlock: quote marks blank lines too (Trellis)",
+    "op": "toggleBlock",
+    "source": "a\n\nb",
+    "range": {
+      "start": 0,
+      "end": 4
+    },
+    "kind": "quote",
+    "expectSource": "> a\n> \n> b",
+    "expectSelection": {
+      "start": 2,
+      "end": 10
+    }
+  },
+  {
+    "name": "toggleBlock: fence wraps the selected lines",
+    "op": "toggleBlock",
+    "source": "code",
+    "range": {
+      "start": 0,
+      "end": 4
+    },
+    "kind": "codeFence",
+    "expectSource": "```\ncode\n```",
+    "expectSelection": {
+      "start": 4,
+      "end": 8
+    }
+  },
+  {
+    "name": "toggleBlock: fence wrap expands a partial-line selection",
+    "op": "toggleBlock",
+    "source": "let x = 1",
+    "range": {
+      "start": 4,
+      "end": 5
+    },
+    "kind": "codeFence",
+    "expectSource": "```\nlet x = 1\n```",
+    "expectSelection": {
+      "start": 8,
+      "end": 9
+    }
+  },
+  {
+    "name": "toggleBlock: fence-inclusive selection unwraps",
+    "op": "toggleBlock",
+    "source": "```\nx\n```",
+    "range": {
+      "start": 0,
+      "end": 9
+    },
+    "kind": "codeFence",
+    "expectSource": "x",
+    "expectSelection": {
+      "start": 0,
+      "end": 1
+    }
+  },
+  {
+    "name": "toggleBlock: exact-content selection unwraps",
+    "op": "toggleBlock",
+    "source": "```\nx\n```",
+    "range": {
+      "start": 4,
+      "end": 5
+    },
+    "kind": "codeFence",
+    "expectSource": "x",
+    "expectSelection": {
+      "start": 0,
+      "end": 1
+    }
+  },
+  {
+    "name": "toggleBlock: unwrap keeps the neighbors' line breaks",
+    "op": "toggleBlock",
+    "source": "a\n```\nx\n```\nb",
+    "range": {
+      "start": 6,
+      "end": 7
+    },
+    "kind": "codeFence",
+    "expectSource": "a\nx\nb",
+    "expectSelection": {
+      "start": 2,
+      "end": 3
+    }
+  },
+  {
+    "name": "toggleBlock: an empty fence unwraps to nothing",
+    "op": "toggleBlock",
+    "source": "```\n```",
+    "range": {
+      "start": 0,
+      "end": 7
+    },
+    "kind": "codeFence",
+    "expectSource": "",
+    "expectSelection": {
+      "start": 0,
+      "end": 0
+    }
+  },
+  {
+    "name": "toggleBlock: partial fence-content selection is a no-op",
+    "op": "toggleBlock",
+    "source": "```\ncode\nmore\n```",
+    "range": {
+      "start": 4,
+      "end": 6
+    },
+    "kind": "codeFence",
+    "expectSource": "```\ncode\nmore\n```",
+    "expectSelection": {
+      "start": 4,
+      "end": 6
+    }
+  },
+  {
+    "name": "toggleBlock: heading inside a fence is a no-op",
+    "op": "toggleBlock",
+    "source": "```\ncode\n```",
+    "range": {
+      "start": 4,
+      "end": 6
+    },
+    "kind": "heading1",
+    "expectSource": "```\ncode\n```",
+    "expectSelection": {
+      "start": 4,
+      "end": 6
+    }
+  },
+  {
+    "name": "toggleBlock: bullet inside a fence is a no-op",
+    "op": "toggleBlock",
+    "source": "```\ncode\n```",
+    "range": {
+      "start": 4,
+      "end": 6
+    },
+    "kind": "bulletList",
+    "expectSource": "```\ncode\n```",
+    "expectSelection": {
+      "start": 4,
+      "end": 6
+    }
+  },
+  {
+    "name": "toggleBlock: quote inside a fence is a no-op",
+    "op": "toggleBlock",
+    "source": "```\ncode\n```",
+    "range": {
+      "start": 4,
+      "end": 6
+    },
+    "kind": "quote",
+    "expectSource": "```\ncode\n```",
+    "expectSelection": {
+      "start": 4,
+      "end": 6
+    }
+  },
+  {
+    "name": "toggleBlock: a selection reaching into a fence is a no-op",
+    "op": "toggleBlock",
+    "source": "a\n```\nx\n```",
+    "range": {
+      "start": 0,
+      "end": 8
+    },
+    "kind": "bulletList",
+    "expectSource": "a\n```\nx\n```",
+    "expectSelection": {
+      "start": 0,
+      "end": 8
+    }
+  },
+  {
+    "name": "toggleBlock: out-of-range offsets clamp",
+    "op": "toggleBlock",
+    "source": "a",
+    "range": {
+      "start": 5,
+      "end": 9
+    },
+    "kind": "bulletList",
+    "expectSource": "- a",
+    "expectSelection": {
+      "start": 3,
+      "end": 3
+    }
+  },
+  {
+    "name": "toggleBlock: empty-document list toggle starts the first item",
+    "op": "toggleBlock",
+    "source": "",
+    "range": {
+      "start": 0,
+      "end": 0
+    },
+    "kind": "bulletList",
+    "expectSource": "- ",
+    "expectSelection": {
+      "start": 2,
+      "end": 2
+    }
+  },
+  {
+    "name": "toggleBlock: empty-document fence wraps",
+    "op": "toggleBlock",
+    "source": "",
+    "range": {
+      "start": 0,
+      "end": 0
+    },
+    "kind": "codeFence",
+    "expectSource": "```\n\n```",
+    "expectSelection": {
+      "start": 4,
+      "end": 4
+    }
+  },
+  {
+    "name": "toggleBlock: heading on a whole-line selection ending at the next line's start stays on the selected line",
+    "op": "toggleBlock",
+    "source": "One\nTwo",
+    "range": {
+      "start": 0,
+      "end": 4
+    },
+    "kind": "heading1",
+    "expectSource": "# One\nTwo",
+    "expectSelection": {
+      "start": 2,
+      "end": 6
+    }
+  },
+  {
+    "name": "toggleBlock: bullet on a whole-line selection ending at the next line's start stays on the selected line",
+    "op": "toggleBlock",
+    "source": "One\nTwo",
+    "range": {
+      "start": 0,
+      "end": 4
+    },
+    "kind": "bulletList",
+    "expectSource": "- One\nTwo",
+    "expectSelection": {
+      "start": 2,
+      "end": 6
+    }
+  },
+  {
+    "name": "toggleBlock: quote on a whole-line selection ending at the next line's start stays on the selected line",
+    "op": "toggleBlock",
+    "source": "One\nTwo",
+    "range": {
+      "start": 0,
+      "end": 4
+    },
+    "kind": "quote",
+    "expectSource": "> One\nTwo",
+    "expectSelection": {
+      "start": 2,
+      "end": 6
+    }
+  },
+  {
+    "caret": 2,
+    "expectCaret": 2,
+    "expectSource": "- a\n- b\n- c\n",
+    "name": "formatSource: uniform star bullets become dashes",
+    "op": "formatSource",
+    "source": "* a\n* b\n* c"
+  },
+  {
+    "expectSource": "- a\n- b\n",
+    "name": "formatSource: uniform plus bullets become dashes",
+    "op": "formatSource",
+    "source": "+ a\n+ b"
+  },
+  {
+    "expectSource": "- a\n* b\n",
+    "name": "formatSource: mixed bullet markers are preserved (merge hazard)",
+    "op": "formatSource",
+    "source": "- a\n* b"
+  },
+  {
+    "expectSource": "- a\n  - b\n- c\n",
+    "name": "formatSource: nested uniform bullets rewrite shallow levels only",
+    "op": "formatSource",
+    "source": "* a\n  * b\n* c"
+  },
+  {
+    "expectSource": "## Spaced   heading\n",
+    "name": "formatSource: heading hash spacing collapses to one space",
+    "op": "formatSource",
+    "source": "##   Spaced   heading"
+  },
+  {
+    "expectSource": "# Title\n",
+    "name": "formatSource: heading dedents and drops the closing hash run",
+    "op": "formatSource",
+    "source": "  # Title ##"
+  },
+  {
+    "expectSource": "Title\n=====\n",
+    "name": "formatSource: setext heading is preserved",
+    "op": "formatSource",
+    "source": "Title\n====="
+  },
+  {
+    "caret": 4,
+    "expectCaret": 3,
+    "expectSource": "a\n\nb\n",
+    "name": "formatSource: blank-line runs collapse to one",
+    "op": "formatSource",
+    "source": "a\n\n\n\nb"
+  },
+  {
+    "caret": 4,
+    "expectCaret": 5,
+    "expectSource": "# h\n\ntext\n",
+    "name": "formatSource: a blank line is inserted after a heading",
+    "op": "formatSource",
+    "source": "# h\ntext"
+  },
+  {
+    "expectSource": "intro\n\n```js\ncode\n```\n\noutro\n",
+    "name": "formatSource: blank lines are inserted around fences",
+    "op": "formatSource",
+    "source": "intro\n```js\ncode\n```\noutro"
+  },
+  {
+    "expectSource": "| a   | b   |\n| --- | --- |\n| 1   | 2   |\n",
+    "name": "formatSource: table pipes pad and align",
+    "op": "formatSource",
+    "source": "|a|b|\n|-|-|\n|1|2|"
+  },
+  {
+    "expectSource": "| left | center | right |\n| :--- | :----: | ----: |\n| 10   | 200    | 3     |\n",
+    "name": "formatSource: table alignment colons are kept",
+    "op": "formatSource",
+    "source": "|left|center|right|\n|:-|:-:|-:|\n|10|200|3|"
+  },
+  {
+    "caret": 1,
+    "expectCaret": 1,
+    "expectSource": "*em* and **strong**\n",
+    "name": "formatSource: emphasis markers normalize to star",
+    "op": "formatSource",
+    "source": "_em_ and __strong__"
+  },
+  {
+    "expectSource": "**bold *em***\n",
+    "name": "formatSource: emphasis nested inside strong converts",
+    "op": "formatSource",
+    "source": "**bold _em_**"
+  },
+  {
+    "expectSource": "*a*_b_\n",
+    "name": "formatSource: adjacent emphasis runs that would re-pair are preserved",
+    "op": "formatSource",
+    "source": "*a*_b_"
+  },
+  {
+    "expectSource": "***both***\n",
+    "name": "formatSource: triple underscore becomes bold italic stars",
+    "op": "formatSource",
+    "source": "___both___"
+  },
+  {
+    "expectSource": "***bold italic***\n",
+    "name": "formatSource: star bold italic is already canonical",
+    "op": "formatSource",
+    "source": "***bold italic***"
+  },
+  {
+    "expectSource": "snake_case_name stays\n",
+    "name": "formatSource: intraword underscores are not emphasis",
+    "op": "formatSource",
+    "source": "snake_case_name stays"
+  },
+  {
+    "expectSource": "one\ntwo\n",
+    "name": "formatSource: trailing whitespace strips per line",
+    "op": "formatSource",
+    "source": "one \ntwo  "
+  },
+  {
+    "expectSource": "break\\\ncontinues\n",
+    "name": "formatSource: a real hard break becomes a backslash",
+    "op": "formatSource",
+    "source": "break  \ncontinues"
+  },
+  {
+    "expectSource": "text\n",
+    "name": "formatSource: a single trailing newline is added",
+    "op": "formatSource",
+    "source": "text"
+  },
+  {
+    "expectSource": "text\n",
+    "name": "formatSource: trailing blank lines are dropped",
+    "op": "formatSource",
+    "source": "text\n\n\n"
+  },
+  {
+    "expectSource": "```\ncode  \n\n  spaced\n```\n",
+    "name": "formatSource: fence content is untouched bytes",
+    "op": "formatSource",
+    "source": "```\ncode  \n\n  spaced\n```"
+  },
+  {
+    "expectSource": "before `a  _b_  c` after\n",
+    "name": "formatSource: inline code content is untouched",
+    "op": "formatSource",
+    "source": "before `a  _b_  c` after"
+  },
+  {
+    "expectSource": "```js\nlet x = 1;",
+    "name": "formatSource: unterminated fence runs to EOF untouched",
+    "op": "formatSource",
+    "source": "```js\nlet x = 1;"
+  },
+  {
+    "expectSource": "",
+    "name": "formatSource: empty document stays empty",
+    "op": "formatSource",
+    "source": ""
+  },
+  {
+    "expectSource": "",
+    "name": "formatSource: whitespace-only document formats to empty",
+    "op": "formatSource",
+    "source": "\n\n"
+  },
+  {
+    "expectSource": "> q  \n> r\n",
+    "name": "formatSource: quote interior is preserved",
+    "op": "formatSource",
+    "source": "> q  \n> r"
+  },
+  {
+    "expectSource": "- a\n      maybe code\n- b\n",
+    "name": "formatSource: list indentation is preserved as-is",
+    "op": "formatSource",
+    "source": "- a\n      maybe code\n- b"
+  },
+  {
+    "expectSource": "|a|b|\n|1|2|\n",
+    "name": "formatSource: table without separator row is not a table",
+    "op": "formatSource",
+    "source": "|a|b|\n|1|2|"
+  },
+  {
+    "name": "parseGfmTable: basic two-column",
+    "op": "parseGfmTable",
+    "source": "| a | b |\n| --- | --- |\n| c | d |",
+    "expect": {
+      "align": ["none", "none"],
+      "cells": [
+        ["a", "b"],
+        ["c", "d"]
+      ]
+    }
+  },
+  {
+    "name": "parseGfmTable: alignment colons",
+    "op": "parseGfmTable",
+    "source": "| a | b | c | d |\n| :-- | :-: | --: | --- |\n| 1 | 2 | 3 | 4 |",
+    "expect": {
+      "align": ["left", "center", "right", "none"],
+      "cells": [
+        ["a", "b", "c", "d"],
+        ["1", "2", "3", "4"]
+      ]
+    }
+  },
+  {
+    "name": "parseGfmTable: decode escaped pipes, pad and truncate",
+    "op": "parseGfmTable",
+    "source": "| a \\| b | c |\n| --- | --- |\n| \\| | \\|\\| |\n| 1 |",
+    "expect": {
+      "align": ["none", "none"],
+      "cells": [
+        ["a | b", "c"],
+        ["|", "||"],
+        ["1", ""]
+      ]
+    }
+  },
+  {
+    "name": "parseGfmTable: not a table (single line)",
+    "op": "parseGfmTable",
+    "source": "| a | b |",
+    "expectNull": true
+  },
+  {
+    "name": "parseGfmTable: not a table (delimiter mismatch)",
+    "op": "parseGfmTable",
+    "source": "| a | b |\n| --- |",
+    "expectNull": true
+  },
+  {
+    "name": "parseGfmTable: not a table (four-space indent is code)",
+    "op": "parseGfmTable",
+    "source": "    | a |\n    | - |",
+    "expectNull": true
+  },
+  {
+    "name": "serializeGfmTable: canonical padding and aligned columns",
+    "op": "serializeGfmTable",
+    "source": "a|b\n-|-\nlong|x",
+    "expectSource": "| a    | b   |\n| ---- | --- |\n| long | x   |"
+  },
+  {
+    "name": "serializeGfmTable: stretch delimiters per alignment",
+    "op": "serializeGfmTable",
+    "source": "| left | center | right |\n| :- | :-: | -: |",
+    "expectSource": "| left | center | right |\n| :--- | :----: | ----: |"
+  },
+  {
+    "name": "serializeGfmTable: pad per alignment (right/center/left)",
+    "op": "serializeGfmTable",
+    "source": "| aaaaa | bbbbb | ccccc |\n| :-: | -: | :- |\n| x | y | z |",
+    "expectSource": "| aaaaa | bbbbb | ccccc |\n| :---: | ----: | :---- |\n|   x   |     y | z     |"
+  },
+  {
+    "name": "serializeGfmTable: display width for wide CJK",
+    "op": "serializeGfmTable",
+    "source": "| 日本語 | x |\n| --- | --- |\n| a | b |",
+    "expectSource": "| 日本語 | x   |\n| ------ | --- |\n| a      | b   |"
+  },
+  {
+    "name": "richProjection: bold conceals delimiters, keeps content",
+    "op": "richProjection",
+    "source": "a **b** c",
+    "expectText": "a b c",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "copied",
+        "class": "plain"
+      },
+      {
+        "kind": "concealed",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "boldContent"
+      },
+      {
+        "kind": "concealed",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "plain"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: italic, strike, inline code conceal markers",
+    "op": "richProjection",
+    "source": "*i* ~~s~~ `c`",
+    "expectText": "i s c",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "concealed",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "italicContent"
+      },
+      {
+        "kind": "concealed",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "plain"
+      },
+      {
+        "kind": "concealed",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "strikeContent"
+      },
+      {
+        "kind": "concealed",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "plain"
+      },
+      {
+        "kind": "concealed",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "codeContent"
+      },
+      {
+        "kind": "concealed",
+        "class": "plain"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: heading conceals marker, carries level",
+    "op": "richProjection",
+    "source": "## Hello",
+    "expectText": "Hello",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "concealed",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "headingText"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: link conceals brackets and url (hybrid)",
+    "op": "richProjection",
+    "source": "see [docs](https://x) ok",
+    "expectText": "see docs ok",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "copied",
+        "class": "plain"
+      },
+      {
+        "kind": "concealed",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "linkText"
+      },
+      {
+        "kind": "concealed",
+        "class": "plain"
+      },
+      {
+        "kind": "concealed",
+        "class": "plain"
+      },
+      {
+        "kind": "concealed",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "plain"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: quote substitutes a bar",
+    "op": "richProjection",
+    "source": "> hi",
+    "expectText": "▎ hi",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "substituted",
+        "class": "quoteBar",
+        "text": "▎ "
+      },
+      {
+        "kind": "copied",
+        "class": "quoteText"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: bullet becomes en-dash",
+    "op": "richProjection",
+    "source": "- item",
+    "expectText": "– item",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "substituted",
+        "class": "bulletMarker",
+        "text": "– "
+      },
+      {
+        "kind": "copied",
+        "class": "plain"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: ordered marker stays visible",
+    "op": "richProjection",
+    "source": "1. item",
+    "expectText": "1. item",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "copied",
+        "class": "orderedMarker"
+      },
+      {
+        "kind": "copied",
+        "class": "plain"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: task marker and box stay visible (LP-6)",
+    "op": "richProjection",
+    "source": "- [ ] todo",
+    "expectText": "- [ ] todo",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "copied",
+        "class": "taskMarker"
+      },
+      {
+        "kind": "copied",
+        "class": "plain"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: a bare box ending its line is a task marker (D-97)",
+    "op": "richProjection",
+    "source": "- [ ]",
+    "expectText": "- [ ]",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "copied",
+        "class": "taskMarker"
+      },
+      {
+        "kind": "copied",
+        "class": "plain"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: a box glued to text is a bullet (D-97)",
+    "op": "richProjection",
+    "source": "- [ ]a",
+    "expectText": "– [ ]a",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "substituted",
+        "class": "bulletMarker",
+        "text": "– "
+      },
+      {
+        "kind": "copied",
+        "class": "plain"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: horizontal rule draws a rule",
+    "op": "richProjection",
+    "source": "---",
+    "expectText": "────────────────────────",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "substituted",
+        "class": "rule",
+        "text": "────────────────────────"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: code fence conceals its delimiters, keeps its body live",
+    "op": "richProjection",
+    "source": "```rust\nlet x = 1;\n```",
+    "expectText": "\nlet x = 1;\n",
+    "expectAffordance": "codeFence",
+    "expectRuns": [
+      {
+        "kind": "concealed",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "codeContent"
+      },
+      {
+        "kind": "concealed",
+        "class": "plain"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: table is an affordance",
+    "op": "richProjection",
+    "source": "| a | b |\n| - | - |\n| 1 | 2 |",
+    "expectText": "| a | b |\n| - | - |\n| 1 | 2 |",
+    "expectAffordance": "table",
+    "expectRuns": [
+      {
+        "kind": "copied",
+        "class": "plain"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: standalone image is an affordance",
+    "op": "richProjection",
+    "source": "![alt](pic.png)",
+    "expectText": "![alt](pic.png)",
+    "expectAffordance": "image",
+    "expectRuns": [
+      {
+        "kind": "copied",
+        "class": "plain"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: astral chars in a heading count singly",
+    "op": "richProjection",
+    "source": "# 💡 idea",
+    "expectText": "💡 idea",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "concealed",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "headingText"
+      }
+    ]
+  },
+  {
+    "name": "insertTemplate: link wraps selection, selects placeholder url",
+    "op": "insertTemplate",
+    "source": "see here today",
+    "template": "link",
+    "range": {
+      "start": 4,
+      "end": 8
+    },
+    "expectSource": "see [here](url) today",
+    "expectSelection": {
+      "start": 11,
+      "end": 14
+    }
+  },
+  {
+    "name": "insertTemplate: link empty selection is a no-op",
+    "op": "insertTemplate",
+    "source": "hello",
+    "template": "link",
+    "range": {
+      "start": 2,
+      "end": 2
+    },
+    "expectSource": "hello",
+    "expectSelection": {
+      "start": 2,
+      "end": 2
+    }
+  },
+  {
+    "name": "insertTemplate: link multi-line selection is a no-op",
+    "op": "insertTemplate",
+    "source": "a\nb",
+    "template": "link",
+    "range": {
+      "start": 0,
+      "end": 3
+    },
+    "expectSource": "a\nb",
+    "expectSelection": {
+      "start": 0,
+      "end": 3
+    }
+  },
+  {
+    "name": "insertTemplate: link counts astral chars singly",
+    "op": "insertTemplate",
+    "source": "😀word",
+    "template": "link",
+    "range": {
+      "start": 1,
+      "end": 5
+    },
+    "expectSource": "😀[word](url)",
+    "expectSelection": {
+      "start": 8,
+      "end": 11
+    }
+  },
+  {
+    "name": "insertTemplate: image with selection becomes alt, selects url",
+    "op": "insertTemplate",
+    "source": "a cat here",
+    "template": "image",
+    "range": {
+      "start": 2,
+      "end": 5
+    },
+    "expectSource": "a ![cat](url) here",
+    "expectSelection": {
+      "start": 9,
+      "end": 12
+    }
+  },
+  {
+    "name": "insertTemplate: image caret inserts full template, selects alt",
+    "op": "insertTemplate",
+    "source": "xy",
+    "template": "image",
+    "range": {
+      "start": 1,
+      "end": 1
+    },
+    "expectSource": "x![alt](url)y",
+    "expectSelection": {
+      "start": 3,
+      "end": 6
+    }
+  },
+  {
+    "name": "insertTemplate: image multi-line selection is a no-op",
+    "op": "insertTemplate",
+    "source": "a\nb",
+    "template": "image",
+    "range": {
+      "start": 0,
+      "end": 3
+    },
+    "expectSource": "a\nb",
+    "expectSelection": {
+      "start": 0,
+      "end": 3
+    }
+  },
+  {
+    "name": "insertTemplate: table at document start needs no lead padding",
+    "op": "insertTemplate",
+    "source": "",
+    "template": "table",
+    "range": {
+      "start": 0,
+      "end": 0
+    },
+    "expectSource": "| Column | Column |\n| --- | --- |\n| Cell | Cell |\n",
+    "expectSelection": {
+      "start": 2,
+      "end": 8
+    }
+  },
+  {
+    "name": "insertTemplate: table mid-line pads both sides, selects first label",
+    "op": "insertTemplate",
+    "source": "text",
+    "template": "table",
+    "range": {
+      "start": 4,
+      "end": 4
+    },
+    "expectSource": "text\n\n| Column | Column |\n| --- | --- |\n| Cell | Cell |\n",
+    "expectSelection": {
+      "start": 8,
+      "end": 14
+    }
+  },
+  {
+    "name": "insertTemplate: table at line start with content above gets one lead",
+    "op": "insertTemplate",
+    "source": "para\n",
+    "template": "table",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "expectSource": "para\n\n| Column | Column |\n| --- | --- |\n| Cell | Cell |\n",
+    "expectSelection": {
+      "start": 8,
+      "end": 14
+    }
+  },
+  {
+    "name": "insertTemplate: table after a blank line gets no extra lead",
+    "op": "insertTemplate",
+    "source": "para\n\n",
+    "template": "table",
+    "range": {
+      "start": 6,
+      "end": 6
+    },
+    "expectSource": "para\n\n| Column | Column |\n| --- | --- |\n| Cell | Cell |\n",
+    "expectSelection": {
+      "start": 8,
+      "end": 14
+    }
+  },
+  {
+    "name": "insertTemplate: horizontal rule pads block and collapses caret after",
+    "op": "insertTemplate",
+    "source": "text",
+    "template": "horizontalRule",
+    "range": {
+      "start": 4,
+      "end": 4
+    },
+    "expectSource": "text\n\n---\n",
+    "expectSelection": {
+      "start": 10,
+      "end": 10
+    }
+  },
+  {
+    "name": "insertTemplate: horizontal rule double-pads trailing content",
+    "op": "insertTemplate",
+    "source": "a\n\nb",
+    "template": "horizontalRule",
+    "range": {
+      "start": 3,
+      "end": 3
+    },
+    "expectSource": "a\n\n---\n\nb",
+    "expectSelection": {
+      "start": 8,
+      "end": 8
+    }
+  },
+  {
+    "name": "isTaskLine: unchecked dash task",
+    "op": "isTaskLine",
+    "source": "- [ ] todo",
+    "expect": true
+  },
+  {
+    "name": "isTaskLine: checked, star bullet, indented",
+    "op": "isTaskLine",
+    "source": "  * [x] done",
+    "expect": true
+  },
+  {
+    "name": "isTaskLine: uppercase X and plus bullet",
+    "op": "isTaskLine",
+    "source": "+ [X] done",
+    "expect": true
+  },
+  {
+    "name": "isTaskLine: plain list item is not a task",
+    "op": "isTaskLine",
+    "source": "- plain",
+    "expect": false
+  },
+  {
+    "name": "isTaskLine: missing space after the box is not a task",
+    "op": "isTaskLine",
+    "source": "- [ ]no space",
+    "expect": false
+  },
+  {
+    "name": "isTaskLine: bad state char is not a task",
+    "op": "isTaskLine",
+    "source": "- [y] nope",
+    "expect": false
+  },
+  {
+    "name": "isTaskLine: a bare box ending its line is an empty task (D-97)",
+    "op": "isTaskLine",
+    "source": "- [ ]",
+    "expect": true
+  },
+  {
+    "name": "isTaskLine: a bare checked box ending its line, star bullet, indented (D-97)",
+    "op": "isTaskLine",
+    "source": "  * [X]",
+    "expect": true
+  },
+  {
+    "name": "isTaskLine: a box glued to text is a bullet, not a task (D-97)",
+    "op": "isTaskLine",
+    "source": "- [ ]a",
+    "expect": false
+  },
+  {
+    "name": "parseTaskList: a bare box is an empty item (D-97)",
+    "op": "parseTaskList",
+    "source": "- [ ]\n- [x] b",
+    "expect": [
+      {
+        "checked": false,
+        "label": ""
+      },
+      {
+        "checked": true,
+        "label": "b"
+      }
+    ]
+  },
+  {
+    "name": "parseTaskList: every line a task → items in order, lowercased state",
+    "op": "parseTaskList",
+    "source": "- [ ] a\n- [x] b\n- [X] c",
+    "expect": [
+      {
+        "checked": false,
+        "label": "a"
+      },
+      {
+        "checked": true,
+        "label": "b"
+      },
+      {
+        "checked": true,
+        "label": "c"
+      }
+    ]
+  },
+  {
+    "name": "parseTaskList: a mixed list is not a task list",
+    "op": "parseTaskList",
+    "source": "- [ ] a\n- plain",
+    "expect": null
+  },
+  {
+    "name": "parseTaskList: empty / blank-only block is not a task list",
+    "op": "parseTaskList",
+    "source": "\n\n",
+    "expect": null
+  },
+  {
+    "name": "parseTaskList: a trailing blank line is tolerated",
+    "op": "parseTaskList",
+    "source": "- [ ] a\n",
+    "expect": [
+      {
+        "checked": false,
+        "label": "a"
+      }
+    ]
+  },
+  {
+    "name": "toggleTaskLine: a bare box toggles without growing a space (D-97)",
+    "op": "toggleTaskLine",
+    "source": "- [ ]",
+    "index": 0,
+    "expectSource": "- [x]"
+  },
+  {
+    "name": "toggleTaskLine: unchecked → checked",
+    "op": "toggleTaskLine",
+    "source": "- [ ] a",
+    "index": 0,
+    "expectSource": "- [x] a"
+  },
+  {
+    "name": "toggleTaskLine: checked → unchecked, uppercase normalizes",
+    "op": "toggleTaskLine",
+    "source": "- [X] a",
+    "index": 0,
+    "expectSource": "- [ ] a"
+  },
+  {
+    "name": "toggleTaskLine: targets the nth task line, preserves indent + bullet",
+    "op": "toggleTaskLine",
+    "source": "  - [ ] a\n  * [ ] b\n  + [x] c",
+    "index": 1,
+    "expectSource": "  - [ ] a\n  * [x] b\n  + [x] c"
+  },
+  {
+    "name": "toggleTaskLine: out-of-range index is a no-op",
+    "op": "toggleTaskLine",
+    "source": "- [ ] a",
+    "index": 9,
+    "expectSource": "- [ ] a"
+  },
+  {
+    "name": "toggleTaskLine: blank lines do not advance the task index",
+    "op": "toggleTaskLine",
+    "source": "- [ ] a\n\n- [ ] b",
+    "index": 1,
+    "expectSource": "- [ ] a\n\n- [x] b"
+  },
+  {
+    "name": "segment: pp-block fence is its own kind",
+    "op": "segment",
+    "source": "```pp-block type=callout variant=warning\nHeads up.\n```",
+    "expect": [
+      {
+        "sourceRange": {
+          "start": 0,
+          "end": 54
+        },
+        "kind": "ppBlock"
+      }
+    ]
+  },
+  {
+    "name": "segment: plain fence stays code beside a pp-block",
+    "op": "segment",
+    "source": "```rust\nx\n```\n\n```pp-block type=card\nA: b\n```",
+    "expect": [
+      {
+        "sourceRange": {
+          "start": 0,
+          "end": 13
+        },
+        "kind": "code"
+      },
+      {
+        "sourceRange": {
+          "start": 15,
+          "end": 45
+        },
+        "kind": "ppBlock"
+      }
+    ]
+  },
+  {
+    "name": "segment: a setext underline makes a two-line heading block (036 R19)",
+    "op": "segment",
+    "source": "Title\n===\n\nSub\n---\n\nPara\n\n---",
+    "expect": [
+      { "sourceRange": { "start": 0, "end": 9 }, "kind": "heading" },
+      { "sourceRange": { "start": 11, "end": 18 }, "kind": "heading" },
+      { "sourceRange": { "start": 20, "end": 24 }, "kind": "paragraph" },
+      { "sourceRange": { "start": 26, "end": 29 }, "kind": "paragraph" }
+    ]
+  },
+  {
+    "name": "richProjection: pp-block conceals its delimiters, keeps its payload live",
+    "op": "richProjection",
+    "source": "```pp-block type=callout variant=warning\nHeads up.\n```",
+    "expectText": "\nHeads up.\n",
+    "expectAffordance": "ppBlock",
+    "expectRuns": [
+      {
+        "kind": "concealed",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "codeContent"
+      },
+      {
+        "kind": "concealed",
+        "class": "plain"
+      }
+    ]
+  },
+  {
+    "name": "parsePpBlock: callout with variant → quote fallback",
+    "op": "parsePpBlock",
+    "source": "```pp-block type=callout variant=warning\nShip the CSP spike before the mermaid work.\n```",
+    "expect": {
+      "kind": "callout",
+      "variant": "warning",
+      "items": [],
+      "rows": [],
+      "body": "Ship the CSP spike before the mermaid work.",
+      "fallback": "> Ship the CSP spike before the mermaid work."
+    }
+  },
+  {
+    "name": "parsePpBlock: callout variant defaults to info; warn aliases warning",
+    "op": "parsePpBlock",
+    "source": "```pp-block type=callout\nNote.\n```",
+    "expect": {
+      "kind": "callout",
+      "variant": "info",
+      "items": [],
+      "rows": [],
+      "body": "Note.",
+      "fallback": "> Note."
+    }
+  },
+  {
+    "name": "parsePpBlock: checklist with title → task-list fallback (payload verbatim)",
+    "op": "parsePpBlock",
+    "source": "```pp-block type=checklist\nLaunch list\n- [ ] Draft the brief\n- [x] Book the room\n```",
+    "expect": {
+      "kind": "checklist",
+      "title": "Launch list",
+      "items": [
+        {
+          "text": "Draft the brief",
+          "done": false
+        },
+        {
+          "text": "Book the room",
+          "done": true
+        }
+      ],
+      "rows": [],
+      "body": "",
+      "fallback": "Launch list\n- [ ] Draft the brief\n- [x] Book the room"
+    }
+  },
+  {
+    "name": "parsePpBlock: card key-value rows → small-table fallback",
+    "op": "parsePpBlock",
+    "source": "```pp-block type=card\nOwner: Dana\nStatus: In review\n```",
+    "expect": {
+      "kind": "card",
+      "items": [],
+      "rows": [
+        {
+          "label": "Owner",
+          "value": "Dana"
+        },
+        {
+          "label": "Status",
+          "value": "In review"
+        }
+      ],
+      "body": "",
+      "fallback": "|  |  |\n| --- | --- |\n| Owner | Dana |\n| Status | In review |"
+    }
+  },
+  {
+    "name": "parsePpBlock: schedule dated rows → dated-list fallback",
+    "op": "parsePpBlock",
+    "source": "```pp-block type=schedule\nJul 9: Kickoff\nJul 14: Design review\n```",
+    "expect": {
+      "kind": "schedule",
+      "items": [],
+      "rows": [
+        {
+          "label": "Jul 9",
+          "value": "Kickoff"
+        },
+        {
+          "label": "Jul 14",
+          "value": "Design review"
+        }
+      ],
+      "body": "",
+      "fallback": "- Jul 9 — Kickoff\n- Jul 14 — Design review"
+    }
+  },
+  {
+    "name": "parsePpBlock: embed asset ref → link fallback",
+    "op": "parsePpBlock",
+    "source": "```pp-block type=embed\n.assets/9f31c2ae.png\n```",
+    "expect": {
+      "kind": "embed",
+      "items": [],
+      "rows": [],
+      "body": "",
+      "asset": ".assets/9f31c2ae.png",
+      "fallback": "[9f31c2ae.png](.assets/9f31c2ae.png)"
+    }
+  },
+  {
+    "name": "parsePpBlock: unknown type is malformed → null (degrades to a code fence)",
+    "op": "parsePpBlock",
+    "source": "```pp-block type=kanban\nx\n```",
+    "expect": null
+  },
+  {
+    "name": "parsePpBlock: unterminated fence is malformed → null",
+    "op": "parsePpBlock",
+    "source": "```pp-block type=callout\nx",
+    "expect": null
+  },
+  {
+    "name": "parsePpBlock: a plain code fence is not a pp-block",
+    "op": "parsePpBlock",
+    "source": "```rust\nlet x = 1;\n```",
+    "expect": null
+  },
+  {
+    "name": "parsePpBlock: tasks by project → a readable Dopo Tasks line (042 · 10.1)",
+    "op": "parsePpBlock",
+    "source": "```pp-block type=tasks project=distribution\n```",
+    "expect": {
+      "kind": "tasks",
+      "items": [],
+      "rows": [],
+      "body": "",
+      "project": "distribution",
+      "fallback": "- Tasks from Dopo Tasks · project distribution"
+    }
+  },
+  {
+    "name": "parsePpBlock: tasks by tag, titled — the leading # is dropped",
+    "op": "parsePpBlock",
+    "source": "```pp-block type=tasks tag=#errands\nErrands\n```",
+    "expect": {
+      "kind": "tasks",
+      "title": "Errands",
+      "items": [],
+      "rows": [],
+      "body": "",
+      "tag": "errands",
+      "fallback": "Errands\n- Tasks from Dopo Tasks · #errands"
+    }
+  },
+  {
+    "name": "parsePpBlock: tasks titled \"- Errands\" — the title is the fallback's first line, the row the last (042 final review)",
+    "op": "parsePpBlock",
+    "source": "```pp-block type=tasks\n- Errands\n```",
+    "expect": {
+      "kind": "tasks",
+      "title": "- Errands",
+      "items": [],
+      "rows": [],
+      "body": "",
+      "fallback": "- Errands\n- Tasks from Dopo Tasks"
+    }
+  },
+  {
+    "name": "parsePpBlock: tasks with no filter and a blank payload line",
+    "op": "parsePpBlock",
+    "source": "```pp-block type=tasks\n\n```",
+    "expect": {
+      "kind": "tasks",
+      "items": [],
+      "rows": [],
+      "body": "",
+      "fallback": "- Tasks from Dopo Tasks"
+    }
+  },
+  {
+    "name": "parsePpBlock: tasks filtered by project AND tag",
+    "op": "parsePpBlock",
+    "source": "```pp-block type=tasks project=p-dist tag=home\n```",
+    "expect": {
+      "kind": "tasks",
+      "items": [],
+      "rows": [],
+      "body": "",
+      "project": "p-dist",
+      "tag": "home",
+      "fallback": "- Tasks from Dopo Tasks · project p-dist · #home"
+    }
+  },
+  {
+    "name": "parsePpBlock: tasks with two payload lines is malformed → null",
+    "op": "parsePpBlock",
+    "source": "```pp-block type=tasks\nA\nB\n```",
+    "expect": null
+  },
+  {
+    "name": "parsePpBlock: tasks with an empty tag is malformed → null",
+    "op": "parsePpBlock",
+    "source": "```pp-block type=tasks tag=#\n```",
+    "expect": null
+  },
+  {
+    "name": "parsePpBlock: log for a day → a readable Sosta Log line (042 · 10.1)",
+    "op": "parsePpBlock",
+    "source": "```pp-block type=log date=2026-10-06\n```",
+    "expect": {
+      "kind": "log",
+      "items": [],
+      "rows": [],
+      "body": "",
+      "date": "2026-10-06",
+      "fallback": "- Entries from Sosta Log · 2026-10-06"
+    }
+  },
+  {
+    "name": "parsePpBlock: log on a leap day, titled",
+    "op": "parsePpBlock",
+    "source": "```pp-block type=log date=2024-02-29\nLeap day\n```",
+    "expect": {
+      "kind": "log",
+      "title": "Leap day",
+      "items": [],
+      "rows": [],
+      "body": "",
+      "date": "2024-02-29",
+      "fallback": "Leap day\n- Entries from Sosta Log · 2024-02-29"
+    }
+  },
+  {
+    "name": "parsePpBlock: log without a date is malformed → null",
+    "op": "parsePpBlock",
+    "source": "```pp-block type=log\n```",
+    "expect": null
+  },
+  {
+    "name": "parsePpBlock: log on an impossible day is malformed → null",
+    "op": "parsePpBlock",
+    "source": "```pp-block type=log date=2026-02-30\n```",
+    "expect": null
+  },
+  {
+    "name": "parsePpBlock: log with an unpadded day is malformed → null",
+    "op": "parsePpBlock",
+    "source": "```pp-block type=log date=2026-10-6\n```",
+    "expect": null
+  },
+  {
+    "name": "parsePpBlock: project=/date= on a callout are tolerated noise",
+    "op": "parsePpBlock",
+    "source": "```pp-block type=callout project=x date=2026-10-06\nNote.\n```",
+    "expect": {
+      "kind": "callout",
+      "variant": "info",
+      "items": [],
+      "rows": [],
+      "body": "Note.",
+      "fallback": "> Note."
+    }
+  },
+  {
+    "name": "highlightSpans: a wikilink splits brackets, target and title (#2065)",
+    "op": "highlightSpans",
+    "source": "see [[shells|the shells]] and [[home]] now",
+    "expect": [
+      { "range": { "start": 0, "end": 4 }, "kind": "bodyText" },
+      { "range": { "start": 4, "end": 6 }, "kind": "wikilinkBracket" },
+      { "range": { "start": 6, "end": 12 }, "kind": "wikilinkTarget" },
+      { "range": { "start": 12, "end": 13 }, "kind": "wikilinkBracket" },
+      { "range": { "start": 13, "end": 23 }, "kind": "wikilinkText" },
+      { "range": { "start": 23, "end": 25 }, "kind": "wikilinkBracket" },
+      { "range": { "start": 25, "end": 30 }, "kind": "bodyText" },
+      { "range": { "start": 30, "end": 32 }, "kind": "wikilinkBracket" },
+      { "range": { "start": 32, "end": 36 }, "kind": "wikilinkTarget" },
+      { "range": { "start": 36, "end": 38 }, "kind": "wikilinkBracket" },
+      { "range": { "start": 38, "end": 42 }, "kind": "bodyText" }
+    ]
+  },
+  {
+    "name": "richProjection: a wikilink shows its title and conceals its raw id (#2065)",
+    "op": "richProjection",
+    "source": "see [[shells|the shells]] ok",
+    "expectText": "see the shells ok",
+    "expectAffordance": "none",
+    "expectRuns": [
+      { "kind": "copied", "class": "plain" },
+      { "kind": "concealed", "class": "plain" },
+      { "kind": "concealed", "class": "plain" },
+      { "kind": "concealed", "class": "plain" },
+      { "kind": "copied", "class": "wikilinkText" },
+      { "kind": "concealed", "class": "plain" },
+      { "kind": "copied", "class": "plain" }
+    ]
+  },
+  {
+    "name": "richProjection: a bare wikilink displays its id (#2065)",
+    "op": "richProjection",
+    "source": "[[home]] page",
+    "expectText": "home page",
+    "expectAffordance": "none",
+    "expectRuns": [
+      { "kind": "concealed", "class": "plain" },
+      { "kind": "copied", "class": "wikilinkText" },
+      { "kind": "concealed", "class": "plain" },
+      { "kind": "copied", "class": "plain" }
+    ]
+  },
+  {
+    "name": "formatSource: a wikilink body round-trips byte-identical (#2065)",
+    "op": "formatSource",
+    "source": "# Page\n\nSee [[shells|the shells]] and [[home]].\n",
+    "expectSource": "# Page\n\nSee [[shells|the shells]] and [[home]].\n"
+  },
+  {
+    "name": "richProjection: a wikilink with a blank title falls back to its id (#2065)",
+    "op": "richProjection",
+    "source": "[[home|]] page",
+    "expectText": "home page",
+    "expectAffordance": "none",
+    "expectRuns": [
+      { "kind": "concealed", "class": "plain" },
+      { "kind": "copied", "class": "wikilinkText" },
+      { "kind": "concealed", "class": "plain" },
+      { "kind": "concealed", "class": "plain" },
+      { "kind": "copied", "class": "plain" }
+    ]
+  },
+  {
+    "name": "richProjection: a whitespace-only wikilink title falls back to its id (#2065)",
+    "op": "richProjection",
+    "source": "[[home|   ]] page",
+    "expectText": "home page",
+    "expectAffordance": "none",
+    "expectRuns": [
+      { "kind": "concealed", "class": "plain" },
+      { "kind": "copied", "class": "wikilinkText" },
+      { "kind": "concealed", "class": "plain" },
+      { "kind": "concealed", "class": "plain" },
+      { "kind": "copied", "class": "plain" }
+    ]
+  },
+  {
+    "name": "richProjection: a real wikilink title still replaces the id (#2065 regression)",
+    "op": "richProjection",
+    "source": "[[home|Real Title]] page",
+    "expectText": "Real Title page",
+    "expectAffordance": "none",
+    "expectRuns": [
+      { "kind": "concealed", "class": "plain" },
+      { "kind": "concealed", "class": "plain" },
+      { "kind": "concealed", "class": "plain" },
+      { "kind": "copied", "class": "wikilinkText" },
+      { "kind": "concealed", "class": "plain" },
+      { "kind": "copied", "class": "plain" }
+    ]
+  },
+  {
+    "name": "toggleInline: subscript uses a single tilde",
+    "op": "toggleInline",
+    "source": "H2O",
+    "range": {
+      "start": 1,
+      "end": 2
+    },
+    "mark": "subscript",
+    "expectSource": "H~2~O",
+    "expectSelection": {
+      "start": 2,
+      "end": 3
+    }
+  },
+  {
+    "name": "toggleInline: subscript does not eat a strikethrough (the run guard)",
+    "op": "toggleInline",
+    "source": "~~struck~~",
+    "range": {
+      "start": 2,
+      "end": 8
+    },
+    "mark": "subscript",
+    "expectSource": "~~~struck~~~",
+    "expectSelection": {
+      "start": 3,
+      "end": 9
+    }
+  },
+  {
+    "name": "toggleInline: superscript unwraps its own single caret",
+    "op": "toggleInline",
+    "source": "x^2^",
+    "range": {
+      "start": 2,
+      "end": 3
+    },
+    "mark": "superscript",
+    "expectSource": "x2",
+    "expectSelection": {
+      "start": 1,
+      "end": 2
+    }
+  },
+  {
+    "name": "toggleInline: inline math wraps the whole formula",
+    "op": "toggleInline",
+    "source": "x = 1",
+    "range": {
+      "start": 0,
+      "end": 5
+    },
+    "mark": "inlineMath",
+    "expectSource": "$x = 1$",
+    "expectSelection": {
+      "start": 1,
+      "end": 6
+    }
+  },
+  {
+    "name": "toggleInline: italic no longer unwraps a bold pair (the run guard)",
+    "op": "toggleInline",
+    "source": "**bold**",
+    "range": {
+      "start": 2,
+      "end": 6
+    },
+    "mark": "italic",
+    "expectSource": "***bold***",
+    "expectSelection": {
+      "start": 3,
+      "end": 7
+    }
+  },
+  {
+    "name": "toggleBlock: headingNext opens a document at level 1",
+    "op": "toggleBlock",
+    "source": "Title",
+    "range": {
+      "start": 0,
+      "end": 5
+    },
+    "kind": "headingNext",
+    "expectSource": "# Title",
+    "expectSelection": {
+      "start": 2,
+      "end": 7
+    }
+  },
+  {
+    "name": "toggleBlock: headingNext descends one level below the heading above",
+    "op": "toggleBlock",
+    "source": "# Top\n\nBody",
+    "range": {
+      "start": 7,
+      "end": 11
+    },
+    "kind": "headingNext",
+    "expectSource": "# Top\n\n## Body",
+    "expectSelection": {
+      "start": 10,
+      "end": 14
+    }
+  },
+  {
+    "name": "toggleBlock: headingNext floors at level 6",
+    "op": "toggleBlock",
+    "source": "###### Deep\n\nBody",
+    "range": {
+      "start": 13,
+      "end": 17
+    },
+    "kind": "headingNext",
+    "expectSource": "###### Deep\n\n###### Body",
+    "expectSelection": {
+      "start": 20,
+      "end": 24
+    }
+  },
+  {
+    "name": "toggleBlock: headingNext ignores a hash inside fenced code",
+    "op": "toggleBlock",
+    "source": "# Top\n\n```sh\n### not a heading\n```\n\nBody",
+    "range": {
+      "start": 36,
+      "end": 40
+    },
+    "kind": "headingNext",
+    "expectSource": "# Top\n\n```sh\n### not a heading\n```\n\n## Body",
+    "expectSelection": {
+      "start": 39,
+      "end": 43
+    }
+  },
+  {
+    "name": "insertTemplate: footnote writes the reference and the note as one edit",
+    "op": "insertTemplate",
+    "source": "Counts are from one transect",
+    "template": "footnote",
+    "range": {
+      "start": 28,
+      "end": 28
+    },
+    "expectSource": "Counts are from one transect[^1]\n\n[^1]: ",
+    "expectSelection": {
+      "start": 40,
+      "end": 40
+    }
+  },
+  {
+    "name": "insertTemplate: a second footnote joins the block and takes the next number",
+    "op": "insertTemplate",
+    "source": "Body[^1] and more\n\n[^1]: first\n",
+    "template": "footnote",
+    "range": {
+      "start": 17,
+      "end": 17
+    },
+    "expectSource": "Body[^1] and more[^2]\n\n[^1]: first\n[^2]: \n",
+    "expectSelection": {
+      "start": 41,
+      "end": 41
+    }
+  },
+  {
+    "name": "richProjection: a paragraph newline is a line break until the reader asks for soft wrap",
+    "op": "richProjection",
+    "source": "one line\ntwo line",
+    "expectText": "one line\ntwo line",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "copied",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "plain"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: softWrap renders a paragraph-internal newline as one space",
+    "op": "richProjection",
+    "source": "one line\ntwo line",
+    "opts": {
+      "softWrap": true
+    },
+    "expectText": "one line two line",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "copied",
+        "class": "plain"
+      },
+      {
+        "kind": "substituted",
+        "class": "softBreak",
+        "text": " "
+      },
+      {
+        "kind": "copied",
+        "class": "plain"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: softWrap leaves a two-space hard break breaking",
+    "op": "richProjection",
+    "source": "one line  \ntwo line",
+    "opts": {
+      "softWrap": true
+    },
+    "expectText": "one line  \ntwo line",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "copied",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "plain"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: softWrap never runs two list items together",
+    "op": "richProjection",
+    "source": "- a\n- b",
+    "opts": {
+      "softWrap": true
+    },
+    "expectText": "– a\n– b",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "substituted",
+        "class": "bulletMarker",
+        "text": "– "
+      },
+      {
+        "kind": "copied",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "plain"
+      },
+      {
+        "kind": "substituted",
+        "class": "bulletMarker",
+        "text": "– "
+      },
+      {
+        "kind": "copied",
+        "class": "plain"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: softWrap never pulls prose up into a heading",
+    "op": "richProjection",
+    "source": "# Title\nProse under it.",
+    "opts": {
+      "softWrap": true
+    },
+    "expectText": "Title\nProse under it.",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "concealed",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "headingText"
+      },
+      {
+        "kind": "copied",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "plain"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: softWrap makes the design-029 fixture paragraph one line",
+    "op": "richProjection",
+    "source": "The spring range is the number everything else is derived from. It is also the\none we have never measured twice the same way.",
+    "opts": {
+      "softWrap": true
+    },
+    "expectText": "The spring range is the number everything else is derived from. It is also the one we have never measured twice the same way.",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "copied",
+        "class": "plain"
+      },
+      {
+        "kind": "substituted",
+        "class": "softBreak",
+        "text": " "
+      },
+      {
+        "kind": "copied",
+        "class": "plain"
+      }
+    ]
+  },
+  {
+    "name": "listContinuation: a task item continues unchecked",
+    "op": "listContinuation",
+    "source": "- [ ] buy milk",
+    "range": {
+      "start": 14,
+      "end": 14
+    },
+    "expectSource": "- [ ] buy milk\n- [ ] ",
+    "expectSelection": {
+      "start": 21,
+      "end": 21
+    }
+  },
+  {
+    "name": "listContinuation: a finished task continues UNCHECKED",
+    "op": "listContinuation",
+    "source": "- [x] done",
+    "range": {
+      "start": 10,
+      "end": 10
+    },
+    "expectSource": "- [x] done\n- [ ] ",
+    "expectSelection": {
+      "start": 17,
+      "end": 17
+    }
+  },
+  {
+    "name": "listContinuation: an upper-case tick continues unchecked too",
+    "op": "listContinuation",
+    "source": "- [X] done",
+    "range": {
+      "start": 10,
+      "end": 10
+    },
+    "expectSource": "- [X] done\n- [ ] ",
+    "expectSelection": {
+      "start": 17,
+      "end": 17
+    }
+  },
+  {
+    "name": "listContinuation: a bullet continues",
+    "op": "listContinuation",
+    "source": "- one",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "expectSource": "- one\n- ",
+    "expectSelection": {
+      "start": 8,
+      "end": 8
+    }
+  },
+  {
+    "name": "listContinuation: a star bullet keeps its own marker",
+    "op": "listContinuation",
+    "source": "* one",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "expectSource": "* one\n* ",
+    "expectSelection": {
+      "start": 8,
+      "end": 8
+    }
+  },
+  {
+    "name": "listContinuation: a plus bullet keeps its own marker",
+    "op": "listContinuation",
+    "source": "+ one",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "expectSource": "+ one\n+ ",
+    "expectSelection": {
+      "start": 8,
+      "end": 8
+    }
+  },
+  {
+    "name": "listContinuation: an indented bullet keeps its indent",
+    "op": "listContinuation",
+    "source": "  - one",
+    "range": {
+      "start": 7,
+      "end": 7
+    },
+    "expectSource": "  - one\n  - ",
+    "expectSelection": {
+      "start": 12,
+      "end": 12
+    }
+  },
+  {
+    "name": "listContinuation: an ordered item increments",
+    "op": "listContinuation",
+    "source": "1. one",
+    "range": {
+      "start": 6,
+      "end": 6
+    },
+    "expectSource": "1. one\n2. ",
+    "expectSelection": {
+      "start": 10,
+      "end": 10
+    }
+  },
+  {
+    "name": "listContinuation: a paren-delimited ordered item increments",
+    "op": "listContinuation",
+    "source": "3) three",
+    "range": {
+      "start": 8,
+      "end": 8
+    },
+    "expectSource": "3) three\n4) ",
+    "expectSelection": {
+      "start": 12,
+      "end": 12
+    }
+  },
+  {
+    "name": "listContinuation: the items below an insertion renumber",
+    "op": "listContinuation",
+    "source": "1. one\n2. two\n3. three",
+    "range": {
+      "start": 6,
+      "end": 6
+    },
+    "expectSource": "1. one\n2. \n3. two\n4. three",
+    "expectSelection": {
+      "start": 10,
+      "end": 10
+    }
+  },
+  {
+    "name": "listContinuation: a list numbered all ones is left alone",
+    "op": "listContinuation",
+    "source": "1. one\n1. two\n1. three",
+    "range": {
+      "start": 6,
+      "end": 6
+    },
+    "expectSource": "1. one\n2. \n1. two\n1. three",
+    "expectSelection": {
+      "start": 10,
+      "end": 10
+    }
+  },
+  {
+    "name": "listContinuation: an empty item exits the list",
+    "op": "listContinuation",
+    "source": "- ",
+    "range": {
+      "start": 2,
+      "end": 2
+    },
+    "expectSource": "",
+    "expectSelection": {
+      "start": 0,
+      "end": 0
+    }
+  },
+  {
+    "name": "listContinuation: an empty task item exits the list",
+    "op": "listContinuation",
+    "source": "- [ ] ",
+    "range": {
+      "start": 6,
+      "end": 6
+    },
+    "expectSource": "",
+    "expectSelection": {
+      "start": 0,
+      "end": 0
+    }
+  },
+  {
+    "name": "listContinuation: an empty bare-box task item exits the list (D-97)",
+    "op": "listContinuation",
+    "source": "- [ ]",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "expectSource": "",
+    "expectSelection": {
+      "start": 0,
+      "end": 0
+    }
+  },
+  {
+    "name": "listContinuation: an empty ordered item exits the list",
+    "op": "listContinuation",
+    "source": "1. ",
+    "range": {
+      "start": 3,
+      "end": 3
+    },
+    "expectSource": "",
+    "expectSelection": {
+      "start": 0,
+      "end": 0
+    }
+  },
+  {
+    "name": "listContinuation: an empty item exits from the second position too",
+    "op": "listContinuation",
+    "source": "- a\n- ",
+    "range": {
+      "start": 6,
+      "end": 6
+    },
+    "expectSource": "- a\n",
+    "expectSelection": {
+      "start": 4,
+      "end": 4
+    }
+  },
+  {
+    "name": "listContinuation: an empty nested item falls back to its parent",
+    "op": "listContinuation",
+    "source": "- one\n  - ",
+    "range": {
+      "start": 10,
+      "end": 10
+    },
+    "expectSource": "- one\n- ",
+    "expectSelection": {
+      "start": 8,
+      "end": 8
+    }
+  },
+  {
+    "name": "listContinuation: removing an empty ordered item brings the rest back",
+    "op": "listContinuation",
+    "source": "1. one\n2. \n3. three",
+    "range": {
+      "start": 10,
+      "end": 10
+    },
+    "expectSource": "1. one\n\n2. three",
+    "expectSelection": {
+      "start": 7,
+      "end": 7
+    }
+  },
+  {
+    "name": "listContinuation: a quote continues",
+    "op": "listContinuation",
+    "source": "> quoted",
+    "range": {
+      "start": 8,
+      "end": 8
+    },
+    "expectSource": "> quoted\n> ",
+    "expectSelection": {
+      "start": 11,
+      "end": 11
+    }
+  },
+  {
+    "name": "listContinuation: a marker-only quote line ends the quote",
+    "op": "listContinuation",
+    "source": "> quoted\n> ",
+    "range": {
+      "start": 11,
+      "end": 11
+    },
+    "expectSource": "> quoted\n",
+    "expectSelection": {
+      "start": 9,
+      "end": 9
+    }
+  },
+  {
+    "name": "listContinuation: a bare marker-only quote line ends the quote",
+    "op": "listContinuation",
+    "source": "> a\n>",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "expectSource": "> a\n",
+    "expectSelection": {
+      "start": 4,
+      "end": 4
+    }
+  },
+  {
+    "name": "listContinuation: a quote around a task list composes",
+    "op": "listContinuation",
+    "source": "> - [ ] task",
+    "range": {
+      "start": 12,
+      "end": 12
+    },
+    "expectSource": "> - [ ] task\n> - [ ] ",
+    "expectSelection": {
+      "start": 21,
+      "end": 21
+    }
+  },
+  {
+    "name": "listContinuation: a quote around an ordered list composes",
+    "op": "listContinuation",
+    "source": "> 1. one",
+    "range": {
+      "start": 8,
+      "end": 8
+    },
+    "expectSource": "> 1. one\n> 2. ",
+    "expectSelection": {
+      "start": 14,
+      "end": 14
+    }
+  },
+  {
+    "name": "listContinuation: the caret splits the item it sits in",
+    "op": "listContinuation",
+    "source": "- onetwo",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "expectSource": "- one\n- two",
+    "expectSelection": {
+      "start": 8,
+      "end": 8
+    }
+  },
+  {
+    "name": "listContinuation: trailing whitespace before the caret is trimmed",
+    "op": "listContinuation",
+    "source": "- one   ",
+    "range": {
+      "start": 8,
+      "end": 8
+    },
+    "expectSource": "- one\n- ",
+    "expectSelection": {
+      "start": 8,
+      "end": 8
+    }
+  },
+  {
+    "name": "listContinuation: a wrapped line continues the indentation",
+    "op": "listContinuation",
+    "source": "- one\n  wrapped",
+    "range": {
+      "start": 15,
+      "end": 15
+    },
+    "expectSource": "- one\n  wrapped\n  ",
+    "expectSelection": {
+      "start": 18,
+      "end": 18
+    }
+  },
+  {
+    "name": "listContinuation: a loose list keeps its spacing",
+    "op": "listContinuation",
+    "source": "- a\n\n- b",
+    "range": {
+      "start": 8,
+      "end": 8
+    },
+    "expectSource": "- a\n\n- b\n\n- ",
+    "expectSelection": {
+      "start": 12,
+      "end": 12
+    }
+  },
+  {
+    "name": "listContinuation: a tight list is not loosened",
+    "op": "listContinuation",
+    "source": "- a\n- b",
+    "range": {
+      "start": 7,
+      "end": 7
+    },
+    "expectSource": "- a\n- b\n- ",
+    "expectSelection": {
+      "start": 10,
+      "end": 10
+    }
+  },
+  {
+    "name": "listContinuation: character offsets survive an emoji",
+    "op": "listContinuation",
+    "source": "- 🎉 party",
+    "range": {
+      "start": 9,
+      "end": 9
+    },
+    "expectSource": "- 🎉 party\n- ",
+    "expectSelection": {
+      "start": 12,
+      "end": 12
+    }
+  },
+  {
+    "name": "listContinuation: character offsets survive an accent",
+    "op": "listContinuation",
+    "source": "- [ ] café",
+    "range": {
+      "start": 10,
+      "end": 10
+    },
+    "expectSource": "- [ ] café\n- [ ] ",
+    "expectSelection": {
+      "start": 17,
+      "end": 17
+    }
+  },
+  {
+    "name": "listContinuation: a two-digit ordered item increments",
+    "op": "listContinuation",
+    "source": "10. ten",
+    "range": {
+      "start": 7,
+      "end": 7
+    },
+    "expectSource": "10. ten\n11. ",
+    "expectSelection": {
+      "start": 12,
+      "end": 12
+    }
+  },
+  {
+    "name": "listContinuation: fence content is inert",
+    "op": "listContinuation",
+    "source": "```\n- not a list\n```",
+    "range": {
+      "start": 16,
+      "end": 16
+    },
+    "expectNull": true
+  },
+  {
+    "name": "listContinuation: a fence delimiter line is inert",
+    "op": "listContinuation",
+    "source": "```\n- x\n```",
+    "range": {
+      "start": 3,
+      "end": 3
+    },
+    "expectNull": true
+  },
+  {
+    "name": "listContinuation: a paragraph is left to the surface",
+    "op": "listContinuation",
+    "source": "just a paragraph",
+    "range": {
+      "start": 16,
+      "end": 16
+    },
+    "expectNull": true
+  },
+  {
+    "name": "listContinuation: a heading is left to the surface",
+    "op": "listContinuation",
+    "source": "# a heading",
+    "range": {
+      "start": 11,
+      "end": 11
+    },
+    "expectNull": true
+  },
+  {
+    "name": "listContinuation: an empty document is left to the surface",
+    "op": "listContinuation",
+    "source": "",
+    "range": {
+      "start": 0,
+      "end": 0
+    },
+    "expectNull": true
+  },
+  {
+    "name": "listContinuation: a thematic break is not a nested list",
+    "op": "listContinuation",
+    "source": "- - -",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "expectNull": true
+  },
+  {
+    "name": "listContinuation: a dash with no following space is not a list",
+    "op": "listContinuation",
+    "source": "-no space",
+    "range": {
+      "start": 9,
+      "end": 9
+    },
+    "expectNull": true
+  },
+  {
+    "name": "listContinuation: a caret inside an ordered marker falls through",
+    "op": "listContinuation",
+    "source": "1. one",
+    "range": {
+      "start": 1,
+      "end": 1
+    },
+    "expectNull": true
+  },
+  {
+    "name": "listContinuation: a caret left of a bullet falls through",
+    "op": "listContinuation",
+    "source": "  - one",
+    "range": {
+      "start": 2,
+      "end": 2
+    },
+    "expectNull": true
+  },
+  {
+    "name": "richProjection: a bare # stays visible until its space is typed",
+    "op": "richProjection",
+    "source": "#",
+    "expectText": "#",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "copied",
+        "class": "headingText"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: an ATX prefix conceals once its space is typed",
+    "op": "richProjection",
+    "source": "# H",
+    "expectText": "H",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "concealed",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "headingText"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: prose that multiplies is not emphasis",
+    "op": "richProjection",
+    "source": "5 * 4 = 20 and 3 * 2 = 6",
+    "expectText": "5 * 4 = 20 and 3 * 2 = 6",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "copied",
+        "class": "plain"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: a spaced ** run opens nothing",
+    "op": "richProjection",
+    "source": "a ** b ** c",
+    "expectText": "a ** b ** c",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "copied",
+        "class": "plain"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: a spaced ~~ run opens nothing",
+    "op": "richProjection",
+    "source": "a ~~ s ~~ b",
+    "expectText": "a ~~ s ~~ b",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "copied",
+        "class": "plain"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: intra-word ** is still emphasis, unlike __",
+    "op": "richProjection",
+    "source": "un**frigging**believable",
+    "expectText": "unfriggingbelievable",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "copied",
+        "class": "plain"
+      },
+      {
+        "kind": "concealed",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "boldContent"
+      },
+      {
+        "kind": "concealed",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "plain"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: an HTML comment conceals whole, its own line's newline with it (#3212)",
+    "op": "richProjection",
+    "source": "Kept.\n<!-- example:ai model=x -->\nModel text.\n<!-- /example:ai -->",
+    "expectText": "Kept.\nModel text.",
+    "expectAffordance": "none",
+    "expectRuns": [
+      {
+        "kind": "copied",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "plain"
+      },
+      {
+        "kind": "concealed",
+        "class": "plain"
+      },
+      {
+        "kind": "concealed",
+        "class": "plain"
+      },
+      {
+        "kind": "copied",
+        "class": "plain"
+      },
+      {
+        "kind": "concealed",
+        "class": "plain"
+      },
+      {
+        "kind": "concealed",
+        "class": "plain"
+      }
+    ]
+  },
+  {
+    "name": "richProjection: markdown inside an HTML comment is concealed, not styled (#3212)",
+    "op": "richProjection",
+    "source": "a <!-- *b* --> c",
+    "expectText": "a  c",
+    "expectAffordance": "none"
+  },
+  {
+    "name": "canonicaliseHeadings: atx from setext (036 R19)",
+    "op": "canonicaliseHeadings",
+    "source": "Title\n===\n\nSub\n---\n",
+    "style": "atx",
+    "expectSource": "# Title\n\n## Sub\n"
+  },
+  {
+    "name": "canonicaliseHeadings: setext from atx H1 and H2, H3 untouched (036 R19)",
+    "op": "canonicaliseHeadings",
+    "source": "# Title\n\n## Sub\n\n### Three\n",
+    "style": "setext",
+    "expectSource": "Title\n=====\n\nSub\n---\n\n### Three\n"
+  },
+  {
+    "name": "canonicaliseHeadings: idempotent, and a fence is inert (036 R19)",
+    "op": "canonicaliseHeadings",
+    "source": "```\n# not a heading\n```\n\nTitle\n===\n",
+    "style": "atx",
+    "expectSource": "```\n# not a heading\n```\n\n# Title\n"
+  },
+  {
+    "name": "firstLineTitle: the first letter into a blank document opens the title",
+    "op": "firstLineTitle",
+    "source": "",
+    "range": {
+      "start": 0,
+      "end": 0
+    },
+    "inserted": "T",
+    "expectSource": "# T",
+    "expectSelection": {
+      "start": 3,
+      "end": 3
+    }
+  },
+  {
+    "name": "firstLineTitle: whitespace-only counts as blank and is replaced",
+    "op": "firstLineTitle",
+    "source": "\n\n",
+    "range": {
+      "start": 2,
+      "end": 2
+    },
+    "inserted": "T",
+    "expectSource": "# T",
+    "expectSelection": {
+      "start": 3,
+      "end": 3
+    }
+  },
+  {
+    "name": "firstLineTitle: an IME commit is a first keystroke too",
+    "op": "firstLineTitle",
+    "source": "",
+    "range": {
+      "start": 0,
+      "end": 0
+    },
+    "inserted": "日本語",
+    "expectSource": "# 日本語",
+    "expectSelection": {
+      "start": 5,
+      "end": 5
+    }
+  },
+  {
+    "name": "firstLineTitle: a document with text has had its title moment",
+    "op": "firstLineTitle",
+    "source": "a",
+    "range": {
+      "start": 1,
+      "end": 1
+    },
+    "inserted": "b",
+    "expectNull": true
+  },
+  {
+    "name": "firstLineTitle: a markup opener is left to be markup",
+    "op": "firstLineTitle",
+    "source": "",
+    "range": {
+      "start": 0,
+      "end": 0
+    },
+    "inserted": "-",
+    "expectNull": true
+  },
+  {
+    "name": "firstLineTitle: a digit declines — an ordered list may be coming",
+    "op": "firstLineTitle",
+    "source": "",
+    "range": {
+      "start": 0,
+      "end": 0
+    },
+    "inserted": "1",
+    "expectNull": true
+  },
+  {
+    "name": "firstLineTitle: whitespace declines",
+    "op": "firstLineTitle",
+    "source": "",
+    "range": {
+      "start": 0,
+      "end": 0
+    },
+    "inserted": " ",
+    "expectNull": true
+  },
+  {
+    "name": "scratchFileStem: a title with a body becomes a stem",
+    "op": "scratchFileStem",
+    "source": "# Buy milk, eggs & bread\n\nAnd a note.",
+    "expect": "Buy_milk_eggs_bread"
+  },
+  {
+    "name": "scratchFileStem: nothing beyond the first row keeps the default name",
+    "op": "scratchFileStem",
+    "source": "# Title\n",
+    "expectNull": true
+  },
+  {
+    "name": "scratchFileStem: markup comes off and link text stays",
+    "op": "scratchFileStem",
+    "source": "- [ ] See [the docs](https://x.example) *now*\nbody",
+    "expect": "See_the_docs_now"
+  },
+  {
+    "name": "scratchFileStem: a frontmatter title wins over the first line",
+    "op": "scratchFileStem",
+    "source": "---\ntitle: From Front Matter\n---\n# Heading\nbody",
+    "expect": "From_Front_Matter"
+  },
+  {
+    "name": "scratchFileStem: the cut falls on a word boundary within 48",
+    "op": "scratchFileStem",
+    "source": "# The quick brown fox jumps over the lazy dog and keeps on running far\nbody",
+    "expect": "The_quick_brown_fox_jumps_over_the_lazy_dog_and"
+  },
+  {
+    "name": "scratchFileStem: marks travel with their letters",
+    "op": "scratchFileStem",
+    "source": "# हिन्दी शीर्षक\nbody",
+    "expect": "हिन्दी_शीर्षक"
+  },
+  {
+    "name": "scratchFileStem: punctuation only keeps the default name",
+    "op": "scratchFileStem",
+    "source": "# !!!\nbody",
+    "expectNull": true
+  },
+  {
+    "name": "scratchFileStem: a Windows device name is disarmed",
+    "op": "scratchFileStem",
+    "source": "# con\nbody",
+    "expect": "con_"
+  },
+  {
+    "name": "insertTemplate: math block at a caret opens an empty display block",
+    "op": "insertTemplate",
+    "source": "text",
+    "template": "mathBlock",
+    "range": {
+      "start": 4,
+      "end": 4
+    },
+    "expectSource": "text\n\n$$\n\n$$\n",
+    "expectSelection": {
+      "start": 9,
+      "end": 9
+    }
+  },
+  {
+    "name": "insertTemplate: math block wraps a selection as its body and keeps it selected",
+    "op": "insertTemplate",
+    "source": "a\nE = mc^2\nb",
+    "template": "mathBlock",
+    "range": {
+      "start": 2,
+      "end": 10
+    },
+    "expectSource": "a\n\n$$\nE = mc^2\n$$\n\nb",
+    "expectSelection": {
+      "start": 6,
+      "end": 14
+    }
+  }
+]

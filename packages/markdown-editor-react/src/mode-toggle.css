@@ -1,0 +1,186 @@
+/* ============================================================================
+ * amicus / mode-toggle.css — the suite-wide Visual ⇄ Source mode language
+ * (#643 design handoff). An ADDITION to the primitives; loaded after them.
+ * NO NEW TOKENS.
+ *
+ * One vocabulary, two densities, one rule:
+ *
+ *   .au-modeseg     — the segmented control. All cells visible, the current
+ *                     one raised. For DOCUMENT surfaces with toolbar room
+ *                     where mode is a primary, persistent decision (edit,
+ *                     wiki). <ModeSwitcher> renders it.
+ *
+ *   .au-modetoggle  — the single-glyph toggle. It is the segmented control
+ *                     with the ACTIVE CELL ELIDED — only the glyph that
+ *                     switches you to the other mode remains. For INLINE
+ *                     entry fields (sosta composer, tasks CaptureBar /
+ *                     CaptureSheet). <ModeToggle> renders it.
+ *
+ * The glyph of each mode (#688 remap, item 16; #883 — Block now a line icon):
+ *   Visual  =  eye           line icon — you see only the rendered result
+ *   Block   =  blocks        line icon — the one block whose source shows
+ *   Source  =  markdown mark line icon — all markdown, syntax-highlighted
+ *
+ * The fixed left-to-right / top-down order everywhere is Visual · Block · Source.
+ *
+ * Accent-agnostic: the control inherits whatever --accent the surrounding
+ * [data-app] scope provides; accent shows only as the focus ring. The active
+ * cell is a NEUTRAL raised chip, matching .au-segmented.
+ * ========================================================================== */
+
+/* ── Shared glyph ─────────────────────────────────────────────────────────*/
+.au-modeglyph {
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+/* All three modes (Visual eye, Block blocks, Source markdown) are now line icons
+ * (#883) — they inherit currentColor and their 14px footprint, so there's
+ * nothing to set on the individual faces. */
+
+/* ── L · ModeSegmented — document surfaces (edit, wiki) ───────────────────*/
+/* Sized by --switcher-h (013 · 3b): 28·30·34 on the density axis, and the
+ * 44pt touch floor on a coarse pointer at EVERY density — a 28px segment is
+ * under the floor whatever the spacing preference says. */
+.au-modeseg {
+  display: inline-flex;
+  flex-shrink: 0;
+  background: var(--surface-sunken);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  padding: 2px;
+  gap: 2px;
+}
+.au-modeseg__btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-faint);
+  height: calc(var(--switcher-h) - 6px);
+  min-width: 30px;
+  padding: 0 var(--switcher-pad-x);
+  border-radius: calc(var(--radius) - 3px);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition:
+    color var(--dur-fast),
+    background var(--dur-fast),
+    box-shadow var(--dur-fast);
+}
+.au-modeseg__btn:hover {
+  color: var(--ink-muted);
+}
+/* The active cell is a NEUTRAL raised chip (matches .au-segmented). The
+ * handoff markup is aria-pressed buttons in a group; <ModeSwitcher> keeps its
+ * shipped radiogroup semantics (#627), so both states are styled. */
+.au-modeseg__btn[aria-pressed='true'],
+.au-modeseg__btn[aria-checked='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+.au-modeseg__btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.au-modeseg__btn[aria-pressed='true']:focus-visible,
+.au-modeseg__btn[aria-checked='true']:focus-visible {
+  box-shadow:
+    var(--shadow-sm),
+    0 0 0 3px var(--accent-soft);
+}
+/* Accent marks YOUR choice, not the app's default (013 · 3b): the selected cell
+ * takes the accent wash only while focus is inside the control. Never an accent
+ * FILL — this is a view toggle, not an action. */
+.au-modeseg:focus-within .au-modeseg__btn[aria-pressed='true'],
+.au-modeseg:focus-within .au-modeseg__btn[aria-checked='true'] {
+  background: var(--accent-soft);
+}
+/* Pressed nudges the label 1px, so a tap has a physical answer. */
+.au-modeseg__btn:active:not([disabled]) .au-modeseg__label {
+  transform: translateY(1px);
+}
+.au-modeseg:has(.au-modeseg__btn[disabled]) {
+  opacity: 0.45;
+}
+@media (prefers-reduced-motion: reduce) {
+  .au-modeseg__btn {
+    transition: none;
+  }
+  .au-modeseg__btn:active:not([disabled]) .au-modeseg__label {
+    transform: none;
+  }
+}
+/* optional mono label, shown where the toolbar has room */
+.au-modeseg__label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+/* host drops labels in tight bars → glyph-only segmented */
+.au-modeseg--icononly .au-modeseg__label {
+  display: none;
+}
+
+/* ── M / S · ModeToggle — inline entry fields (sosta, tasks) ──────────────*/
+/* Renders the glyph of the mode it switches TO (the elided cell). Always
+ * visible — never hover-only — so the affordance stays discoverable. Quiet at
+ * rest, brightens on hover / focus. */
+.au-modetoggle {
+  /* A square states its target the way its pattern reads its paint (ledger
+   * `Square tap target`): the density square — 30 · 28 · 34 — and the touch
+   * floor on a coarse pointer, as `--control-square` already resolves. It was
+   * a fixed 28px box that no density and no finger could move (#2814). */
+  width: var(--control-square);
+  height: var(--control-square);
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-faint);
+  border-radius: var(--radius-sm);
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    color var(--dur-fast),
+    background var(--dur-fast),
+    border-color var(--dur-fast);
+}
+.au-modetoggle:hover {
+  color: var(--ink-muted);
+  background: var(--surface-sunken);
+}
+.au-modetoggle:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+/* tight desktop bars (tasks CaptureBar) */
+.au-modetoggle--sm {
+  width: 24px;
+  height: 24px;
+}
+/* mobile: 44px hit target, glyph stays small (~16px) */
+.au-modetoggle--touch {
+  width: 44px;
+  height: 44px;
+}
+
+/* ── Live region (mode-change announcement) ───────────────────────────────*/
+.au-mode-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

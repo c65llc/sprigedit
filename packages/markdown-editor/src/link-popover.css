@@ -1,0 +1,37 @@
+/* Link-URL edit popover for seamless "Visual" (rich) mode (#1032) — ADR 0002:
+ * co-located CSS, `au-` prefix, tokens only. CM6's tooltip layer owns
+ * positioning (anchored below the link); this file owns the chrome. The root
+ * element IS the .cm-tooltip, so unset CM's default tooltip colours. */
+
+.cm-tooltip.au-md-linkpop {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  background: var(--surface-raised);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  color: var(--ink);
+}
+
+.au-md-linkpop__label {
+  font-size: var(--fs-meta);
+  color: var(--ink-muted);
+}
+
+.au-md-linkpop__input {
+  width: 240px;
+  max-width: 60vw;
+  padding: 4px 6px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-meta);
+}
+.au-md-linkpop__input:focus {
+  outline: none;
+  border-color: var(--accent);
+}

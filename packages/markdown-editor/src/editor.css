@@ -1,0 +1,1582 @@
+/* ============================================================================
+ * Visual-mode document + table controls (#630 design brief).
+ * ----------------------------------------------------------------------------
+ * Daylight-native styling for Visual mode: the rendered-block document column
+ * plus the markdown-safe table controls. Tokens only — no new tokens, no
+ * app-accent override (the host sets [data-app] for its accent). Source mode
+ * (syntax-lit plain text) is unchanged — every rule is scoped to `.ed-doc`
+ * (the class hosts put on the editor page in Visual mode) or to the table
+ * widget's own `.ed-table*` classes.
+ *
+ * Adaptations from the brief's reference CSS, which assumed one continuous
+ * rendered document:
+ *   - the 64px gutter + paddings live on `.cm-content` (inside CodeMirror's
+ *     scroller) so the hanging markers stay inside the overflow context;
+ *   - block margins are neutralized per widget (`> :first/:last-child`) — the
+ *     blank source lines between blocks provide the vertical rhythm;
+ *   - the reference's `.tok-*` code-token classes map onto the suite's
+ *     existing `au-hl-*` palette (rendered-content.css) — no rules needed.
+ * ========================================================================== */
+
+/* ── 1 · Document column ────────────────────────────────────────────────────
+ * One stable, left-anchored text column. The 64px left gutter gives breathing
+ * room from the sidebar and HOSTS the hanging markers (list bullets, quote bar)
+ * so prose/headings/lists/quotes all share one flush left edge. */
+/* The measure lives on the CONTENT, not on this wrapper (013 · 4b: "chrome
+ * aligns to the window; only prose aligns to the measure"). A CodeMirror top
+ * panel — the Find band — is a sibling of the scroller INSIDE this element, so
+ * a max-width here trapped a full-width band inside the reading column. The
+ * wrapper now spans the pane and `.cm-content` carries the 640px column, which
+ * is visually identical for prose and correct for chrome. Any non-CM child
+ * that wants the column asks for it (`.ed-measure`). */
+.ed-doc {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.62;
+  color: var(--ink);
+}
+/* ── The ghost item ─────────────────────────────────────────────────────────
+ * The next list item, offered before it exists (033) — what a list gets instead
+ * of the caret boundary it used to get.
+ *
+ * It decorates the BLANK LINE the page already has between the list and the
+ * next block, which is the row the item would occupy if you typed it. So it
+ * costs no layout: nothing moves when the caret enters or leaves the list,
+ * which is the ruled behaviour a reserved row would have broken.
+ *
+ * Faint, because it is an offer and not content — and NOT `--edge`-anything:
+ * this is prose the reader has not written yet, so it takes the ink ramp's
+ * faintest step rather than a chrome tone. */
+.ed-doc .cm-line.cm-rich-line-ghost {
+  caret-color: var(--accent);
+}
+
+.cm-rich-ghost-box {
+  display: inline-block;
+  width: 0.82em;
+  height: 0.82em;
+  border: 1.5px solid currentcolor;
+  border-radius: 3px;
+  vertical-align: -0.08em;
+}
+
+/* The ghost where there is no line to decorate (#2755) — the end of the
+ * document, or a next block with no blank line before it.
+ *
+ * This one IS a reserved row, and that is the ruled exception: 015 · 2's "a
+ * block you are in is the same size as one you are not" is deliberately set
+ * aside here, because a row that appears and goes reads better than a gap every
+ * list carries forever. It appears only while the caret is at the end of its
+ * list, so the document does not permanently grow a blank row per list.
+ *
+ * Line-height and inset match a real line so the item does not shift by a pixel
+ * as it becomes real — the same promise the inline marker makes. */
+.cm-rich-ghost-row {
+  line-height: 1.62;
+  cursor: text;
+  user-select: none;
+}
+
+.cm-rich-ghost-marker {
+  color: var(--ink-faint);
+  opacity: 0.55;
+  /* The marker occupies the same slot a real one does, so a manifested item
+   * does not shift by a pixel as it becomes real. */
+  user-select: none;
+}
+
+/* Opt-in column for non-editor children of `.ed-doc` (the first-run offer). */
+.ed-doc.ed-measure,
+.ed-doc .ed-measure {
+  max-width: var(--au-reading-width, 640px);
+}
+/* Outranks the CM theme's runtime-injected `.cm-content` rule (0,2,0).
+ * The single web knob for the #2164 sheet head (011 session 1): one ruled
+ * inset pair replaces the old 40px top / 64px gutter — `--page-inset-top`
+ * (20·24·28 on the density axis) from the toolbar hairline to the first text
+ * line, `--page-inset-x` (40·48·56) from the scroll edge to the
+ * left-anchored measure (it still hosts the hanging markers). */
+.ed-doc .au-md-editor .cm-content {
+  /* The measure, border-box = the column plus the inset pair that hosts the
+   * hanging markers; left-anchored, no auto margin.
+   *
+   * A VARIABLE since #2395: Sprig Edit lets the reader set it (560…900, three
+   * named stops, the same numbers macOS/iOS/Windows lay prose to) and writes
+   * `--au-reading-width` on its editor root. The 640px fallback is what every
+   * other embedder of this surface — wiki, drafts, sosta — still gets, because
+   * none of them has a measure control to honour. */
+  max-width: var(--au-reading-width, 640px);
+  padding: var(--page-inset-top) var(--page-inset-x) 72px;
+  /* The inset floor rises to meet the band (#2760). Visual draws no band, and
+   * takes the inset anyway: ⌘E is a reveal, so both modes read this same
+   * expression and the first line's x cannot move across the toggle
+   * (`seamless.spec.ts`). Keep it in step with the three rules that draw the
+   * same column — `.ed-sheet:not(.ed-doc) … .cm-content`, `.ed-opening` and
+   * `.ed-firstrun`, all in Sprig Edit's `app.css`. */
+  padding-left: max(
+    var(--page-inset-x),
+    calc(var(--gutter-band-w, var(--gutter-band-floor)) + var(--gutter-band-room))
+  );
+  line-height: 1.62;
+}
+
+/* First-block cases (#2164 §d): every first block rests on the same line — a
+ * leading H2/H3 must not buy a second inset from its own 1.4–1.5em top
+ * margin. Optical top gap is identical whether the document opens on a
+ * title, a paragraph, or a section head. */
+.ed-doc .au-md-editor .cm-content > :first-child :is(h1, h2, h3, h4, h5, h6, p):first-child {
+  margin-block-start: 0;
+}
+
+/* ── 2 · Rendered blocks ────────────────────────────────────────────────────*/
+/* prettier-ignore */
+.ed-doc h1 { font-family: var(--font-serif); font-weight: 700; font-size: calc(2rem * (1 + (var(--au-zoom, 1) - 1) * 0.6));    line-height: 1.1;  letter-spacing: -0.01em; margin: 0 0 0.5em; }
+/* prettier-ignore */
+.ed-doc h2 { font-family: var(--font-serif); font-weight: 700; font-size: calc(1.4rem * (1 + (var(--au-zoom, 1) - 1) * 0.6));  line-height: 1.15; margin: 1.5em 0 0.5em; }
+/* prettier-ignore */
+.ed-doc h3 { font-family: var(--font-serif); font-weight: 600; font-size: calc(1.15rem * (1 + (var(--au-zoom, 1) - 1) * 0.6)); margin: 1.4em 0 0.4em; }
+/* h4–h6 extend the brief's scale down to the body floor (not in the brief). */
+/* prettier-ignore */
+.ed-doc h4 { font-family: var(--font-serif); font-weight: 600; font-size: calc(1.05rem * (1 + (var(--au-zoom, 1) - 1) * 0.6)); margin: 1.4em 0 0.4em; }
+/* prettier-ignore */
+.ed-doc h5, .ed-doc h6 { font-family: var(--font-serif); font-weight: 600; font-size: calc(1em * (1 + (var(--au-zoom, 1) - 1) * 0.6)); margin: 1.4em 0 0.4em; }
+.ed-doc p {
+  margin: 0 0 0.9em;
+}
+.ed-doc strong {
+  font-weight: 650;
+  color: var(--ink);
+}
+
+/* THE ITALIC: emphasis renders in Crimson Pro italic (the system serif),
+ * sized +8% to match the Geist x-height. Reads as emphasis where the sans
+ * oblique disappears. Only *em* / _em_ switches face; bold stays sans. */
+.ed-doc em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.08em;
+  letter-spacing: 0.01em;
+}
+.ed-doc em strong,
+.ed-doc strong em {
+  font-weight: 600;
+}
+
+.ed-doc del {
+  color: var(--ink-faint, var(--ink-muted));
+  text-decoration-thickness: 1px;
+}
+.ed-doc a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--link) 38%, transparent);
+  text-underline-offset: 2px;
+}
+.ed-doc a:hover {
+  text-decoration-color: var(--link);
+}
+.ed-doc code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  background: var(--surface-sunken);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  padding: 0.5px 5px;
+}
+
+/* Lists — markers HANG into the left gutter so list text stays flush with
+ * paragraph text. */
+.ed-doc ul,
+.ed-doc ol {
+  margin: 0 0 0.9em;
+  padding: 0;
+  list-style: none;
+}
+.ed-doc li {
+  position: relative;
+  margin: 0.32em 0;
+}
+.ed-doc ul > li::before {
+  content: '–';
+  position: absolute;
+  left: -1.4em;
+  color: var(--accent);
+  font-weight: 600;
+}
+.ed-doc ol {
+  counter-reset: ol;
+}
+.ed-doc ol > li {
+  counter-increment: ol;
+}
+.ed-doc ol > li::before {
+  content: counter(ol) '.';
+  position: absolute;
+  left: -1.7em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rendered task items (#1977): the renderer's display-only checkbox replaces
+ * the hanging dash — suppress the ::before and hang the box in the same slot. */
+.ed-doc li.au-task-item::before {
+  content: none;
+}
+.ed-doc li.au-task-item > .au-task-box {
+  position: absolute;
+  left: -1.65em;
+  top: 0.28em;
+}
+
+/* Blockquote — accent bar hangs in the gutter; quote text stays flush. */
+.ed-doc blockquote {
+  margin: 1.1em 0 1.1em -20px;
+  padding-left: 18px;
+  border-left: 2px solid var(--accent);
+  color: var(--ink-muted);
+}
+.ed-doc blockquote :last-child {
+  margin-bottom: 0;
+}
+
+/* Fenced code — a calm box; no literal ``` fences in rendered mode. The
+ * `.cm-visual-block` qualifier outranks rendered-content.css's base box. */
+.ed-doc .cm-visual-block pre {
+  font-family: var(--font-mono);
+  font-size: calc(13px * var(--au-zoom, 1));
+  line-height: 1.7;
+  background: var(--surface-sunken);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  overflow-x: auto;
+  margin: 1.1em 0;
+}
+.ed-doc .cm-visual-block pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+}
+/* Labeled blocks reserve the header strip (#1983) at this specificity too —
+ * the box rule above outranks rendered-content.css's strip rule. */
+.ed-doc .cm-visual-block pre[data-language] {
+  padding-top: calc(14px + 1.1rem);
+}
+
+/* Scrollblock (013 · 2a) — once the enhancer wraps a fence, the BOX belongs to
+ * the figure and the `<pre>` is only the scroller. These have to live here, at
+ * `.ed-doc .cm-visual-block` specificity: the rules just above own the
+ * Visual-mode fence box and outrank rendered-content.css's fence rules, so
+ * without them the scroller keeps drawing a second bordered box inside the
+ * first, and the reserved label strip leaves a dead band above the code. */
+.ed-doc .cm-visual-block .au-md-fence {
+  background: var(--surface-sunken);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  margin: 1.1em 0;
+}
+.ed-doc .cm-visual-block .au-md-fence > pre,
+.ed-doc .cm-visual-block .au-md-fence > pre[data-language] {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  padding: 0 16px var(--scrollblock-gutter);
+  /* AT REST the code is quieter than the code you are in (027 · slice 3 · 5).
+   * The base ink only — the highlighter's own token colours still carry the
+   * grammar, because a quotation is still code, just not the instrument. */
+  color: var(--ink-muted);
+}
+
+/* Widget plumbing (carried from the #551 family pass): rendered HTML must not
+ * inherit CodeMirror's pre-wrap (markup newlines would become phantom blank
+ * lines), and per-widget edge margins collapse — the blank source line between
+ * blocks already provides the vertical rhythm. */
+.ed-doc .cm-visual-block {
+  white-space: normal;
+}
+.ed-doc .cm-visual-block :first-child {
+  margin-top: 0;
+}
+.ed-doc .cm-visual-block :last-child {
+  margin-bottom: 0;
+}
+
+/* Tables — editorial, not techy. Sans-medium header on a single 2px rule,
+ * hairline separators, roomy cells, real per-column alignment. */
+.ed-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 15px;
+  margin: 1.1em 0;
+}
+.ed-table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink);
+  padding: 9px 13px;
+  border-bottom: 2px solid var(--edge-strong);
+  white-space: nowrap;
+}
+.ed-table td {
+  padding: 9px 13px;
+  border-bottom: 1px solid var(--edge);
+  color: var(--ink);
+}
+.ed-table th + th,
+.ed-table td + td {
+  border-left: 1px solid var(--edge);
+}
+.ed-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.ed-table [data-align='center'] {
+  text-align: center;
+}
+.ed-table [data-align='right'] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ed-table th,
+.ed-table td {
+  cursor: text;
+  min-width: 2ch;
+}
+/* The cell being edited shows raw inline markdown. */
+.ed-table .is-editing {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--accent);
+  background: var(--surface-raised, var(--surface));
+}
+
+/* ── 3 · Table controls ─────────────────────────────────────────────────────
+ * Revealed on hover/focus of the table. Each maps to a markdown edit:
+ *   align            → the divider row  ( :-- left · :-: center · --: right )
+ *   insert/delete col→ that index in every row incl. header + divider
+ *   insert/delete row→ one body line
+ *   drag-reorder     → move a line (row) / swap an index across rows (col)
+ * NOT offered (not representable in GFM): resize, cell-merge, row/col span. */
+.ed-tablewrap {
+  position: relative;
+  margin: 1.1em 0;
+}
+.ed-tablewrap .ed-table {
+  margin: 0;
+}
+
+/* column bars (above header) + row bars (left of rows) — drag handles */
+.ed-colbars {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -14px;
+  display: flex;
+  opacity: 0;
+  transition: opacity var(--dur-fast);
+}
+.ed-rowbars {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -14px;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transition: opacity var(--dur-fast);
+}
+.ed-tablewrap:hover .ed-colbars,
+.ed-tablewrap:hover .ed-rowbars,
+.ed-tablewrap:focus-within .ed-colbars,
+.ed-tablewrap:focus-within .ed-rowbars {
+  opacity: 1;
+}
+.ed-colbar,
+.ed-rowbar {
+  border: none;
+  padding: 0;
+  background: var(--edge);
+  cursor: grab;
+}
+.ed-colbar {
+  height: 8px;
+  border-radius: 4px;
+  margin: 0 1px;
+  flex: none;
+  width: 8px; /* placeholder; sized to its column by the widget */
+}
+.ed-rowbar {
+  width: 8px;
+  border-radius: 4px;
+  margin: 1px 0;
+  flex: none;
+  height: 8px; /* placeholder; sized to its row by the widget */
+}
+.ed-colbar:hover,
+.ed-colbar[data-active],
+.ed-colbar:focus-visible,
+.ed-rowbar:hover,
+.ed-rowbar[data-active],
+.ed-rowbar:focus-visible {
+  background: var(--accent);
+}
+.ed-colbar:active,
+.ed-rowbar:active {
+  cursor: grabbing;
+}
+
+/* Per-row group: the drag/menu bar plus a visible delete control (#689 item
+ * 15). The bar keeps its placeholder height; the delete button reveals on row
+ * hover so deletion is a one-click affordance, not menu-only. */
+.ed-rowbargroup {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.ed-rowbargroup .ed-rowbar {
+  margin: 1px 0;
+}
+.ed-rowdelete {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface-sunken);
+  color: var(--ink-faint, var(--ink-muted));
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity var(--dur-fast),
+    background var(--dur-fast),
+    color var(--dur-fast);
+}
+.ed-rowbargroup:hover .ed-rowdelete:not(:disabled),
+.ed-rowdelete:focus-visible:not(:disabled) {
+  opacity: 1;
+}
+.ed-rowdelete:hover:not(:disabled) {
+  background: var(--danger);
+  color: var(--accent-contrast);
+}
+.ed-rowdelete:disabled {
+  display: none;
+}
+
+/* Touch: the bars are PERMANENT and stand at the 44 rung (027 · slice 4 · 2,
+ * and inventory row 13, which claimed exactly this and did not have it —
+ * "44pt hit, permanent" was written against a treatment that is `opacity: 0`
+ * until `.ed-tablewrap:hover`). A finger cannot make that approach, so the
+ * table's only route to reorder and delete was unreachable on the devices with
+ * no pointer at all.
+ *
+ * The rung is grown OUTSIDE layout, the way `.cm-rich-fnref` grows the
+ * footnote reference's: a bar keeps the 8px thickness the widget sizes to its
+ * own column or row (a 44px bar would be a band across the header, not a grip)
+ * and a pseudo-element straddles it. `width: 100%` + `min-width` means the hit
+ * box is the bar or the rung, whichever is larger, on each axis independently.
+ *
+ * Known cost, stated rather than hidden: a 44 box around an 8px grip overlaps
+ * its neighbours and reaches ~12px into the grid (the bar sits 14px out, so a
+ * 44 box centred on it lands 12px inside), so a tap on the top edge of a
+ * header cell is the column bar's. That is inherent to growing a hit box around
+ * something small, it is what the footnote reference already does above, and
+ * the alternative — growing away from the table — only moves the theft onto the
+ * paragraph above.
+ *
+ * `.ed-rowdelete` is REMOVED here rather than revealed (#2600 item 2, ruled).
+ * Row 13 conceals "reorder + delete" and BOTH are answered by the bar: a tap on
+ * it opens `.ed-tablemenu` (table-widget.ts: click opens the menu, a 4px+ move
+ * drags), which carries the delete verbs. A 44 box around the 15px circle
+ * sitting 3px from the bar would cover the bar, and the control it would cover
+ * it with is the destructive one — so the rung is not available where it sits.
+ *
+ * What #2453 left instead was the worse of the two: `opacity: 0` with no hover
+ * to lift it, which on a tablet is an invisible control that DELETES A ROW and
+ * is still hit-testable. That is the precise hazard the slice exists to remove,
+ * pointed at the most expensive verb in the widget. A control an input class can
+ * never reveal does not belong to that input class, so on a coarse pointer it
+ * does not exist. `display: none` and not `visibility: hidden`: the second is
+ * still laid out, and a 15px hole in the row group is 15px of tap the bar
+ * beside it should have had. The pointer shortcut stays a pointer shortcut. */
+@media (pointer: coarse) {
+  .ed-colbars,
+  .ed-rowbars {
+    opacity: 1;
+  }
+  .ed-rowdelete {
+    display: none;
+  }
+  .ed-colbar,
+  .ed-rowbar {
+    position: relative;
+  }
+  .ed-colbar::after,
+  .ed-rowbar::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    height: 100%;
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
+  }
+}
+
+/* insert "+" between columns/rows */
+.ed-insert {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
+  border: 2px solid var(--surface);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--dur-fast);
+}
+.ed-tablewrap:hover .ed-insert,
+.ed-tablewrap:focus-within .ed-insert {
+  opacity: 1;
+}
+
+/* edge add strips (append column / row at the end) */
+.ed-addcol,
+.ed-addrow {
+  position: absolute;
+  background: var(--surface-sunken);
+  border: 1px dashed var(--edge-strong);
+  color: var(--ink-faint, var(--ink-muted));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 6px;
+  opacity: 0;
+  transition:
+    opacity var(--dur-fast),
+    color var(--dur-fast),
+    border-color var(--dur-fast);
+}
+.ed-addcol {
+  top: 0;
+  bottom: 0;
+  right: -22px;
+  width: 18px;
+}
+.ed-addrow {
+  left: 0;
+  right: 0;
+  bottom: -22px;
+  height: 18px;
+}
+.ed-tablewrap:hover .ed-addcol,
+.ed-tablewrap:hover .ed-addrow,
+.ed-tablewrap:focus-within .ed-addcol,
+.ed-tablewrap:focus-within .ed-addrow {
+  opacity: 1;
+}
+.ed-addcol:hover,
+.ed-addrow:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Touch: the three ADD affordances are permanent and stand at the 44 rung
+ * (#2600 item 1). Siblings of the bars above, and the same defect they had:
+ * `opacity: 0` until `.ed-tablewrap:hover`, with no coarse branch anywhere —
+ * so on a tablet all three were invisible AND still hit-testable, which is a
+ * `+` that silently inserts a column under a finger that was aiming at a cell.
+ * S4 · 2 covers them by its own wording; #2453's inventory simply did not name
+ * them, so they were fixed nowhere.
+ *
+ * Same technique as the bars, for the same reason: the mark keeps the size the
+ * widget draws it at (an 18px dot grown to 44 is a button on the grid, not a
+ * gap marker) and a pseudo-element straddles it, so the rung is grown OUTSIDE
+ * layout and no cell moves. Each strip only grows on the axis that is thin —
+ * `.ed-addcol` is already the table's full height and `.ed-addrow` its full
+ * width, and forcing 44 on the long axis too would shrink them to a square in
+ * the middle of the edge they are supposed to run along.
+ *
+ * The stated cost, the bars' cost exactly: a 44 box around an 18px mark sitting
+ * 22px outside the grid reaches ~4px back into it, so a tap on the outermost
+ * few pixels of an edge cell is the add strip's. Growing away from the table
+ * only moves the theft onto the prose beside it. */
+@media (pointer: coarse) {
+  .ed-insert,
+  .ed-addcol,
+  .ed-addrow {
+    opacity: 1;
+  }
+  .ed-insert::after,
+  .ed-addcol::after,
+  .ed-addrow::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    height: 100%;
+  }
+  /* A dot is thin on both axes; the strips only on the one they are thin on. */
+  .ed-insert::after {
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
+  }
+  .ed-addcol::after {
+    min-width: var(--touch-min);
+  }
+  .ed-addrow::after {
+    min-height: var(--touch-min);
+  }
+}
+
+/* column / row menu popover */
+.ed-tablemenu {
+  position: absolute;
+  z-index: 5;
+  min-width: 184px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  box-shadow: var(--shadow-md);
+  font-size: var(--fs-meta);
+}
+.ed-tablemenu__seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  padding: 2px;
+  margin-bottom: 4px;
+}
+.ed-tablemenu__seg button {
+  border: none;
+  background: transparent;
+  padding: 6px;
+  border-radius: 4px;
+  color: var(--ink-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ed-tablemenu__seg button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+.ed-tablemenu__item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  padding: 7px 8px;
+  border-radius: 6px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.ed-tablemenu__item:hover:not(:disabled),
+.ed-tablemenu__item:focus-visible {
+  background: var(--surface-sunken);
+}
+.ed-tablemenu__item:disabled {
+  color: var(--ink-faint, var(--ink-muted));
+  cursor: default;
+}
+.ed-tablemenu__item svg {
+  color: var(--ink-faint, var(--ink-muted));
+}
+.ed-tablemenu__item--danger {
+  color: var(--danger);
+}
+.ed-tablemenu__item--danger svg {
+  color: var(--danger);
+}
+.ed-tablemenu__sep {
+  height: 1px;
+  background: var(--edge);
+  margin: 4px 2px;
+}
+
+/* drag-reorder affordances */
+.ed-dropline {
+  position: absolute;
+  background: var(--accent);
+  border-radius: 2px;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  pointer-events: none;
+}
+.ed-table tr.is-dragging td,
+.ed-table col.is-dragging {
+  background: var(--accent-soft);
+  outline: 1px solid var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ed-colbars,
+  .ed-rowbars,
+  .ed-insert,
+  .ed-addcol,
+  .ed-addrow,
+  .ed-rowdelete {
+    transition: none;
+  }
+}
+
+/* ── 3b · Task lists (#689) ──────────────────────────────────────────────────
+ * GFM `- [ ] foo` renders as a clean interactive todo list (Block mode block
+ * widget). The checkbox toggles `[ ]`↔`[x]` in the source; the label is inert
+ * rendered HTML. Hanging checkbox in the gutter so labels stay flush, a dimmed
+ * strikethrough label when done. Tokens only. */
+.cm-tasklist {
+  list-style: none;
+  margin: 1.1em 0;
+  padding: 0;
+}
+.cm-tasklist__item {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 0.55em;
+  margin: 0.32em 0;
+}
+.cm-tasklist__box,
+.cm-rich-task__box {
+  appearance: none;
+  flex: none;
+  /* Design 030 · 1: the marker's side is the INPUT CLASS's, and every surface
+   * takes the same two numbers. Named once here as a custom property so the
+   * tick below scales with the box instead of carrying its own hard-coded
+   * offsets — those were what made a second size unaffordable before. */
+  --task-box: 16px;
+  width: var(--task-box);
+  height: var(--task-box);
+  margin: 0;
+  border: 1.5px solid var(--edge-strong);
+  border-radius: 5px;
+  background: var(--surface);
+  cursor: pointer;
+  position: relative;
+  top: 0.12em;
+  transition:
+    background var(--dur-fast),
+    border-color var(--dur-fast);
+}
+.cm-tasklist__box:hover,
+.cm-rich-task__box:hover {
+  border-color: var(--accent);
+}
+.cm-tasklist__box:checked,
+.cm-rich-task__box:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.cm-tasklist__box:checked::after,
+.cm-rich-task__box:checked::after {
+  content: '';
+  position: absolute;
+  /* The 16px tick's offsets, expressed against the side so the 20px box gets a
+   * tick rather than a 16px tick sitting off-centre in a bigger square. */
+  left: calc(var(--task-box) * 0.28125);
+  top: calc(var(--task-box) * 0.0625);
+  width: calc(var(--task-box) * 0.25);
+  height: calc(var(--task-box) * 0.5);
+  border: solid var(--accent-contrast);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+@media (pointer: coarse) {
+  /* 20, not 16 (030 · 1). Not the 44 rung — the rung is the TARGET, and the
+   * task ROW already carries it; this is the drawn mark, which grows because a
+   * mark sized for a mouse reads as a speck under a thumb. The web is the
+   * reference face for this control's shape and tokens and pays nothing there;
+   * this is the one number it still owed, because it had no coarse ramp at
+   * all. */
+  .cm-tasklist__box,
+  .cm-rich-task__box {
+    --task-box: 20px;
+  }
+}
+.cm-tasklist__box:focus-visible,
+.cm-rich-task__box:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.cm-tasklist__label {
+  flex: 1;
+}
+.cm-tasklist__label :first-child {
+  margin-top: 0;
+}
+.cm-tasklist__label :last-child {
+  margin-bottom: 0;
+}
+.cm-tasklist__item[data-checked] .cm-tasklist__label {
+  color: var(--ink-faint, var(--ink-muted));
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+/* ── 4 · Rich (live-preview) mode (#626) ────────────────────────────────────
+ * Live styling for the SAME raw buffer: `.cm-rich-*` marks/line classes are
+ * applied by rich-mode.ts over source text whose marker runs are concealed.
+ * Values mirror the rendered-block rules above 1:1 (the design brief's scale,
+ * THE ITALIC, the calm code chip) so a block reads identically whether it is
+ * a rendered widget (Visual) or live-styled source (Rich). Tokens only. */
+
+/* Revealed syntax markers (the caret's node): present but quiet. */
+.ed-doc .cm-rich-syntax {
+  color: var(--ink-faint, var(--ink-muted));
+}
+
+.ed-doc .cm-rich-strong {
+  font-weight: 650;
+  color: var(--ink);
+}
+/* THE ITALIC (see `.ed-doc em`): Crimson Pro italic, +8% for the x-height. */
+.ed-doc .cm-rich-em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.08em;
+  letter-spacing: 0.01em;
+}
+.ed-doc .cm-rich-del {
+  color: var(--ink-faint, var(--ink-muted));
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.ed-doc .cm-rich-code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  background: var(--surface-sunken);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  padding: 0.5px 5px;
+}
+.ed-doc .cm-rich-link {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--link) 38%, transparent);
+  text-underline-offset: 2px;
+}
+.ed-doc .cm-rich-quotetext {
+  color: var(--ink-muted);
+}
+/* A `#hashtag` (#2001): bare `#tag` tinted in the suite-wide tag colour — the
+ * same treatment Sosta rows/search and Wiki read use, now in Edit's seamless
+ * view via the core's HASHTAG projection class. */
+.ed-doc .cm-rich-hashtag {
+  color: var(--hashtag-ink);
+}
+
+/* --- Marks (design 014 · 4) -------------------------------------------------
+ *
+ * A `==highlight==` is a reader's pen: an ochre wash on the words, no border
+ * and no ring. A border would make it an object, and a highlight is not an
+ * object. `--data-soft` is the one warm wash in Daylight no chrome uses on
+ * text — it reads as a highlighter because it IS the highlighter hue, and it
+ * sits off both the app accent and the reserved red. It must never be confused
+ * with the Find bar's current match, which is accent-soft inside an accent ring.
+ *
+ * `box-decoration-break: clone` so a highlight that wraps paints both lines
+ * instead of one ribbon with a gap across the fold. */
+.ed-doc .cm-rich-mark {
+  background: var(--data-soft);
+  border-radius: 2px;
+  padding: 0.5px 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* `^raised^` and `~lowered~` take the BODY face at BODY ink and nothing else.
+ * A raised character in this editor already means "go and read the note"
+ * (`.cm-rich-fnref` below, in accent mono); the moment notation borrows that
+ * accent it starts advertising a destination it does not have. The two sit at
+ * the same height, so colour alone would be too fine a distinction at 0.72em —
+ * colour, face and behaviour together are unmissable.
+ *
+ * `line-height: 0` keeps a raised or lowered character from opening up the
+ * line it sits in: the paragraph's leading must not move. */
+.ed-doc .cm-rich-sup,
+.ed-doc .cm-rich-sub {
+  font-size: 0.72em;
+  line-height: 0;
+  color: inherit;
+}
+.ed-doc .cm-rich-sup {
+  vertical-align: super;
+}
+.ed-doc .cm-rich-sub {
+  vertical-align: sub;
+}
+
+/* Inline `$…$`. Written when no TeX runtime was staged and this face WAS the
+ * render; design 014 · 3 wave 3 staged one (KaTeX here, SwiftMath on Apple,
+ * CSharpMath on Windows), so `MathInlineWidget` draws the formula and this
+ * face now dresses the TeX only where the widget stands down — with the caret
+ * inside it, where the source is what you are editing. Still the author's own
+ * characters, legible and contained, not a broken graphic; just for a
+ * narrower case than it used to be. */
+.ed-doc .cm-rich-math {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+/* The soft-break space (design 029 · F2, #2674) — the widget that stands in
+ * for a paragraph-internal newline once `softWrap` joins the two source lines.
+ *
+ * It has a class only so it can be FOUND (tests, and the odd future debug
+ * outline); it deliberately paints nothing. Two declarations, both defensive:
+ *
+ *  - `display: inline` so no later rule can turn it into an inline-block. An
+ *    atomic inline cannot be broken inside, and the break INSIDE this span is
+ *    the entire point — a paragraph that will not re-break at its joins does
+ *    not fill the measure, which is the defect this feature exists to fix.
+ *  - `white-space: inherit` so it keeps `.cm-content`'s `break-spaces` (what
+ *    `EditorView.lineWrapping` sets) rather than picking up a `normal` from
+ *    anywhere: `normal` would collapse a lone trailing space at a wrap and the
+ *    join would silently disappear at exactly the width where it matters.
+ *
+ * No colour, no weight, no letter-spacing: in the prose it is a word space and
+ * has to be indistinguishable from one. */
+.ed-doc .cm-rich-softbreak {
+  display: inline;
+  white-space: inherit;
+}
+
+/* Heading lines carry the scale on the LINE (so bold runs, revealed markers,
+ * and the caret all inherit it), matching the rendered h1–h6 rules above. */
+/* prettier-ignore */
+.ed-doc .cm-line.cm-rich-line-h { font-family: var(--font-serif); font-weight: 600; }
+/* prettier-ignore */
+.ed-doc .cm-line.cm-rich-line-h1 { font-weight: 700; font-size: calc(2rem * (1 + (var(--au-zoom, 1) - 1) * 0.6));    line-height: 1.1;  letter-spacing: -0.01em; }
+/* prettier-ignore */
+.ed-doc .cm-line.cm-rich-line-h2 { font-weight: 700; font-size: calc(1.4rem * (1 + (var(--au-zoom, 1) - 1) * 0.6));  line-height: 1.15; }
+/* prettier-ignore */
+.ed-doc .cm-line.cm-rich-line-h3 { font-size: calc(1.15rem * (1 + (var(--au-zoom, 1) - 1) * 0.6)); }
+/* prettier-ignore */
+.ed-doc .cm-line.cm-rich-line-h4 { font-size: calc(1.05rem * (1 + (var(--au-zoom, 1) - 1) * 0.6)); }
+/* prettier-ignore */
+.ed-doc .cm-line.cm-rich-line-h5, .ed-doc .cm-line.cm-rich-line-h6 { font-size: calc(1em * (1 + (var(--au-zoom, 1) - 1) * 0.6)); }
+
+/* Seamless marker glyphs (#1032) — the concealed `> `/`- `/`---` markers are
+ * replaced by a stand-in glyph rendered INLINE (the byte-identical analogue of
+ * the native text-engine substitution: `▎ ` / `– ` / a drawn rule). These render
+ * the same string the shared Rust `rich_projection` emits, so web ↔ native match
+ * (golden-vector pinned). The GEOMETRY, however, is a line-level treatment
+ * (#1977, `.cm-rich-line-*` below): markers hang into the 64px content gutter
+ * and quote lines carry a full-height bar, so a block reads identically in
+ * Rich mode and as a rendered/Block widget. */
+.ed-doc .cm-rich-quotebar {
+  color: var(--accent);
+  font-weight: 600;
+}
+.ed-doc .cm-rich-bullet {
+  color: var(--accent);
+  font-weight: 600;
+}
+.ed-doc .cm-rich-rule {
+  color: var(--edge-strong);
+  letter-spacing: -0.5px;
+}
+.ed-doc .cm-rich-olmarker {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Footnotes (design 014 · 2) ---------------------------------------------
+ *
+ * A reference is a raised ordinal in accent Geist Mono with no underline: it
+ * moves you WITHIN the document, where a link is blue and underlined and
+ * leaves. Two behaviours, two treatments, no ambiguity — and the same three
+ * differences (colour, face, behaviour) that keep it apart from the notation
+ * superscript above.
+ *
+ * The 44px touch target is grown with a pseudo-element OUTSIDE layout, so the
+ * glyph never changes size and the paragraph's leading is untouched — the same
+ * trick the task checkbox uses. */
+.ed-doc .cm-rich-fnref {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: super;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+  margin-left: 0.16em;
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  .ed-doc .cm-rich-fnref::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 44px;
+    height: 44px;
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* The Notes edge: one mono word and a hairline above the first definition —
+ * the same eyebrow grammar the rail sections use. It does the work the
+ * concealed `[^1]:` labels used to do: it says "these paragraphs are apparatus,
+ * not prose", so the last note does not read as the document's conclusion.
+ *
+ * Drawn as a ::before on the line box rather than as a widget, so it costs no
+ * document position and the caret can never land in it. */
+.ed-doc .cm-line.cm-rich-line-notes {
+  margin-top: 2em;
+  padding-top: 1.9em;
+  position: relative;
+}
+.ed-doc .cm-line.cm-rich-line-notes::before {
+  content: 'Notes';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1.6em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint, var(--ink-muted));
+  border-bottom: 1px solid var(--edge);
+  text-indent: 0;
+}
+
+/* A definition's hanging ordinal, right-aligned in the SAME 28px marker slot a
+ * list bullet uses (#1977) — no new geometry, and a note's wrapped lines land
+ * flush with the one left edge the whole page shares. */
+.ed-doc .cm-line:has(.cm-rich-fnmarker) {
+  text-indent: -28px;
+}
+.ed-doc .cm-rich-fnmarker {
+  display: inline-block;
+  min-width: 28px;
+  box-sizing: border-box;
+  padding-right: 6px;
+  text-indent: 0;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  color: var(--ink-faint, var(--ink-muted));
+}
+
+/* The way back (design 036 · R14): a `↩` at the note's end, an in-page link
+ * to the reference that cited it (the first, when there are several). Mono,
+ * no underline — it moves you WITHIN the document, as the reference does — in
+ * `--accent-ink`, the accent as TEXT on --surface (022 · 1f). The 44px
+ * coarse-pointer target is grown outside layout, the way the reference's is. */
+.ed-doc .cm-rich-fnreturn {
+  position: relative;
+  margin-left: 0.4em;
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  color: var(--accent-ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  .ed-doc .cm-rich-fnreturn::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 44px;
+    height: 44px;
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* Hanging-gutter list layout (#1977): the line's first box starts 28px into
+ * the gutter; the marker occupies exactly that slot (right-aligned, so ordinals
+ * grow leftward), leaving the item text flush with the paragraph column — and
+ * wrapped lines land flush too, matching the rendered/Block face. */
+.ed-doc .cm-line.cm-rich-line-li,
+.ed-doc .cm-line.cm-rich-line-task {
+  text-indent: -28px;
+}
+.ed-doc .cm-rich-line-li .cm-rich-bullet,
+.ed-doc .cm-rich-line-li .cm-rich-olmarker {
+  display: inline-block;
+  min-width: 28px;
+  box-sizing: border-box;
+  text-indent: 0;
+  text-align: right;
+}
+.ed-doc .cm-rich-line-task .cm-rich-task {
+  width: 28px;
+  box-sizing: border-box;
+  margin-right: 0;
+  text-indent: 0;
+}
+
+/* Full-height quote bar (#1977): the bar is a border on the LINE box, so it
+ * spans wrapped lines and runs continuously down a multi-line quote — the
+ * inline `▎` stand-in is hidden (its space is what the negative margin plus
+ * padding reclaims; text stays flush with the paragraph column). Nested
+ * quotes flatten to one bar (the outer level) by design. */
+.ed-doc .cm-line.cm-rich-line-quote {
+  /* Same geometry as the rendered `blockquote` above: bar at -20px, text flush. */
+  border-left: 2px solid var(--accent);
+  margin-left: -20px;
+  padding-left: 18px;
+}
+.ed-doc .cm-rich-line-quote .cm-rich-quotebar {
+  display: none;
+}
+
+/* Thematic break (#1984): the rule spans the full reading measure — a drawn
+ * line with breathing room, not a short strip of glyph dashes. */
+.ed-doc .cm-line.cm-rich-line-rule {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.ed-doc .cm-rich-line-rule .cm-rich-rule {
+  display: inline-block;
+  width: 100%;
+  color: transparent;
+  background: linear-gradient(var(--edge-strong), var(--edge-strong)) 0 50% / 100% 1px no-repeat;
+}
+
+/* Task-capture facet pills (#1075 / #1098) — `!due`/`>defer`/`~estimate`/
+ * `*energy` tokens render as inline accent-tint pills INSIDE the text line (only
+ * when the host projects with `taskCapture`). Two faces, one look:
+ *   - RAW (#1075): while the caret is inside the token, or when the host has no
+ *     resolver, the token stays live source (a copied run) and the pill paints
+ *     over the editable characters — no widget.
+ *   - RESOLVED (#1098): otherwise the host resolves the token to its label and
+ *     the pill is a widget reading `!due Fri` — the marker dimmed, the value in
+ *     the accent. Concealed + atomic, revealed for editing on caret entry.
+ * Mirrors the native `FacetChip`: accent-tint fill, accent-soft hairline, accent
+ * mono text. Matches `Task vs Note.dc.html`. */
+.ed-doc .cm-rich-facet {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  color: var(--accent);
+  background: var(--accent-tint);
+  border: 1px solid var(--accent-soft);
+  border-radius: 6px;
+  padding: 0.5px 6px;
+}
+/* The resolved widget is inline-flex so the dimmed marker + accent value sit on
+ * one baseline; the raw mark needs no layout (it paints over the source run). */
+.ed-doc .cm-rich-facet--resolved {
+  display: inline-flex;
+  align-items: baseline;
+}
+/* The leading marker (`!due`) reads quieter than its value (`Fri`) — the same
+ * two-tone the native `FacetChip` and `Task vs Note.dc.html` use. */
+.ed-doc .cm-rich-facet-marker {
+  opacity: 0.65;
+}
+
+/* Task lines (#689) — the `- [ ] ` prefix renders as an inline checkbox widget
+ * (`.cm-rich-task`); the label stays live source. A done line dims + strikes
+ * the whole line. The checkbox box shares the block-widget styling above. */
+.ed-doc .cm-rich-task {
+  display: inline-flex;
+  vertical-align: baseline;
+  margin-right: 0.4em;
+}
+.ed-doc .cm-line.cm-rich-line-task--done {
+  color: var(--ink-faint, var(--ink-muted));
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+/* ── Active code fence — pure WYSIWYG (no ``` on screen) ───────────────────
+ * Entering a code block used to drop it to raw source, spilling ``` markers
+ * into a mode whose whole contract is that markers never appear. The delimiter
+ * lines are concealed instead (the opening one substituted by a language chip)
+ * and the code stays live, highlighted and editable.
+ *
+ * These are per-LINE decorations — there is no wrapper element to draw one box
+ * around — so the panel is assembled from a shared background plus radii on the
+ * two edge lines. The treatment deliberately matches the RENDERED block
+ * (`.cm-visual-block pre`, rendered-content.css) so crossing the caret in and
+ * out of a fence does not make the block jump. */
+.ed-doc .cm-line.cm-rich-line-fence {
+  background: var(--surface-sunken);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  line-height: 1.55;
+  padding-inline: var(--space-3);
+}
+.ed-doc .cm-line.cm-rich-line-fence--open {
+  border-top-left-radius: var(--radius-sm);
+  border-top-right-radius: var(--radius-sm);
+  /* No padding of its own: the head band inside IS this line's height, and the
+   * band owns the box (027 · slice 3 · 5). See __bar below. */
+  padding-top: 0;
+  /* The chip sits where the rendered block's label sits — top-right — so the
+   * label does not jump across the block as the caret enters or leaves. */
+  text-align: right;
+}
+.ed-doc .cm-line.cm-rich-line-fence--close {
+  border-bottom-left-radius: var(--radius-sm);
+  border-bottom-right-radius: var(--radius-sm);
+  padding-bottom: var(--space-2);
+}
+/* The language chip stands where the ```lang delimiter was, in the same quiet
+ * uppercase mono the rendered block labels with. */
+/* The ACTIVE fence's head (design 015 · 2) — substituted for the opening
+ * delimiter line, so it is an INLINE widget sitting on a real document line,
+ * not a block of its own. It borrows `.au-md-fence__head`'s control styling
+ * (one set of rules for both fence surfaces) but not its box: the line already
+ * has the fence panel's background and padding from `.cm-rich-line-fence`. */
+.cm-rich-fence-head {
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+}
+.cm-rich-fence-head__bar {
+  flex: 1;
+  min-width: 0;
+  /* TWO STATES, ONE BOX (027 · slice 3 · 5). The rendered head is
+   * --scrollblock-head-h and so is this one, so the panel's top edge does not
+   * move as the caret enters or leaves the block. Nothing reflows.
+   *
+   * This is a correction. The band used to take `height: auto` — the delimiter
+   * line's own height — on the argument that matching the line was what kept
+   * the edge still. It is the other way round: the line is what moves, because
+   * the RENDERED block it is replacing is 28px regardless. Matching the box is
+   * what makes the two states one component instead of two that resemble each
+   * other, which is the whole 024 lesson this pattern carries. */
+  height: var(--scrollblock-head-h);
+  padding-inline: 0;
+}
+
+/* ── The fence head band's two states (027 · slice 3 · 5) ───────────────────
+ *
+ * "A block you are not in is a quotation; a block you are in is an instrument."
+ * The box is identical either way — see __bar above — and everything below is
+ * PAINT, which is why none of it can move a line.
+ *
+ * At rest is the rendered block (`.cm-visual-block .au-md-fence`, styled in
+ * rendered-content.css): --edge, muted code ink, a plain label, no chip border.
+ * Focused is this — the caret is inside, the delimiters are concealed, and the
+ * head is a widget standing where the opening ``` was.
+ *
+ * The SCROLL TRACK is the one row of the box's table the web does not draw. In
+ * this mode the block under the caret wraps rather than scrolls — the caret
+ * cannot sit in a scroller — so there is no track to take the accent, and the
+ * pass rules that a platform which cannot scroll one paragraph while wrapping
+ * the rest "drops the fade and the track and says so" rather than drawing a
+ * signal it cannot honour. This is that saying-so. */
+
+/* Edges strengthen. Drawn as insets rather than a border so the panel — which
+ * is assembled from per-line backgrounds, not a wrapper — keeps its geometry
+ * exactly: an inset shadow paints inside the line's own box and costs it no
+ * width, so the code beside it does not shift by two pixels. */
+.ed-doc .cm-line.cm-rich-line-fence {
+  color: var(--ink);
+  box-shadow:
+    inset 1px 0 0 0 var(--edge-strong),
+    inset -1px 0 0 0 var(--edge-strong);
+}
+.ed-doc .cm-line.cm-rich-line-fence--open {
+  box-shadow:
+    inset 1px 0 0 0 var(--edge-strong),
+    inset -1px 0 0 0 var(--edge-strong),
+    inset 0 1px 0 0 var(--edge-strong);
+}
+.ed-doc .cm-line.cm-rich-line-fence--close {
+  box-shadow:
+    inset 1px 0 0 0 var(--edge-strong),
+    inset -1px 0 0 0 var(--edge-strong),
+    inset 0 -1px 0 0 var(--edge-strong);
+}
+
+/* The language becomes a real menu, and says so: a bordered chip with its
+ * chevron. At rest the same element is a plain label with no border at all —
+ * "no controls, no chip border, muted ink" — so the border IS the state. */
+.cm-rich-fence-head .au-md-fence__pick {
+  border: 1px solid var(--edge-strong);
+  color: var(--ink-muted);
+}
+.cm-rich-fence-head .au-md-fence__pick:hover,
+.cm-rich-fence-head .au-md-fence__pick:focus-visible,
+.cm-rich-fence-head .au-md-fence__pick[aria-expanded='true'] {
+  color: var(--ink);
+}
+/* Glyphs, never words, and at the ruled 20px. */
+.cm-rich-fence-head .au-md-fence__delete {
+  width: 20px;
+  height: 20px;
+}
+
+/* ── The block under the caret states its boundary (027 · slice 4 · 5) ───────
+ *
+ * "At rest the page is prose." A block draws its edges only while the caret is
+ * inside it — the fence's two-state rule directly above, applied to every block
+ * kind, so nothing new is learned: the same `--edge-strong`, on the same three
+ * lines (first, middle, last).
+ *
+ * Same insets, for the same reason as the fence: the box is assembled from
+ * per-line decorations with no wrapper element to draw one border around, and a
+ * border costs the line its own width — the code beside it would shift by two
+ * pixels the moment the caret arrived. An inset shadow paints inside the line's
+ * own box and costs it nothing.
+ *
+ * So NOTHING here changes a line's box: no padding, no margin, no border. A
+ * boundary that reflows when the caret lands is the exact defect this file
+ * records fixing on the fence head (`__bar` above), and it would be worse here,
+ * because every block kind can be the caret's. `position: relative` with no
+ * offsets leaves the line where it already is; it is the handle's containing
+ * block, nothing more.
+ *
+ * A fence line can also be the block the caret is in. The two treatments are
+ * the same three layers of the same token, so whichever wins the cascade paints
+ * the same pixels. */
+.ed-doc .cm-line.cm-rich-line-caretblock {
+  box-shadow:
+    inset 1px 0 0 0 var(--edge-strong),
+    inset -1px 0 0 0 var(--edge-strong);
+}
+.ed-doc .cm-line.cm-rich-line-caretblock--open {
+  position: relative;
+  box-shadow:
+    inset 1px 0 0 0 var(--edge-strong),
+    inset -1px 0 0 0 var(--edge-strong),
+    inset 0 1px 0 0 var(--edge-strong);
+}
+.ed-doc .cm-line.cm-rich-line-caretblock--close {
+  box-shadow:
+    inset 1px 0 0 0 var(--edge-strong),
+    inset -1px 0 0 0 var(--edge-strong),
+    inset 0 -1px 0 0 var(--edge-strong);
+}
+/* A one-line block is BOTH ends of itself — the commonest case there is, a
+ * paragraph — and it carries both modifiers (rich-mode.ts marks `isFirst` and
+ * `isLast` on the same line). `box-shadow` does not accumulate across rules:
+ * the later declaration replaces the earlier one whole, so without this the
+ * one-line block would take `--close`'s three layers and lose its top edge —
+ * an open-topped box around the block you are actually in. The four layers
+ * spelled out, in the family's own idiom. */
+.ed-doc .cm-line.cm-rich-line-caretblock--open.cm-rich-line-caretblock--close {
+  box-shadow:
+    inset 1px 0 0 0 var(--edge-strong),
+    inset -1px 0 0 0 var(--edge-strong),
+    inset 0 1px 0 0 var(--edge-strong),
+    inset 0 -1px 0 0 var(--edge-strong);
+}
+
+/* The gutter handle — the block's grip, on its first line, standing in the
+ * hanging-marker gutter and clear of the markers themselves (a bullet or an
+ * ordinal is right-aligned in its 28px slot, so the left half of that slot is
+ * free). Quiet at rest, present on hover: the pointer half of slice 4 · 5.
+ * Drawn as a ::before OUTSIDE the line's box, so the prose column pays nothing
+ * for it and the line's geometry is still untouched. */
+.ed-doc .cm-line.cm-rich-line-caretblock--open::before {
+  content: '';
+  position: absolute;
+  top: 0.42em;
+  left: -24px;
+  width: 12px; /* fixed — a grip, not a row */
+  height: 12px; /* fixed — a grip, not a row */
+  border-radius: var(--radius-sm);
+  background: var(--edge-strong);
+  opacity: 0;
+  transition: opacity var(--dur-fast);
+}
+.ed-doc .cm-line.cm-rich-line-caretblock--open:hover::before {
+  opacity: 1;
+}
+
+@media (pointer: coarse) {
+  /* PERMANENT, not a long press. The pass offers "permanent, or a long-press
+   * with a visible hint" — but a long press is a TIMER, and a timer is script
+   * this stylesheet does not own. Given a permanent grip and a gesture CSS
+   * cannot implement, the grip: slice 4 · 2 requires permanence on a coarse
+   * pointer anyway, so this is the ruled answer rather than the convenient one.
+   *
+   * The 44 rung is grown around the SAME 12px mark, outside layout — the trick
+   * `.cm-rich-fnref` uses above: the pseudo-element becomes the hit box and
+   * paints the mark as a centred background, so the grip stays 12px, the box is
+   * centred exactly where the mark was (`0.42em + 6px`), and the line still
+   * does not move. Hit-testing a pseudo-element reports its originating
+   * element, so a tap here is a tap on the line, as it was before. */
+  .ed-doc .cm-line.cm-rich-line-caretblock--open::before {
+    top: calc(0.42em + 6px);
+    left: calc(-18px - var(--touch-min) / 2);
+    width: var(--touch-min);
+    height: var(--touch-min);
+    transform: translateY(-50%);
+    border-radius: 0;
+    background: linear-gradient(var(--edge-strong), var(--edge-strong)) 50% 50% / 12px 12px no-repeat;
+    opacity: 1;
+  }
+}
+
+/* --- The frontmatter label (design 014 · 1) ---------------------------------
+ *
+ * The ONE trace metadata leaves in the reading column. Mono, faint, 11px,
+ * uppercase — the suite's metadata voice, so it cannot be read as the
+ * document's first sentence. It states the fact and opens the door; it never
+ * shows a value, because values live in one place.
+ *
+ * A document with no frontmatter gets NOTHING here: no placeholder, no dotted
+ * outline, no disclosure arrow waiting to be found. The sheet head is one line
+ * of air and then the document. Discovery is the rail's job — the surface whose
+ * whole purpose is describing the document — not the prose column's. */
+.ed-doc .ed-fm-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 0.6em;
+  /* The 8px the hover ring needs on the leading side, given back as an equal
+   * negative margin so the WORD still starts on the prose column's left edge —
+   * the trick the blockquote bar uses in §2 (`.ed-doc blockquote`). Paint
+   * moved; text did not. */
+  margin-left: -8px;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint, var(--ink-muted));
+  cursor: pointer;
+  user-select: none;
+}
+/* The chevron TRAILS the words now (027 · slice 4 · 1). It is the same single
+ * quiet chevron, moved from ::before to ::after: a door must state its doorness
+ * BEFORE it is approached, and it must state it on the trailing edge, where
+ * every other menu in the suite puts its chevron (the fence's language chip,
+ * the rail's disclosures) — a leading one reads as a disclosure tree and pushes
+ * the word off the column's left edge. It stays a pseudo-element, so it is not
+ * in the accessibility tree: the control is named `Metadata · 3 keys`, not
+ * `Metadata · 3 keys ›`. */
+.ed-doc .ed-fm-label::after {
+  content: '\203A';
+  font-size: 12px;
+  line-height: 1;
+  opacity: 0.8;
+}
+/* Pointer: the row's hover treatment, which is a 1px accent RING and body ink —
+ * never the accent as ink. (`--accent` is the FILL role: design 022 · 1f lifted
+ * it up the light ramp so it could work as a surface, which is exactly what
+ * stops it working as text. The ledger's "Accent as ink" row forbids it, and
+ * this label was one of the sites still doing it.) The ring is a box-shadow, so
+ * arriving at the door does not move the sentence under it. */
+.ed-doc .ed-fm-label:hover,
+.ed-doc .ed-fm-label:focus-visible {
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  outline: none;
+}
+@media (pointer: coarse) {
+  /* The 44 rung (027 · slice 4 · 1). 11px mono at 3px of padding is a ~17px
+   * door; on a coarse pointer that is not a target. Grown as a REAL box —
+   * `min-height` on the element, with `align-items: center` keeping the words
+   * where they read — rather than the out-of-layout pseudo-element the footnote
+   * reference uses, because this label is a block of its own above the first
+   * paragraph, not a glyph inside a sentence: there is no leading to protect,
+   * and it already owns its ::after. */
+  .ed-doc .ed-fm-label {
+    min-height: var(--touch-min);
+  }
+}
+.ed-doc .ed-fm-label__count {
+  opacity: 0.8;
+  font-weight: 400;
+}
+
+/* --- Display math (design 014 · 3) ------------------------------------------
+ *
+ * The design-012 signature block, twice adapted: the render is CENTRED (a
+ * formula has no reading direction to preserve, so half-committing to the
+ * page's left edge would be worse than not committing at all), and the head
+ * names the NOTATION rather than a language — `TeX` for both spellings,
+ * because that is the truth about the characters underneath whether the author
+ * wrote a `$$` pair or a ```math fence.
+ *
+ * Everything else is 012 unchanged: contained width, in-block horizontal
+ * scroll, and the page never widens.
+ *
+ * The TeX runtime is deliberately staged a release later (014 · wave 3), so
+ * what is contained here today is the author's own characters — the block's
+ * designed never-parsed state, not a placeholder. */
+.ed-doc .cm-line.cm-rich-line-math {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  text-align: center;
+  background: var(--surface-sunken);
+  border-inline: 1px solid var(--edge);
+  padding-inline: 16px;
+  overflow-x: auto;
+  text-indent: 0;
+}
+.ed-doc .cm-line.cm-rich-line-math--head {
+  position: relative;
+  margin-top: 1.1em;
+  padding-top: 1.8em;
+  border-top: 1px solid var(--edge);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.ed-doc .cm-line.cm-rich-line-math--head::before {
+  content: 'TeX';
+  position: absolute;
+  inset: 6px auto auto 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint, var(--ink-muted));
+  text-indent: 0;
+}
+/* The block's foot: the last line closes the box. `:has()` keeps this to the
+ * final line of a run without the decoration needing to know where it ends. */
+.ed-doc .cm-line.cm-rich-line-math:not(:has(+ .cm-rich-line-math)) {
+  margin-bottom: 1.1em;
+  padding-bottom: 0.5em;
+  border-bottom: 1px solid var(--edge);
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+/* The rendered display-math block (design 014 · 3, wave 3) — the 012 signature
+ * block wearing a `TeX` head. Everything else here is 012 unchanged: contained
+ * width, in-block scroll, and a page that never widens. */
+.ed-doc .ed-mathblock {
+  position: relative;
+  margin: 1.1em 0;
+  padding: 1.9em 16px 0.7em;
+  background: var(--surface-sunken);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+}
+.ed-doc .ed-mathblock__head {
+  position: absolute;
+  inset: 6px auto auto 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint, var(--ink-muted));
+}

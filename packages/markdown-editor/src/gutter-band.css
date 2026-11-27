@@ -1,0 +1,53 @@
+/* The line-number band's two scalars, in a sheet of their own (#2760).
+ *
+ * Three stylesheets read them: `markdown-editor.css` (the band itself),
+ * `editor.css` (the rendered modes' column floor) and, in Pigeonpile, the app
+ * stand-ins. `editor.css` is loaded by the rich and visual extensions without
+ * `mount.ts`, so declaring the scalars only beside the band left a host that
+ * used the extensions on their own with an unresolvable `var()` and a
+ * `padding-left` of 0. Every module that loads a reader imports this file. */
+
+/* The line-number band's FLOOR (#2021's 44, #2760's ruling), and the one place
+ * it is written.
+ *
+ * **Not a token, deliberately.** `Line-number gutter` is a `## Proposed` row
+ * and its box at three densities is still owed there; promoting this to
+ * `tokens/component.css` is the moment that box gets ruled, and that is
+ * Daylight's call rather than this file's. It is also NOT a read of
+ * `--touch-min`, whose value happens to be 44: the band is an indicator and
+ * not a target, so borrowing the touch floor would state a relationship the
+ * row has not ruled.
+ *
+ * **At `:root` because three elements must agree on one left edge**: the
+ * editor's `.cm-content` in both modes, and Sprig Edit's two stand-ins for it
+ * — the opening state and the first-run offer, which sit OUTSIDE the editor
+ * and would otherwise place their first line 24px left of where the document
+ * lands on a phone. The published width (`--gutter-band-w`, `gutter-band.ts`)
+ * is set on the editor element instead, exactly because it must not be
+ * substituted at the root: a custom property resolves where it is declared. */
+:root {
+  --gutter-band-floor: 44px;
+
+  /* How much room the band is given BEYOND the floor it shares with the inset.
+   *
+   * Zero on a pointer viewport, which is the overlay arrangement the row rules:
+   * the column's inset already spans the band, so the floor only bites once the
+   * band genuinely outgrows it — a four-digit document at Compact, and nothing
+   * else. On a PHONE the row rules the other way — "the text takes additional
+   * left padding beyond that floor, the band is not merely cleared, it is given
+   * room" — because there the inset (20 · 16 · 24) is less than half the band
+   * and overlaying it is what put the numbers on top of the words. So below
+   * 600px the band takes a column of its own and the text keeps its inset
+   * beside it.
+   *
+   * It is a separate property, and declared at the root rather than composed
+   * into the expression, so that each site reads ONE expression that is already
+   * right at every width — the alternative was a media query per rule, in two
+   * packages, drifting apart by the third one somebody forgot. */
+  --gutter-band-room: 0px;
+}
+@media (max-width: 599.98px) {
+  :root {
+    --gutter-band-room: var(--page-inset-x);
+  }
+}

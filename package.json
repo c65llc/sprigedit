@@ -1,0 +1,39 @@
+{
+  "name": "sprigedit",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sprig Edit: a Markdown editor built on CodeMirror 6 over a Rust text-analysis core compiled to wasm.",
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=9"
+  },
+  "packageManager": "pnpm@9.15.9",
+  "scripts": {
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "lint": "pnpm -r --if-present run lint",
+    "test": "pnpm -r --if-present run test",
+    "test:coverage": "pnpm -r --if-present run test:coverage",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "3.10.1"
+  },
+  "pnpm": {
+    "overrides": {
+      "esbuild": ">=0.28.1",
+      "@types/node": "26.6.6",
+      "@types/d3-random": "3.0.3",
+      "postcss": ">=8.5.18",
+      "nanoid": "^3.3.17",
+      "zod@4": ">=4.6.7 <5",
+      "undici@8": ">=8.12.3 <9",
+      "source-map-js@1": ">=1.2.2 <2"
+    },
+    "patchedDependencies": {
+      "@codemirror/view@6.43.10": "patches/@codemirror__view@6.43.10.patch"
+    }
+  }
+}

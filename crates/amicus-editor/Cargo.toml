@@ -1,0 +1,52 @@
+[package]
+name = "amicus-editor"
+version = "0.0.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Stateless text-analysis core for the cross-platform editor (segment / offset-map / toggle-inline / render-model). ADR 0014 Phase-0 tracer bullet."
+
+[lib]
+# rlib      → consumed by native Rust hosts and by `cargo test`
+# cdylib    → wasm (web) and the dynamic lib UniFFI loads on Android/desktop
+# staticlib → the static lib UniFFI links into the iOS xcframework
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+[features]
+default = []
+# Web binding. Build: wasm-pack build --features wasm
+# tsify-next gives a TYPED boundary: the facade returns/accepts plain objects
+# (Block[], OffsetMap, EditResult, …) and wasm-pack emits the matching .d.ts.
+wasm = ["dep:wasm-bindgen", "dep:tsify-next"]
+# Apple (Swift) + Android (Kotlin) binding via UniFFI. Build: see README.
+ffi = ["dep:uniffi"]
+
+[dependencies]
+serde = { workspace = true }
+wasm-bindgen = { workspace = true, optional = true }
+# `js` feature → serde-wasm-bindgen ABI (real JS objects, not a JSON round-trip).
+tsify-next = { workspace = true, optional = true }
+uniffi = { workspace = true, optional = true }
+
+[dev-dependencies]
+pulldown-cmark = { version = "0.13.4", default-features = false, features = ["html"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+# Unicode property coverage for the rich-projection offset contract (#1815),
+# same shape as the amicus-markdown precedent: default-features = false drops
+# proptest's `fork`/`timeout` extras; we keep only `std`.
+proptest = { version = "1", default-features = false, features = ["std"] }
+
+[lints]
+workspace = true
+
+# The artifact in git is byte-compared by the drift gate, so it must not carry
+# metadata about the machine that built it (#2589). wasm-opt's default args are
+# exactly ["-O"]; `--strip-producers` additionally drops the `producers` custom
+# section, which records the toolchain that produced the module — rustc, walrus,
+# wasm-bindgen. `walrus` is a transitive dependency of the wasm-bindgen CLI, and
+# two runners that ran `cargo install` on different days resolved it to 0.26.4
+# and 0.26.5: a one-byte diff 130 bytes from the end of the file, and a red gate
+# on unmodified main. Nothing reads `producers` at runtime.
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = ["-O", "--strip-producers"]

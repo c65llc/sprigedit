@@ -1,0 +1,107 @@
+/* The footnote peek (design 014 · 2) — the third use of one 320px popover
+ * family: link, formula, note. That consistency is the whole reason the peek is
+ * designable at all; it needs no new affordance, only the one Edit already
+ * teaches. */
+
+.au-md-fnpeek {
+  width: 320px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--surface-raised);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  color: var(--ink);
+}
+
+.au-md-fnpeek__head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.au-md-fnpeek__kind {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint, var(--ink-muted));
+}
+/* The author's own label, which the projection conceals in the prose. This is
+ * where the file's word stays visible — the tool never renames a note behind
+ * the writer's back. */
+.au-md-fnpeek__label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+}
+.au-md-fnpeek__count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-faint, var(--ink-muted));
+}
+
+/* The note is EDITABLE here, not just readable: writing one without travelling
+ * to the foot of the file is half the reason footnotes were worth taking on. */
+.au-md-fnpeek__body {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  background: var(--surface);
+  padding: 6px 8px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.au-md-fnpeek__body:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.au-md-fnpeek__body[readonly] {
+  background: var(--surface-sunken);
+  color: var(--ink-muted);
+  font-family: var(--font-serif);
+  font-style: italic;
+}
+
+.au-md-fnpeek__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.au-md-fnpeek__go {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  cursor: pointer;
+}
+.au-md-fnpeek__go:hover {
+  text-decoration: underline;
+}
+.au-md-fnpeek__esc {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-faint, var(--ink-muted));
+}
+
+/* Touch: the peek arrives as a content-sized sheet rather than a tooltip, and
+ * its field clears the 16px iOS zoom-on-focus floor. */
+@media (pointer: coarse) {
+  .au-md-fnpeek {
+    width: min(92vw, 360px);
+  }
+  .au-md-fnpeek__body {
+    font-size: 16px;
+  }
+}

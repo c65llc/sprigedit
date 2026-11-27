@@ -1,0 +1,181 @@
+/* Image insertion (B1, #1620/#1622) — the drop indicator + strategy popover.
+   Geometry per the image-handling design extraction: the 2px accent insertion
+   line ("the text caret's cousin") with an 8px head dot, the accent-soft
+   consequence chip, and the 360px strategy popover (a distinct rung from the
+   shipped 320px --popover-w — deliberately NOT that token). */
+
+/* -- drop indicator ------------------------------------------------------- */
+
+.au-md-imgdrop {
+  position: absolute;
+  pointer-events: none;
+  z-index: 5;
+}
+.au-md-imgdrop__line {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  margin: 2px 0;
+  position: relative;
+}
+.au-md-imgdrop__line::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+/* The consequence chip: same grammar as the capture box's intent chip —
+   accent-soft fill, accent ink, mono 10.5, stating the commit BEFORE it.
+   The ink is --accent-ink, not --accent: this is a text chip, and --accent on
+   --accent-soft measures 2.74–3.08:1 across the seven apps — under even the
+   3:1 non-text floor, let alone 4.5:1. --accent-ink measures 4.61–5.88:1, and
+   it is what 027 slice 4 · S4-6 says in words ("accent-soft with accent ink").
+   Same fix, same reasoning as the block-insert row glyph. */
+.au-md-imgdrop__chip {
+  position: absolute;
+  right: 0;
+  top: -9px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+
+/* -- strategy popover ------------------------------------------------------ */
+
+.au-md-imgpop {
+  /* Local rung: 360px (see extraction §1 — do NOT widen --popover-w). */
+  --au-strategy-popover-width: 360px;
+  width: var(--au-strategy-popover-width);
+  max-width: min(var(--au-strategy-popover-width), 92vw);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
+  background: var(--surface-raised);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+}
+.au-md-imgpop__header {
+  font-size: 13px;
+  color: var(--ink);
+  padding: 2px 10px 8px;
+}
+.au-md-imgpop__row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+/* 027 slice 4 · S4-4 + gap 11: the popover is now reachable without a drag, so
+   its rows are tap targets. 8px/10px padding leaves a ~38px row — raise it to
+   the rung. Coarse pointers only, and only ever UP. */
+@media (pointer: coarse) {
+  .au-md-imgpop__row {
+    min-height: var(--touch-min);
+  }
+}
+
+.au-md-imgpop__row:hover:not(:disabled) {
+  background: var(--surface-sunken);
+}
+.au-md-imgpop__row:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+/* Selected: the design 027 ledger's Selection treatment ruling — accent-soft
+   ground, --accent-ink label, weight 500, no bar. */
+.au-md-imgpop__row--selected,
+.au-md-imgpop__row--selected:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+.au-md-imgpop__row--selected .au-md-imgpop__label {
+  color: var(--accent-ink);
+}
+.au-md-imgpop__radio {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 1.5px solid var(--edge-strong);
+  position: relative;
+}
+.au-md-imgpop__row--selected .au-md-imgpop__radio {
+  border-color: var(--accent);
+}
+.au-md-imgpop__row--selected .au-md-imgpop__radio::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.au-md-imgpop__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.au-md-imgpop__title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.au-md-imgpop__label {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.au-md-imgpop__suffix {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-faint, var(--ink-muted));
+}
+.au-md-imgpop__desc {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+.au-md-imgpop__row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.au-md-image-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  color: var(--ink);
+  background: var(--surface-raised);
+  border-top: 1px solid var(--edge);
+  font: 13px var(--font-sans);
+}
+.au-md-image-error button {
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  padding: 6px 10px;
+}

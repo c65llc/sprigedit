@@ -1,0 +1,17 @@
+# Normalise to LF in the index and on checkout on every platform.
+* text=auto eol=lf
+
+# Binary assets: never normalise, never diff as text.
+*.png    binary
+*.jpg    binary
+*.gif    binary
+*.webp   binary
+*.ico    binary
+*.ttf    binary
+*.otf    binary
+*.woff   binary
+*.woff2  binary
+*.wasm   binary
+*.pdf    binary
+*.zip    binary
+*.gz     binary

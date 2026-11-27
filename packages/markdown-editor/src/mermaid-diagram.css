@@ -1,0 +1,44 @@
+/* Mermaid diagram island (B4 #1670). The rendered diagram lives inside a
+   sandboxed iframe; this styles the container + the iframe frame + the calm
+   error/status overlay. Daylight tokens only. */
+
+.au-mermaid {
+  position: relative;
+  margin: var(--space-4) 0;
+  display: block;
+}
+
+.au-mermaid-frame {
+  display: block;
+  width: 100%;
+  min-height: 2.5rem;
+  border: 0;
+  /* The diagram canvas is transparent (the frame paints its own --surface), so the
+     island sits flush on the page surface. */
+  background: transparent;
+  color-scheme: light dark;
+}
+
+/* Status / error overlay. Hidden on success; on a parse error it replaces the
+   spinner text with the message, tinted with the warning-ish faint accent so a
+   broken diagram reads as "fix your source", never as a crash. */
+.au-mermaid-status {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+  padding: var(--space-2) var(--space-3);
+}
+
+.au-mermaid-error .au-mermaid-frame {
+  min-height: 0;
+  height: 0 !important;
+}
+
+.au-mermaid-error .au-mermaid-status {
+  color: var(--ink);
+  background: var(--accent-tint);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm);
+  white-space: pre-wrap;
+  font-family: var(--font-mono, ui-monospace, monospace);
+}

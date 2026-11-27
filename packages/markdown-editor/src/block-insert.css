@@ -1,0 +1,108 @@
+/* The slash insert menu (B3 #1627) — extraction-pinned: width 340 on
+ * --surface-raised, 1px --edge, radius --radius, --shadow-md, padding 8, row
+ * gap 1; eyebrow mono 10 / ls 0.08em; rows h 34 / padding 0 10 / radius-sm /
+ * gap 10 with a 15px stroke icon, 13.5px name, right-aligned mono 10 fallback
+ * caption; selected = the design 027 ledger's Selection treatment ruling
+ * (--accent-soft ground, --accent-ink label, weight 500, no bar); one serif-italic
+ * 12.5 footnote. Daylight tokens only. */
+
+.au-blockinsert {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  box-sizing: border-box;
+  width: 340px;
+  padding: 8px;
+  background: var(--surface-raised);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  font-family: var(--font-sans);
+}
+
+.au-blockinsert__eyebrow {
+  padding: 4px 10px 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.au-blockinsert__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+/* 027 slice 4 · S4-4: the menu now has a touch entry, so its rows are tap
+ * targets, and a 34px row is under the rung. `height: auto` releases the fixed
+ * box so `min-height` is a floor rather than a fight — a longer name or a
+ * bigger text size grows the row instead of overflowing it. Coarse pointers
+ * only, and only ever UP: the 34px pointer row is untouched. */
+@media (pointer: coarse) {
+  .au-blockinsert__row {
+    height: auto;
+    min-height: var(--touch-min);
+  }
+}
+
+.au-blockinsert__row svg {
+  flex: none;
+}
+
+.au-blockinsert__name {
+  font-size: 13.5px;
+}
+
+.au-blockinsert__fallback {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-faint);
+}
+
+.au-blockinsert__row--selected {
+  background: var(--accent-soft);
+}
+
+.au-blockinsert__row--selected .au-blockinsert__name {
+  font-weight: 500;
+  color: var(--accent-ink);
+}
+
+/* The kind glyph rides the row's own ink, not the fill token. Threshold
+ * applied: WCAG 1.4.11 non-text contrast, 3:1 — this is a UI glyph sitting
+ * beside a text name that says the same thing, so it is not text and it is not
+ * the sole carrier of the meaning. That lenient bar is enough to settle it:
+ * --accent measures 2.74–3.08:1 on --accent-soft across the seven apps and
+ * fails even 3:1 at the low end, so it is indefensible under either reading.
+ *
+ * --accent-ink (4.61–5.88:1) is chosen over restoring --ink because it clears
+ * 3:1 and 4.5:1 both, so the choice does not depend on winning the text /
+ * non-text argument; and because it keeps the glyph and its label one ink
+ * rather than the two-tone row --ink would leave. Matches
+ * `.au-nav-item[aria-current='page'] .au-nav-item__glyph` in shell.css. */
+.au-blockinsert__row--selected svg {
+  color: var(--accent-ink);
+}
+
+.au-blockinsert__empty {
+  padding: 8px 10px;
+  font-size: 12.5px;
+  color: var(--ink-faint);
+}
+
+.au-blockinsert__note {
+  margin: 6px 10px 4px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-faint);
+}

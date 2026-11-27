@@ -1,0 +1,17 @@
+{
+  "name": "amicus-editor",
+  "type": "module",
+  "description": "Stateless text-analysis core for the cross-platform editor (segment / offset-map / toggle-inline / render-model). ADR 0014 Phase-0 tracer bullet.",
+  "version": "0.0.0",
+  "license": "AGPL-3.0-only",
+  "files": [
+    "amicus_editor_bg.wasm",
+    "amicus_editor.js",
+    "amicus_editor.d.ts"
+  ],
+  "main": "amicus_editor.js",
+  "types": "amicus_editor.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}

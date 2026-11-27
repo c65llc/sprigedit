@@ -1,0 +1,181 @@
+/* @amicus/markdown-editor/theme.css — a plain default theme.
+ *
+ * The editor's CSS reads its colours, type and measures from custom properties
+ * and declares almost none of them: in Pigeonpile the design system supplies
+ * them. A host without one imports this file once, beside the editor:
+ *
+ *     import '@amicus/markdown-editor/theme.css';
+ *
+ * and gets a legible editor in light and dark — neutral greys, one blue
+ * accent, the platform's own fonts. To restyle it, declare any of these names
+ * yourself; you need not touch this file or win a specificity contest.
+ *
+ * Everything sits in `@layer sprig-defaults`. On the same element, an unlayered
+ * declaration beats a layered one regardless of specificity or order, so a
+ * host token declared outside any layer wins. A host whose tokens are LAYERED
+ * (Tailwind v4's `@layer theme`, for one) loses to this file if it is imported
+ * later, site-wide, because these names sit at `:root`: import this file first,
+ * or state the order up front (`@layer sprig-defaults, theme, base, …;`). A
+ * host with its own light/dark switch declares the colours for its modes; this
+ * file follows only `prefers-color-scheme`. The README says more.
+ *
+ * `theme-contract.test.ts` holds the contract: every property the editor
+ * packages read is declared here (or by the editor itself), every colour is
+ * also set for dark, and text stays at 4.5:1 or better on every ground in both
+ * schemes. Pigeonpile's apps do not import this file.
+ *
+ * host-default-declarations: these names are declared for hosts without
+ * Daylight only, so `check-dangling-properties.mjs` must not count them as
+ * declared for the apps, which never load this file. */
+
+@layer sprig-defaults {
+  :root {
+    /* ── Grounds ──────────────────────────────────────────────────────────── */
+    --surface: #ffffff;
+    --surface-raised: #f6f6f7;
+    --surface-sunken: #efeff1;
+    --edge: #dcdce0;
+    --edge-strong: #8e8e96;
+
+    /* ── Text ─────────────────────────────────────────────────────────────── */
+    --ink: #1c1c1f;
+    --ink-muted: #46464d;
+    --ink-faint: #5c5c64;
+
+    /* ── Accent (selection, focus, active controls) ──────────────────────── */
+    --accent: #2157b8;
+    --accent-contrast: #ffffff;
+    --accent-ink: #1b4a9c;
+    --accent-soft: #e2e9f6;
+    --accent-tint: #f0f4fb;
+    --link: #1d55b0;
+
+    /* ── Roles ────────────────────────────────────────────────────────────── */
+    --hashtag-ink: #9a2a6c;
+    --danger: #b0261c;
+    --danger-soft: #fbe8e6;
+    --warn-ink: #7a4c00;
+    --warn-wash: #fcf0d8;
+    --data: #855600;
+    --data-soft: #faf0dc;
+    --moss: #3d6a1d;
+
+    /* Source-mode syntax colours. */
+    --label-amber: #855600;
+    --label-blue: #2157b8;
+    --label-clay: #a1421f;
+    --label-moss: #3d6a1d;
+    --label-plum: #77388c;
+    --label-slate: #4d5866;
+    --label-teal: #0c6767;
+
+    /* ── Outline rail and inspector ───────────────────────────────────────── */
+    --nav-head-ink: var(--ink-muted);
+    --nav-child-ink: var(--ink-faint);
+    --nav-tick-ink: var(--edge-strong);
+    --nav-tick-1: 12px;
+    --nav-tick-2: 8px;
+    --nav-tick-3: 5px;
+    --nav-dot: 4px;
+    --inspector-value-hover-fill: var(--surface-raised);
+    --inspector-baseline: 1px dashed var(--edge);
+    --inspector-row-min: 44px;
+    --inspector-pencil: 12px;
+    --shell-rail-w: 260px;
+
+    /* ── Shadows ──────────────────────────────────────────────────────────── */
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.08);
+    --shadow-md: 0 4px 14px rgb(0 0 0 / 0.12), 0 1px 3px rgb(0 0 0 / 0.08);
+
+    /* ── Type: the platform's own faces ───────────────────────────────────── */
+    --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-serif: ui-serif, Charter, 'Iowan Old Style', Cambria, Georgia, 'Times New Roman', serif;
+    --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace;
+    --fs-tiny: 0.75rem;
+    --fs-meta: 0.8rem;
+    --fs-list: 0.875rem;
+    --fs-body: 1rem;
+    --fs-title: 1.5rem;
+    --lh-body: 1.5;
+
+    /* ── Space, shape, motion ─────────────────────────────────────────────── */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --page-inset-x: 2rem;
+    --page-inset-top: 1.5rem;
+    --radius-sm: 4px;
+    --radius: 6px;
+    --dur-fast: 100ms;
+    --dur-mid: 200ms;
+    --ease: ease-out;
+
+    /* ── Control sizes ────────────────────────────────────────────────────── */
+    --touch-min: 44px;
+    --control-square: 32px;
+    --switcher-h: 32px;
+    --switcher-pad-x: 10px;
+    --find-band-h: 44px;
+
+    /* Code blocks, tables and diagrams that scroll sideways. */
+    --scrollblock-head-h: 40px;
+    --scrollblock-fade: 20px;
+    --scrollblock-gutter: 8px;
+    --scrollblock-track: 4px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #19191c;
+      --surface-raised: #212125;
+      --surface-sunken: #121214;
+      --edge: #34343a;
+      --edge-strong: #6c6c74;
+
+      --ink: #ececef;
+      --ink-muted: #c4c4ca;
+      --ink-faint: #a3a3ab;
+
+      --accent: #7eaeff;
+      --accent-contrast: #0d1a30;
+      --accent-ink: #a0c3ff;
+      --accent-soft: #243450;
+      --accent-tint: #1b2333;
+      --link: #8ab6ff;
+
+      --hashtag-ink: #f08fc6;
+      --danger: #ff8f85;
+      --danger-soft: #3a1d1c;
+      --warn-ink: #f0c266;
+      --warn-wash: #33290f;
+      --data: #e3b65e;
+      --data-soft: #30270f;
+      --moss: #9fd07c;
+
+      --label-amber: #e3b65e;
+      --label-blue: #8ab6ff;
+      --label-clay: #f2a283;
+      --label-moss: #9fd07c;
+      --label-plum: #d8a2ef;
+      --label-slate: #b2bccb;
+      --label-teal: #6fd3cf;
+
+      --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+      --shadow-md: 0 4px 14px rgb(0 0 0 / 0.5), 0 1px 3px rgb(0 0 0 / 0.4);
+    }
+  }
+
+  /* The editor leaves its background to the host, which is right inside a
+   * designed page and wrong on a bare one: in a dark scheme the inks above
+   * turn light, and on the browser's default white page they would vanish. So
+   * the two document roots paint their own ground, and tell the browser which
+   * scheme their scrollbars and form controls should follow. */
+  .au-md-editor,
+  .au-markdown {
+    color-scheme: light dark;
+    background-color: var(--surface);
+    color: var(--ink);
+  }
+}

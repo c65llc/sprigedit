@@ -1,0 +1,20 @@
+# Clippy configuration
+# See: https://doc.rust-lang.org/clippy/configuration.html
+
+# Panicking escape hatches are banned in the FFI/wasm BINDING modules (#1811 /
+# #1799): a panic there aborts across the UniFFI panic-trap / wasm-bindgen
+# boundary instead of surfacing the binding's typed error, and a panic while a
+# facade mutex is held poisons it — crash-looping every later call.
+#
+# `clippy::disallowed_methods` is allow-by-default, so this list is inert for
+# core code; each binding module (`crates/*/src/{ffi,wasm}.rs`) opts in with
+# `#![deny(clippy::disallowed_methods)]` at the top of the file (its
+# `#[cfg(test)] mod tests` opts back out — tests may unwrap). `make lint` runs
+# clippy once per binding feature, which compiles those modules, so a new
+# unwrap/expect there fails CI.
+disallowed-methods = [
+    { path = "core::result::Result::unwrap", reason = "binding modules must return the facade's typed error, not panic across the FFI/wasm boundary" },
+    { path = "core::result::Result::expect", reason = "binding modules must return the facade's typed error, not panic across the FFI/wasm boundary" },
+    { path = "core::option::Option::unwrap", reason = "binding modules must return the facade's typed error, not panic across the FFI/wasm boundary" },
+    { path = "core::option::Option::expect", reason = "binding modules must return the facade's typed error, not panic across the FFI/wasm boundary" },
+]

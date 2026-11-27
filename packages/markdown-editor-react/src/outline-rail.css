@@ -1,0 +1,319 @@
+/* The Navigator (design 027 · slice 3 · 3), on the web: the wide-viewport
+ * contextual rail (#2088). One spec for every app — a quiet column beside the
+ * prose measure, mono eyebrow, ticked and indented heading rows at the list
+ * measure. Collapsed = a slim reopen strip hugging the same edge.
+ *
+ * 027 gave it a stated box, and two things changed with it: the pane lost its
+ * border (a bordered column beside the measure reads as a second document) and
+ * the rows gained their MARKS — a tick at heading level, a dot for a block.
+ * It is an instrument for finding your place, not a panel, so it is quiet by
+ * default, quiet when used, and it never captures focus on open.
+ *
+ * Since #2393 it carries what design 024 gave the phones: the counts, a find
+ * field that DIMS rather than filters, block rows beside the headings, and the
+ * "N words · X% through" footer. */
+
+.au-outline-rail {
+  width: var(--shell-rail-w);
+  flex: none;
+  overflow-y: auto;
+  padding: var(--space-5) var(--space-4);
+  /* NO border around the pane (027 · slice 3 · 3). A bordered column beside the
+   * measure reads as a second document; the Navigator is an instrument for
+   * finding your place, and the page's own inset is what separates the two.
+   * The ONE rule it draws is under the section head, below. */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.au-outline-rail__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* The pane's one rule: it separates the pane's NAME from the pane's contents,
+   * which are genuinely two different things. Every other hairline the rail
+   * used to draw has gone. */
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--edge);
+  margin-bottom: var(--space-2);
+}
+
+.au-outline-rail__eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tiny);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.au-outline-rail__collapse,
+.au-outline-rail__reopen {
+  border: none;
+  background: none;
+  padding: 2px 6px;
+  font-size: var(--fs-tiny);
+  color: var(--ink-faint);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.au-outline-rail__collapse:hover,
+.au-outline-rail__reopen:hover {
+  color: var(--ink-muted);
+  background: var(--surface-sunken);
+}
+
+.au-outline-rail__reopen {
+  flex: none;
+  align-self: flex-start;
+  margin: var(--space-5) var(--space-2) 0 0;
+  transform: rotate(180deg);
+}
+
+.au-outline-rail__counts,
+.au-outline-rail__footer {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-tiny);
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.au-outline-rail__footer {
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+/* The find field (#2393): the rail's own width, because a field narrower than
+ * the list it acts on reads as belonging to something else. */
+.au-outline-rail__find {
+  width: 100%;
+  min-height: 26px;
+  padding: 2px 8px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-meta);
+}
+.au-outline-rail__find:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.au-outline-rail__list {
+  display: flex;
+  flex-direction: column;
+}
+
+.au-outline-rail__item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 3px 6px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: var(--fs-list);
+  /* Quiet by default and quiet when used: a heading is --nav-head-ink, its
+   * children --nav-child-ink. The rail states RANK in ink, and place in ground. */
+  color: var(--nav-head-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.au-outline-rail__item:hover {
+  color: var(--ink);
+  background: var(--accent-tint);
+}
+
+/* Where the reader is: the design 027 ledger's Selection treatment ruling —
+ * --accent-soft ground, --accent-ink label, weight 500, no bar. Same treatment the
+ * rail rows in SOURCES wear; the --accent-ink label plus the weight bump (not
+ * the ground — --accent-soft and the hover wash's --accent-tint sit 1.08–1.13:1
+ * apart across the seven apps, essentially indistinguishable) are what keep a
+ * current row from reading as merely hovered. The same measurement is recorded
+ * against the Wiki app's sidebar notice. */
+.au-outline-rail__item[aria-current='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+
+/* The marks (027 · slice 3 · 3): a TICK per row at heading level — 14 / 10 / 6 —
+ * and a 3px dot for a fence, a table or a formula. The same marks the phones'
+ * gutter rail draws, so the two surfaces read as one pattern rather than as two
+ * outlines that happen to agree.
+ *
+ * Both sit in the SAME fixed slot, the widest tick, so the labels of a level-1
+ * and a level-3 row still start at one x inside their own indent. The indent
+ * states the level in the layout; the tick states it at a glance, which is what
+ * survives when the rail is read rather than scanned. */
+.au-outline-rail__tick,
+.au-outline-rail__dot {
+  display: inline-block;
+  width: var(--nav-tick-1);
+  margin-right: 6px;
+  vertical-align: middle;
+  line-height: 0;
+}
+.au-outline-rail__tick::before,
+.au-outline-rail__dot::before {
+  content: '';
+  display: block;
+  background: var(--nav-tick-ink);
+}
+.au-outline-rail__tick::before {
+  width: var(--nav-tick-1);
+  height: 1px;
+}
+.au-outline-rail__item[data-level='2'] .au-outline-rail__tick::before {
+  width: var(--nav-tick-2);
+}
+.au-outline-rail__item[data-level='3'] .au-outline-rail__tick::before,
+.au-outline-rail__item[data-level='4'] .au-outline-rail__tick::before,
+.au-outline-rail__item[data-level='5'] .au-outline-rail__tick::before,
+.au-outline-rail__item[data-level='6'] .au-outline-rail__tick::before {
+  width: var(--nav-tick-3);
+}
+.au-outline-rail__dot::before {
+  width: var(--nav-dot);
+  height: var(--nav-dot);
+  border-radius: 50%;
+}
+.au-outline-rail__item[data-kind='fence'],
+.au-outline-rail__item[data-kind='table'],
+.au-outline-rail__item[data-kind='math'] {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tiny);
+  color: var(--ink-faint);
+}
+
+.au-outline-rail__item[data-level='1'] {
+  font-weight: 600;
+}
+.au-outline-rail__item[data-level='2'],
+.au-outline-rail__item[data-level='3'],
+.au-outline-rail__item[data-level='4'],
+.au-outline-rail__item[data-level='5'],
+.au-outline-rail__item[data-level='6'] {
+  color: var(--nav-child-ink);
+}
+.au-outline-rail__item[data-level='2'] {
+  padding-left: calc(6px + var(--space-3));
+}
+.au-outline-rail__item[data-level='3'] {
+  padding-left: calc(6px + 2 * var(--space-3));
+}
+.au-outline-rail__item[data-level='4'],
+.au-outline-rail__item[data-level='5'],
+.au-outline-rail__item[data-level='6'] {
+  padding-left: calc(6px + 3 * var(--space-3));
+  font-size: var(--fs-meta);
+}
+
+/* A dimmed row is still a row (#2393): the find field takes the ink, never the
+ * place in the list. */
+.au-outline-rail__item[data-dim='true'] {
+  color: var(--ink-faint);
+  opacity: 0.55;
+}
+
+/* Two tenants, one rail (design 014 · 1): Metadata beside Outline. The tab is
+ * present in EVERY document — that is what makes the frontmatter tool findable
+ * when the sheet-head label is absent, because the reading column deliberately
+ * shows nothing for a document without metadata. */
+/* **The header remote** (design 029 · session 7, built by 8b).
+ *
+ * This was a segmented control — a sunken ground, a border, a radius, and a
+ * raised `--surface` chip with a shadow under the selected tab. All of it is
+ * gone, and its absence IS the ruling: two names may be lit at once, so a
+ * selected chip would be claiming something untrue about one of them. Weight
+ * and ink carry open/closed; a 1px underline carries hover and focus; nothing
+ * is drawn under a name in any other state. */
+.au-outline-rail__remote {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+.au-outline-rail__name {
+  position: relative;
+  height: 28px;
+  padding: 0 var(--space-1);
+  border: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  color: var(--ink-faint, var(--ink-muted));
+  cursor: pointer;
+}
+.au-outline-rail__name[data-open='true'] {
+  font-weight: 500;
+  color: var(--ink);
+}
+/* One underline for hover AND focus: they are the same question ("which am I
+ * about to hit?") asked by two input classes. 1px, 3px below the name. A coarse
+ * pointer gets neither — a cue that arrives under a thumb arrives after the
+ * decision — while keyboard focus still draws it. */
+.au-outline-rail__name::after {
+  content: '';
+  position: absolute;
+  left: var(--space-1);
+  right: var(--space-1);
+  bottom: -3px;
+  height: 1px;
+  background: var(--ink);
+  opacity: 0;
+}
+.au-outline-rail__name:hover::after,
+.au-outline-rail__name:focus-visible::after {
+  opacity: 1;
+}
+@media (pointer: coarse) {
+  .au-outline-rail__name:hover::after {
+    opacity: 0;
+  }
+}
+
+/* One section's head. The same form on both, which is clause 5. */
+.au-outline-rail__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: var(--inspector-row-min);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-top: 1px solid var(--edge);
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+}
+/* No rule above the first head — it would draw a line against the header's. */
+.au-outline-rail__head[data-first='true'] {
+  border-top: 0;
+}
+.au-outline-rail__head-label {
+  flex: 1;
+}
+.au-outline-rail__chev {
+  display: inline-flex;
+  color: var(--ink-faint, var(--ink-muted));
+  transition: transform var(--dur-mid) ease-in-out;
+}
+/* 180°, not 90°: the chevron points DOWN at a closed section, because what is
+ * below it is the thing it opens. */
+.au-outline-rail__chev[data-open='true'] {
+  transform: rotate(180deg);
+}

@@ -1,0 +1,610 @@
+/* Rendered-markdown enhancements (#572/#573): code-block chrome + syntax token
+ * colours + image treatment, shared by the <Markdown> read view and the
+ * Visual-mode block widgets. Every colour/size rides a Daylight token, so the
+ * palette tracks light/dark and accent changes for free. */
+
+/* ── Scrollblock (design 013 · 2a/2b) ──────────────────────────────────────
+ * A block that cannot wrap is a VIEWPORT, not a clipped box. Containment alone
+ * left overflowing code silently unreachable, so every scrollblock carries the
+ * same three signals: a head that pins outside the scroller, a fade on the edge
+ * that has more, and a persistent track measuring how much more.
+ *
+ * `data-sb` is written by `attachScrollblock` (none | start | end | both) — the
+ * one thing CSS cannot work out for itself. Everything else here is static. */
+.au-md-fence {
+  position: relative;
+  margin: var(--space-3) 0;
+  background: var(--surface-sunken);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm);
+  /* Left edge flush with the prose measure: the fence never bleeds into the
+   * page inset, and never widens the page. */
+  max-width: 100%;
+  overflow: hidden; /* clips the fades to the rounded corners */
+}
+/* The pinned head — label + copy. Outside the scroller by construction, which
+ * is the whole point: the copy affordance cannot scroll away. */
+.au-md-fence__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  height: var(--scrollblock-head-h);
+  padding-inline: var(--space-3);
+}
+.au-md-fence__lang {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tiny);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-faint, var(--ink-muted));
+}
+
+/* ── The block's own controls (design 015 · 2) ─────────────────────────────
+ *
+ * A code block is the one rendered object whose *identity* is editable — its
+ * language — and the one that is hardest to remove, because the caret cannot
+ * enter its delimiters. So the head carries both: the language becomes a
+ * control rather than a label, and delete sits at the far end.
+ *
+ * They rest at the head's own weight and only lift on hover/focus. The head is
+ * always visible (it holds Copy), so controls that appeared on hover would be
+ * chrome appearing *inside* chrome — a second reveal for no reason. */
+.au-md-fence__head--editable {
+  justify-content: flex-start;
+  gap: var(--space-1);
+}
+/* Everything after the picker sits at the far end. Both Copy and delete claim
+ * the free space, so whichever comes first absorbs it: the rendered head keeps
+ * `Copy ⌫` together on the right, and the ACTIVE fence's head — which has no
+ * Copy — still puts delete there rather than beside the language. */
+.au-md-fence__head--editable .au-md-copy,
+.au-md-fence__head--editable .au-md-fence__delete {
+  margin-inline-start: auto;
+}
+
+.au-md-fence__pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-inline-start: calc(var(--space-2) * -1);
+  padding: 0.1rem 0.35rem;
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--fs-tiny);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-faint, var(--ink-muted));
+  cursor: pointer;
+}
+.au-md-fence__pick:hover,
+.au-md-fence__pick:focus-visible,
+.au-md-fence__pick[aria-expanded='true'] {
+  background: var(--surface-sunken);
+  color: var(--ink);
+}
+.au-md-fence__pick-caret {
+  display: inline-flex;
+  opacity: 0.7;
+}
+
+.au-md-fence__delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-faint, var(--ink-muted));
+  cursor: pointer;
+}
+/* Danger ink on approach only. A delete control that is red at rest reads as a
+ * warning about the block, rather than as an action available on it. */
+.au-md-fence__delete:hover,
+.au-md-fence__delete:focus-visible {
+  background: var(--danger-soft, var(--surface-sunken));
+  color: var(--danger, var(--ink));
+}
+
+/* The picker. `fixed`, on the body, positioned from the button's rect in JS —
+ * see the note in fence-chrome.ts: `.au-md-fence` clips its own overflow, so a
+ * menu anchored inside the head would be cropped to the head's 28px. */
+.au-md-fence__menu {
+  position: fixed;
+  z-index: 60;
+  min-width: 11rem;
+  max-height: 16rem;
+  overflow-y: auto;
+  padding: 0.25rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-md);
+}
+.au-md-fence__menu-item {
+  display: block;
+  width: 100%;
+  padding: 0.25rem 0.5rem 0.25rem 1.35rem;
+  position: relative;
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  font-size: var(--fs-meta);
+  text-align: start;
+  color: var(--ink);
+  cursor: pointer;
+}
+.au-md-fence__menu-item:hover,
+.au-md-fence__menu-item:focus-visible {
+  background: var(--accent-soft);
+}
+.au-md-fence__menu-item[aria-checked='true']::before {
+  content: '✓';
+  position: absolute;
+  inset-inline-start: 0.45rem;
+  color: var(--accent);
+}
+.au-md-fence__menu-other {
+  margin-top: 0.25rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--edge);
+}
+.au-md-fence__menu-field {
+  width: 100%;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  font: inherit;
+  font-size: var(--fs-meta);
+  color: var(--ink);
+}
+.au-md-fence__menu-field:focus {
+  outline: none;
+  border-color: var(--edge-strong);
+  background: var(--surface);
+}
+/* The scroller itself. The `<pre>` keeps its own 12px pad so the first glyph
+ * sits inside the block — what makes it read as an object, not a paragraph.
+ *
+ * The `[data-language]` qualifier is load-bearing, not decoration: the generic
+ * `.au-markdown pre` / `.cm-visual-block pre` rules below tie this selector on
+ * specificity and would win on source order, leaving the scroller drawing its
+ * own border and background INSIDE the fence — a box within a box. */
+.au-md-fence > pre[data-language] {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 0 var(--space-3) var(--scrollblock-gutter);
+  overflow-x: auto;
+  /* A flick inside the fence must never become a page swipe. */
+  overscroll-behavior-x: contain;
+  /* The persistent track lives in the bottom gutter — always drawn while the
+   * block overflows, unlike an overlay scrollbar that fades out and takes the
+   * only "how much more" signal with it. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge-strong, var(--edge)) transparent;
+}
+.au-md-fence > pre[data-language]::-webkit-scrollbar {
+  height: calc(var(--scrollblock-track) * 2);
+}
+.au-md-fence > pre[data-language]::-webkit-scrollbar-thumb {
+  background: var(--edge-strong, var(--edge));
+  border-radius: var(--scrollblock-track);
+}
+
+/* Settings ▸ Editor ▸ Code blocks — long lines: Wrap (design 016 · 1 /
+ * #2326). The block folds the line instead of scrolling it, so the two
+ * signals that a line CONTINUES — the edge fade and the track — have nothing
+ * left to say and go with it. Nothing else about the block changes.
+ *
+ * A preference about READING: the block under the caret wraps either way,
+ * because the caret cannot sit in a scroller. */
+[data-code-long-lines='wrap'] .au-md-fence > pre[data-language] {
+  overflow-x: visible;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+[data-code-long-lines='wrap'] .au-md-fence > pre[data-language]::after,
+[data-code-long-lines='wrap'] .au-md-fence__fade {
+  display: none;
+}
+/* Edge fades — only on the side that actually has more, in the block's own
+ * surface so they read as the block ending rather than a shadow. Pointer-
+ * transparent: a fade must never eat a scroll gesture or a text selection.
+ *
+ * Keyed off `[data-sb]` rather than the fence class so a table and a mermaid
+ * island get the identical signal by publishing the same attribute — the point
+ * of the rule is that the three blocks stop signalling differently.
+ * `--sb-head` offsets the fades below a pinned head where one exists (the
+ * fence); a headless scrollblock leaves it 0 and fades the full height. */
+[data-sb]::before,
+[data-sb]::after {
+  content: '';
+  position: absolute;
+  top: var(--sb-head, 0);
+  bottom: 0;
+  width: var(--scrollblock-fade);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease, ease);
+  z-index: 1;
+}
+[data-sb]::before {
+  left: 0;
+  background: linear-gradient(to right, var(--sb-surface, var(--surface-sunken)), transparent);
+}
+[data-sb]::after {
+  right: 0;
+  background: linear-gradient(to left, var(--sb-surface, var(--surface-sunken)), transparent);
+}
+[data-sb='start']::before,
+[data-sb='both']::before {
+  opacity: 1;
+}
+[data-sb='end']::after,
+[data-sb='both']::after {
+  opacity: 1;
+}
+.au-md-fence {
+  --sb-head: var(--scrollblock-head-h);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-sb]::before,
+  [data-sb]::after {
+    transition: none;
+  }
+}
+
+/* A headless scrollblock (table, mermaid) sits on the page, not on a sunken
+ * panel, so its fade dissolves into the page surface instead. */
+.ed-tablewrap[data-sb],
+.au-mermaid[data-sb] {
+  --sb-surface: var(--surface);
+  position: relative;
+}
+/* The table's scroller is an INNER element, never the wrapper: 012's drag bars
+ * are positioned outside the wrapper's box, and a scroll container would clip
+ * them out of existence. */
+.ed-tablescroll,
+.au-mermaid[data-sb] {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge-strong, var(--edge)) transparent;
+}
+.ed-tablescroll::-webkit-scrollbar,
+.au-mermaid[data-sb]::-webkit-scrollbar {
+  height: calc(var(--scrollblock-track) * 2);
+}
+.ed-tablescroll::-webkit-scrollbar-thumb,
+.au-mermaid[data-sb]::-webkit-scrollbar-thumb {
+  background: var(--edge-strong, var(--edge));
+  border-radius: var(--scrollblock-track);
+}
+/* Coarse pointer: the copy control keeps the 44pt floor by growing its HIT BOX
+ * past the 26–32px strip, never by growing the strip. */
+@media (pointer: coarse) {
+  .au-md-fence .au-md-copy {
+    position: relative;
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
+  }
+}
+
+/* Code blocks — read view + Visual-mode widgets share one treatment. A `pre`
+ * OUTSIDE a fence wrapper (an un-enhanced block: no language, or a tree the
+ * enhancer has not reached) keeps the original self-contained styling. */
+.au-markdown pre,
+.cm-visual-block pre {
+  position: relative;
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  background: var(--surface-sunken);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+}
+.au-markdown pre code,
+.cm-visual-block pre code {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  line-height: 1.55;
+  background: none;
+  color: var(--ink);
+}
+
+/* A labeled block reserves a strip so the label never sits ON the code (#1983).
+ * Inside a fence the head is a real element and the rule above (higher
+ * specificity) zeroes this, or the gap would be reserved twice. */
+pre[data-language] {
+  padding-top: calc(var(--space-3) + 1.1rem);
+}
+
+/* ── The inline half of the unwrappable rule (013 · 2b) ─────────────────────
+ * "Inline content breaks. Block content scrolls. The page never widens."
+ * A long URL, a wide `code` span or a heading with one enormous token are all
+ * INLINE — they break anywhere rather than pushing the page out.
+ *
+ * `anywhere` rather than `break-word`: only `anywhere` also shrinks the element's
+ * min-content contribution, which is what stops the token widening the page in
+ * the first place. And no hyphens — a hyphen would be a byte we did not write,
+ * appearing in a view whose whole promise is that it shows the bytes. */
+.au-markdown,
+.cm-visual-block {
+  overflow-wrap: anywhere;
+  hyphens: none;
+}
+/* The tinted chip on an inline code span must wrap WITH it, or a broken span
+ * leaves one half unpainted and illegible. */
+.au-markdown code:not(pre code),
+.cm-visual-block code:not(pre code) {
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+/* A heading never scrolls — it is navigation, and the outline rail reads it. */
+.au-markdown :is(h1, h2, h3, h4, h5, h6),
+.cm-visual-block :is(h1, h2, h3, h4, h5, h6) {
+  overflow-wrap: anywhere;
+}
+/* An image wider than the measure is neither: it SCALES. A picture loses
+ * nothing to scaling, so it never earns scrollblock chrome. */
+.au-markdown img,
+.cm-visual-block img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* The language label (set as data-language by the enhancer). Hidden while the
+ * block is hovered so the copy affordance can take its corner. */
+/* Inside a fence the label and the copy control live in the pinned head, so the
+ * old absolutely-positioned corner must go — otherwise the language renders
+ * TWICE and the reserved strip leaves a dead band above the code. */
+.au-md-fence > pre[data-language]::after {
+  content: none;
+}
+.au-md-fence > pre[data-language] {
+  padding-top: 0;
+}
+pre[data-language]::after {
+  content: attr(data-language);
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tiny);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-faint, var(--ink-muted));
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+pre[data-language]:hover::after,
+pre[data-language]:focus-within::after {
+  opacity: 0;
+}
+
+/* Copy-to-clipboard, revealed on hover/focus in the label's corner. */
+.au-md-copy {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tiny);
+  color: var(--ink-muted);
+  background: var(--surface-raised);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm);
+  padding: 1px var(--space-2);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+pre:hover .au-md-copy,
+pre:focus-within .au-md-copy {
+  opacity: 1;
+}
+.au-md-copy:hover {
+  color: var(--ink);
+  border-color: var(--edge-strong);
+}
+
+/* Syntax token colours — one token-driven palette for BOTH paths: CodeMirror's
+ * syntaxHighlighting(codeHighlighter) in source mode / the active block, and
+ * highlightCodeBlocks' spans in rendered HTML emit the same au-hl-* classes. */
+.au-hl-keyword {
+  color: var(--accent);
+}
+.au-hl-string {
+  color: var(--moss);
+}
+.au-hl-comment {
+  color: var(--ink-faint, var(--ink-muted));
+  font-style: italic;
+}
+.au-hl-number {
+  color: var(--moss);
+}
+.au-hl-type {
+  color: var(--data);
+}
+.au-hl-tag {
+  color: var(--accent);
+}
+.au-hl-attr {
+  color: var(--data);
+}
+.au-hl-prop {
+  color: var(--link);
+}
+.au-hl-func {
+  color: var(--link);
+}
+.au-hl-def {
+  color: var(--ink);
+  font-weight: 600;
+}
+.au-hl-punct {
+  color: var(--ink-muted);
+}
+.au-hl-meta {
+  color: var(--ink-faint, var(--ink-muted));
+}
+.au-hl-invalid {
+  color: var(--danger);
+}
+
+/* The fence's info string in Source mode (design 016 · 5 · 4). Blue in this
+ * palette is `au-hl-prop` / `au-hl-func` — things INSIDE the code — and the
+ * info string is not inside the code. It is the fence's own label, and the
+ * rendered head band already draws that label at --ink-faint, so Source mode
+ * says it in the same ink as the delimiter it rides on and takes the weight
+ * instead of the hue.
+ *
+ * Three selectors because CodeMirror may nest the highlighter's span and the
+ * decoration's span either way round, and a colour has to win from whichever
+ * element it lands on. */
+.au-md-fenceinfo,
+.au-md-fenceinfo .au-hl-func,
+.au-hl-func.au-md-fenceinfo {
+  color: var(--ink-faint);
+  font-weight: 700;
+}
+
+/* Images (#573) — bounded to the prose column, soft corners. */
+.au-markdown img,
+.cm-visual-block img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+
+/* Broken / missing / CSP-blocked image — ONE designed state (B1 extraction
+   Res 5): a quiet in-flow chip, dashed --edge-strong, name over path, a
+   single "re-link" word action. No --danger — broken is a designed state. */
+.au-md-img-fallback {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px dashed var(--edge-strong);
+  border-radius: var(--radius);
+  color: var(--ink-muted);
+}
+.au-md-img-fallback__glyph {
+  flex: none;
+  color: var(--ink-muted);
+}
+.au-md-img-fallback__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.au-md-img-fallback__name {
+  font-size: 13px;
+  color: var(--ink);
+}
+.au-md-img-fallback__path {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-faint, var(--ink-muted));
+  overflow-wrap: anywhere;
+}
+.au-md-img-fallback__relink {
+  margin-left: auto;
+  flex: none;
+  border: 0;
+  padding: 2px 4px;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  color: var(--ink-muted);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.au-md-img-fallback__relink:hover {
+  color: var(--ink);
+}
+.au-md-img-fallback__relink:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* GFM task items (#1977) — the rendered READ face (the <Markdown> view and
+ * Visual/Block widgets). The renderer emits a display-only disabled checkbox
+ * (`.au-task-box`) in place of the literal `[ ] ` marker, so task lines read
+ * as tasks even inside mixed list blocks the interactive TaskListWidget can't
+ * claim. Toggling stays the editor model's job. Box visuals mirror
+ * `.cm-tasklist__box` (editor.css) — one checkbox idiom everywhere. */
+.au-markdown li.au-task-item,
+.cm-visual-block li.au-task-item {
+  list-style: none;
+}
+.au-task-box {
+  appearance: none;
+  /* Mirrors `.cm-tasklist__box` (030 · 1) — one checkbox idiom everywhere, and
+   * that now includes the coarse-pointer side. */
+  --task-box: 16px;
+  width: var(--task-box);
+  height: var(--task-box);
+  margin: 0 0.15em 0 0;
+  border: 1.5px solid var(--edge-strong);
+  border-radius: 5px;
+  background: var(--surface);
+  position: relative;
+  top: 0.18em;
+}
+.au-task-box:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.au-task-box:checked::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--task-box) * 0.28125);
+  top: calc(var(--task-box) * 0.0625);
+  width: calc(var(--task-box) * 0.25);
+  height: calc(var(--task-box) * 0.5);
+  border: solid var(--accent-contrast);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+@media (pointer: coarse) {
+  .au-task-box {
+    --task-box: 20px;
+  }
+}
+.au-markdown li.au-task-item--done,
+.cm-visual-block li.au-task-item--done {
+  color: var(--ink-faint, var(--ink-muted));
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+/* Hashtags in rendered markdown (#2001). The mention plugin emits `#tag` as an
+ * anchor, so without this it inherits the link colour and a tag reads BLUE in a
+ * rendered block while the same tag reads `--hashtag-ink` in the live editor —
+ * the two halves of one editor disagreeing (Edit's Block mode vs Visual/Source).
+ *
+ * `--hashtag-ink` is accent-scoped per app via `[data-app]`, so each app's tags
+ * track its own accent. No bracket pseudo-elements and no underline: the
+ * ratified suite style is a bare, tinted `#tag`. Apps may still override — sosta
+ * does, more specifically, for its entry body. */
+.au-markdown a.au-tag--hashtag,
+.cm-visual-block a.au-tag--hashtag {
+  color: var(--hashtag-ink);
+  font-weight: 600;
+  text-decoration: none;
+}

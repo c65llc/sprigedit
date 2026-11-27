@@ -1,0 +1,8 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 5813a49a8f7e927b637662906c7391393d5d588a168402131e9539de9efea297 # shrinks to s = "![[](pic.png)"
+cc 6d92508f3e1b349727877e3fcf569b28c0a8f425e9662e9d7d266c6009446f18 # shrinks to parts = ["**[** [](https://x.example/)"]

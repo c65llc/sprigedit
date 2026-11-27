@@ -1,0 +1,262 @@
+/* The Document inspector's Metadata pane (design 014 · 1).
+ *
+ * Lives in the 240px rail the outline already owns (#2088), so the pass spends
+ * no new chrome: metadata is the rail's second tenant, not a new surface. Every
+ * value is one line; keys are the suite's metadata voice (mono, faint, 11px) so
+ * a row can never be mistaken for prose. Daylight tokens only. */
+
+.au-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.au-inspector__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.au-inspector__row {
+  position: relative; /* the pencil hangs off the row's trailing edge */
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.au-inspector__key,
+.au-inspector__kindtag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint, var(--ink-muted));
+}
+.au-inspector__key {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.au-inspector__kindtag {
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+/* A value edits in place: still no BOX at rest — six bordered fields read as a
+ * form to fill in rather than six facts about a document — but not nothing
+ * either.
+ *
+ * The dashed baseline (027 · slice 3 · 4) is the load-bearing part of this
+ * pattern. The Navigator sits beside the Inspector at the same width, the same
+ * size and the same ink, so without a resting cue an editable value and a row
+ * you can only jump to are indistinguishable until you hover one. On touch
+ * there is no hover at all, and the baseline is the only cue there is. */
+.au-inspector__value {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-bottom: var(--inspector-baseline);
+  border-radius: 5px;
+  background: none;
+  padding: 3px 6px;
+  /* Room for the pencil, reserved in BOTH states so the glyph's arrival never
+   * reflows the value under the reader's caret. */
+  padding-right: calc(var(--inspector-pencil) + 8px);
+  margin-left: -6px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+}
+.au-inspector__value--mono {
+  font-family: var(--font-mono);
+}
+.au-inspector__value:hover {
+  background: var(--inspector-value-hover-fill);
+}
+/* Focus CLOSES the box: the dashed baseline becomes a whole 1px accent edge, so
+ * the row you are editing is the one thing in the pane wearing a box. */
+/* The accent is written HERE rather than composed into a tier-3 token: a token
+ * declared on `:root` substitutes `var(--accent)` against the bare-root default,
+ * and the app's own accent lives on `[data-app]` on <body>. See the warning in
+ * tokens/component.css — this rule resolves on the row, inside the app's scope,
+ * so Edit's focus edge is Sprig green rather than the default cerise. */
+.au-inspector__value:focus {
+  outline: none;
+  border: 1px solid var(--accent);
+  background: var(--surface);
+}
+/* …and the KEY comes with it. A pane of eleven identical mono keys needs the
+ * one you are inside to say so; the value's own edge is easy to lose beside a
+ * Navigator row of the same width. */
+.au-inspector__row:focus-within .au-inspector__key {
+  color: var(--accent-ink);
+}
+
+/* The pencil (027 · slice 3 · 4): it arrives with the hover wash, at the row's
+ * trailing edge. Absolutely placed, so it costs the row no layout — and it is
+ * NOT the resting cue. That is the baseline's job, which is why a touch reader,
+ * who never sees this glyph, is not left guessing (slice 4's concealment rule,
+ * and 3b · F9's lesson from wiki's block chip). */
+.au-inspector__pencil {
+  position: absolute;
+  right: 0;
+  bottom: 5px;
+  display: inline-flex;
+  color: var(--ink-faint, var(--ink-muted));
+  opacity: 0;
+  pointer-events: none;
+}
+.au-inspector__row:hover .au-inspector__pencil,
+.au-inspector__row:focus-within .au-inspector__pencil {
+  opacity: 1;
+}
+.au-inspector__value::placeholder {
+  color: var(--ink-faint, var(--ink-muted));
+  font-style: italic;
+}
+
+/* A sequence edits as chips. Each carries the author's own text — the tool
+ * never re-quotes an item it did not have to touch. */
+.au-inspector__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.au-inspector__chip {
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  background: var(--surface-sunken);
+  padding: 1px 7px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.au-inspector__chip:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.au-inspector__chip-add {
+  width: 3.5em;
+  border: 1px dashed var(--edge);
+  border-radius: 5px;
+  background: none;
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink);
+}
+.au-inspector__chip-add:focus {
+  outline: none;
+  border-style: solid;
+  border-color: var(--accent);
+}
+
+.au-inspector__switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+/* An opaque value: shown exactly as the file has it, never re-serialised, and
+ * never hidden. Source mode is the honest exit. */
+.au-inspector__opaque {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  opacity: 0.9;
+}
+.au-inspector__source,
+.au-inspector__add,
+.au-inspector__remove {
+  align-self: flex-start;
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  cursor: pointer;
+}
+.au-inspector__remove {
+  color: var(--ink-faint, var(--ink-muted));
+}
+.au-inspector__remove:hover {
+  color: var(--danger);
+}
+.au-inspector__source:hover,
+.au-inspector__add:hover {
+  text-decoration: underline;
+}
+
+.au-inspector__key-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  background: var(--surface);
+  padding: 3px 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink);
+}
+.au-inspector__key-input:focus {
+  outline: none;
+}
+
+/* THE PANE HAS EXACTLY ONE ACTION (027 · slice 3 · 4): `+ Add key`, right-
+ * aligned, and no rule above it. A foot holding two commands under a hairline
+ * has to be READ, and reads as the head of whatever is stacked below it; one
+ * command has to be seen. `Remove` moved out to sit with the rows it removes. */
+.au-inspector__foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+/* The empty state, in the suite's empty-state voice: a sentence in the serif,
+ * then the one action. It says what is true and offers what is useful. */
+.au-inspector__empty {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.au-inspector__empty-line {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+.au-inspector__hint {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-faint, var(--ink-muted));
+}
+
+/* Touch: the rail does not exist below the wide threshold, so the same fields
+ * arrive in a sheet. Rows grow to the 44pt floor there. */
+@media (pointer: coarse) {
+  .au-inspector__row {
+    min-height: var(--inspector-row-min);
+    justify-content: center;
+  }
+  .au-inspector__value {
+    font-size: 16px; /* no zoom-on-focus on iOS */
+  }
+}

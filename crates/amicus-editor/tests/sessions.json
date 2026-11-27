@@ -1,0 +1,356 @@
+[
+  {
+    "name": "type a sentence, then bold the greeting",
+    "initialSource": "",
+    "steps": [
+      {
+        "type": "insert",
+        "at": 0,
+        "text": "hello world",
+        "expectSource": "hello world",
+        "expectSelection": {
+          "start": 11,
+          "end": 11
+        }
+      },
+      {
+        "type": "toggleInline",
+        "range": {
+          "start": 0,
+          "end": 5
+        },
+        "mark": "bold",
+        "expectSource": "**hello** world",
+        "expectSelection": {
+          "start": 2,
+          "end": 7
+        }
+      }
+    ],
+    "expectSource": "**hello** world",
+    "expectSelection": {
+      "start": 2,
+      "end": 7
+    }
+  },
+  {
+    "name": "bold round-trips back to plain text",
+    "initialSource": "hello world",
+    "steps": [
+      {
+        "type": "toggleInline",
+        "range": {
+          "start": 6,
+          "end": 11
+        },
+        "mark": "bold",
+        "expectSource": "hello **world**",
+        "expectSelection": {
+          "start": 8,
+          "end": 13
+        }
+      },
+      {
+        "type": "toggleInline",
+        "range": {
+          "start": 8,
+          "end": 13
+        },
+        "mark": "bold",
+        "expectSource": "hello world",
+        "expectSelection": {
+          "start": 6,
+          "end": 11
+        }
+      }
+    ],
+    "expectSource": "hello world",
+    "expectSelection": {
+      "start": 6,
+      "end": 11
+    }
+  },
+  {
+    "name": "promote a paragraph to a heading, then change the level",
+    "initialSource": "title\n\nbody",
+    "steps": [
+      {
+        "type": "toggleBlock",
+        "range": {
+          "start": 0,
+          "end": 0
+        },
+        "kind": "heading1",
+        "expectSource": "# title\n\nbody",
+        "expectSelection": {
+          "start": 2,
+          "end": 2
+        }
+      },
+      {
+        "type": "toggleBlock",
+        "range": {
+          "start": 2,
+          "end": 2
+        },
+        "kind": "heading2",
+        "expectSource": "## title\n\nbody",
+        "expectSelection": {
+          "start": 3,
+          "end": 3
+        }
+      }
+    ],
+    "expectSource": "## title\n\nbody",
+    "expectSelection": {
+      "start": 3,
+      "end": 3
+    }
+  },
+  {
+    "name": "turn two lines into a bullet list",
+    "initialSource": "alpha\nbravo",
+    "steps": [
+      {
+        "type": "toggleBlock",
+        "range": {
+          "start": 0,
+          "end": 11
+        },
+        "kind": "bulletList",
+        "expectSource": "- alpha\n- bravo",
+        "expectSelection": {
+          "start": 2,
+          "end": 15
+        }
+      }
+    ],
+    "expectSource": "- alpha\n- bravo",
+    "expectSelection": {
+      "start": 2,
+      "end": 15
+    }
+  },
+  {
+    "name": "emoji keeps offsets char-based",
+    "initialSource": "",
+    "steps": [
+      {
+        "type": "insert",
+        "at": 0,
+        "text": "crab 🦀 club",
+        "expectSource": "crab 🦀 club",
+        "expectSelection": {
+          "start": 11,
+          "end": 11
+        }
+      },
+      {
+        "type": "toggleInline",
+        "range": {
+          "start": 5,
+          "end": 6
+        },
+        "mark": "bold",
+        "expectSource": "crab **🦀** club",
+        "expectSelection": {
+          "start": 7,
+          "end": 8
+        }
+      }
+    ],
+    "expectSource": "crab **🦀** club",
+    "expectSelection": {
+      "start": 7,
+      "end": 8
+    }
+  },
+  {
+    "name": "backspace a typo, then inline-code the variable",
+    "initialSource": "let xx = 1",
+    "steps": [
+      {
+        "type": "delete",
+        "range": {
+          "start": 4,
+          "end": 5
+        },
+        "expectSource": "let x = 1",
+        "expectSelection": {
+          "start": 4,
+          "end": 4
+        }
+      },
+      {
+        "type": "toggleInline",
+        "range": {
+          "start": 4,
+          "end": 5
+        },
+        "mark": "code",
+        "expectSource": "let `x` = 1",
+        "expectSelection": {
+          "start": 5,
+          "end": 6
+        }
+      }
+    ],
+    "expectSource": "let `x` = 1",
+    "expectSelection": {
+      "start": 5,
+      "end": 6
+    }
+  },
+  {
+    "name": "quote a line and unquote it back",
+    "initialSource": "wise words",
+    "steps": [
+      {
+        "type": "toggleBlock",
+        "range": {
+          "start": 0,
+          "end": 10
+        },
+        "kind": "quote",
+        "expectSource": "> wise words",
+        "expectSelection": {
+          "start": 2,
+          "end": 12
+        }
+      },
+      {
+        "type": "toggleBlock",
+        "range": {
+          "start": 2,
+          "end": 12
+        },
+        "kind": "quote",
+        "expectSource": "wise words",
+        "expectSelection": {
+          "start": 0,
+          "end": 10
+        }
+      }
+    ],
+    "expectSource": "wise words",
+    "expectSelection": {
+      "start": 0,
+      "end": 10
+    }
+  },
+  {
+    "name": "fence two code lines",
+    "initialSource": "a = 1\nb = 2",
+    "steps": [
+      {
+        "type": "toggleBlock",
+        "range": {
+          "start": 0,
+          "end": 11
+        },
+        "kind": "codeFence",
+        "expectSource": "```\na = 1\nb = 2\n```",
+        "expectSelection": {
+          "start": 4,
+          "end": 15
+        }
+      }
+    ],
+    "expectSource": "```\na = 1\nb = 2\n```",
+    "expectSelection": {
+      "start": 4,
+      "end": 15
+    }
+  },
+  {
+    "name": "interleaved edits and toggles keep offsets honest",
+    "initialSource": "draft",
+    "steps": [
+      {
+        "type": "insert",
+        "at": 5,
+        "text": " note",
+        "expectSource": "draft note",
+        "expectSelection": {
+          "start": 10,
+          "end": 10
+        }
+      },
+      {
+        "type": "toggleInline",
+        "range": {
+          "start": 0,
+          "end": 5
+        },
+        "mark": "italic",
+        "expectSource": "*draft* note",
+        "expectSelection": {
+          "start": 1,
+          "end": 6
+        }
+      },
+      {
+        "type": "insert",
+        "at": 12,
+        "text": "!",
+        "expectSource": "*draft* note!",
+        "expectSelection": {
+          "start": 13,
+          "end": 13
+        }
+      },
+      {
+        "type": "toggleInline",
+        "range": {
+          "start": 8,
+          "end": 13
+        },
+        "mark": "strike",
+        "expectSource": "*draft* ~~note!~~",
+        "expectSelection": {
+          "start": 10,
+          "end": 15
+        }
+      }
+    ],
+    "expectSource": "*draft* ~~note!~~",
+    "expectSelection": {
+      "start": 10,
+      "end": 15
+    }
+  },
+  {
+    "name": "task list then append a second item",
+    "initialSource": "ship it",
+    "steps": [
+      {
+        "type": "toggleBlock",
+        "range": {
+          "start": 0,
+          "end": 7
+        },
+        "kind": "taskList",
+        "expectSource": "- [ ] ship it",
+        "expectSelection": {
+          "start": 6,
+          "end": 13
+        }
+      },
+      {
+        "type": "insert",
+        "at": 13,
+        "text": "\n- [ ] test it",
+        "expectSource": "- [ ] ship it\n- [ ] test it",
+        "expectSelection": {
+          "start": 27,
+          "end": 27
+        }
+      }
+    ],
+    "expectSource": "- [ ] ship it\n- [ ] test it",
+    "expectSelection": {
+      "start": 27,
+      "end": 27
+    }
+  }
+]

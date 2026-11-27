@@ -1,0 +1,294 @@
+[
+  {
+    "name": "unchecked",
+    "source": "- [ ]",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "inserted": "a",
+    "expectSource": "- [ ] a",
+    "expectSelection": {
+      "start": 7,
+      "end": 7
+    }
+  },
+  {
+    "name": "checked",
+    "source": "- [x]",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "inserted": "b",
+    "expectSource": "- [x] b",
+    "expectSelection": {
+      "start": 7,
+      "end": 7
+    }
+  },
+  {
+    "name": "uppercase and alternative bullet",
+    "source": "+ [X]",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "inserted": "字",
+    "expectSource": "+ [X] 字",
+    "expectSelection": {
+      "start": 7,
+      "end": 7
+    }
+  },
+  {
+    "name": "indented star",
+    "source": "  * [ ]",
+    "range": {
+      "start": 7,
+      "end": 7
+    },
+    "inserted": "todo",
+    "expectSource": "  * [ ] todo",
+    "expectSelection": {
+      "start": 12,
+      "end": 12
+    }
+  },
+  {
+    "name": "unicode prefix and insertion",
+    "source": "😀\n- [ ]\nnext",
+    "range": {
+      "start": 7,
+      "end": 7
+    },
+    "inserted": "👩🏽",
+    "expectSource": "😀\n- [ ] 👩🏽\nnext",
+    "expectSelection": {
+      "start": 10,
+      "end": 10
+    }
+  },
+  {
+    "name": "committed word",
+    "source": "- [ ]",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "inserted": "日本語",
+    "expectSource": "- [ ] 日本語",
+    "expectSelection": {
+      "start": 9,
+      "end": 9
+    }
+  },
+  {
+    "name": "CRLF preserved",
+    "source": "- [ ]\r\nnext",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "inserted": "x",
+    "expectSource": "- [ ] x\r\nnext",
+    "expectSelection": {
+      "start": 7,
+      "end": 7
+    }
+  },
+  {
+    "name": "between CR and LF declines",
+    "source": "- [ ]\r\nnext",
+    "range": {
+      "start": 6,
+      "end": 6
+    },
+    "inserted": "x",
+    "expectNull": true
+  },
+  {
+    "name": "selection",
+    "source": "- [ ]",
+    "range": {
+      "start": 4,
+      "end": 5
+    },
+    "inserted": "x",
+    "expectNull": true
+  },
+  {
+    "name": "reverse selection",
+    "source": "- [ ]",
+    "range": {
+      "start": 5,
+      "end": 4
+    },
+    "inserted": "x",
+    "expectNull": true
+  },
+  {
+    "name": "space",
+    "source": "- [ ]",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "inserted": " ",
+    "expectNull": true
+  },
+  {
+    "name": "tab",
+    "source": "- [ ]",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "inserted": "\t",
+    "expectNull": true
+  },
+  {
+    "name": "empty insertion",
+    "source": "- [ ]",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "inserted": "",
+    "expectNull": true
+  },
+  {
+    "name": "newline",
+    "source": "- [ ]",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "inserted": "\n",
+    "expectNull": true
+  },
+  {
+    "name": "multiline",
+    "source": "- [ ]",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "inserted": "a\nb",
+    "expectNull": true
+  },
+  {
+    "name": "control",
+    "source": "- [ ]",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "inserted": "\u0001",
+    "expectNull": true
+  },
+  {
+    "name": "already spaced",
+    "source": "- [ ] ",
+    "range": {
+      "start": 6,
+      "end": 6
+    },
+    "inserted": "x",
+    "expectNull": true
+  },
+  {
+    "name": "existing label",
+    "source": "- [ ] abc",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "inserted": "x",
+    "expectNull": true
+  },
+  {
+    "name": "mid marker",
+    "source": "- [ ]",
+    "range": {
+      "start": 4,
+      "end": 4
+    },
+    "inserted": "x",
+    "expectNull": true
+  },
+  {
+    "name": "ordinary bullet",
+    "source": "- abc",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "inserted": "x",
+    "expectNull": true
+  },
+  {
+    "name": "invalid checkbox",
+    "source": "- [z]",
+    "range": {
+      "start": 5,
+      "end": 5
+    },
+    "inserted": "x",
+    "expectNull": true
+  },
+  {
+    "name": "empty document",
+    "source": "",
+    "range": {
+      "start": 0,
+      "end": 0
+    },
+    "inserted": "x",
+    "expectNull": true
+  },
+  {
+    "name": "invalid caret",
+    "source": "- [ ]",
+    "range": {
+      "start": 100,
+      "end": 100
+    },
+    "inserted": "x",
+    "expectNull": true
+  },
+  {
+    "name": "backtick fence",
+    "source": "```\n- [ ]\n```",
+    "range": {
+      "start": 9,
+      "end": 9
+    },
+    "inserted": "x",
+    "expectNull": true
+  },
+  {
+    "name": "tilde fence",
+    "source": "~~~\n- [ ]\n~~~",
+    "range": {
+      "start": 9,
+      "end": 9
+    },
+    "inserted": "x",
+    "expectNull": true
+  },
+  {
+    "name": "after fence",
+    "source": "```\ncode\n```\n- [ ]",
+    "range": {
+      "start": 18,
+      "end": 18
+    },
+    "inserted": "x",
+    "expectSource": "```\ncode\n```\n- [ ] x",
+    "expectSelection": {
+      "start": 20,
+      "end": 20
+    }
+  }
+]

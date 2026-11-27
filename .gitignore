@@ -1,0 +1,26 @@
+node_modules/
+dist/
+.turbo/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# Rust
+/target/
+**/*.rs.bk
+# UniFFI / wasm-pack output inside a crate (the committed artifact lives in
+# packages/editor-wasm/pkg, outside crates/)
+crates/**/bindings/
+crates/**/pkg/
+
+# Local agent and editor state
+/.claude/
+/.superpowers/
+.idea/
+.vscode/

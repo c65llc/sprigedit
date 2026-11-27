@@ -1,0 +1,19 @@
+# scrub-check.sh allow-list. One entry per line:
+#   name@domain   one e-mail address
+#   @domain       every address at that domain
+#   org/repo      a repository of the private organisation that is public
+# Add an entry only for something that is not a person and not private.
+
+# Reserved for documentation (RFC 2606); test fixtures use them.
+@example.com
+@example.org
+@example.net
+
+# A test fixture of a word that looks like an address (format_property.rs).
+mail_addr_@host.com
+
+# The pnpm patch file name, which reads as an address (package.json, pnpm-lock.yaml).
+codemirror__view@6.43.10.patch
+
+# The public home of the editor.
+c65llc/sprigedit

@@ -1,0 +1,50 @@
+[
+  {
+    "name": "backtick attributes and astral body",
+    "source": "  ````rust,ignore {#demo}\n💡()\n`````",
+    "delimiter": "backtick",
+    "delimiterLen": 4,
+    "language": "rust",
+    "infoSuffix": ",ignore {#demo}",
+    "closed": true,
+    "body": "💡()",
+    "newLanguage": "swift",
+    "mutated": "  ````swift,ignore {#demo}\n💡()\n`````"
+  },
+  {
+    "name": "tilde attributes",
+    "source": "~~~ python {.numberLines}\nprint(1)\n~~~~",
+    "delimiter": "tilde",
+    "delimiterLen": 3,
+    "language": "python",
+    "infoSuffix": " {.numberLines}",
+    "closed": true,
+    "body": "print(1)",
+    "newLanguage": "rust",
+    "mutated": "~~~ rust {.numberLines}\nprint(1)\n~~~~"
+  },
+  {
+    "name": "unterminated fence",
+    "source": "```text\nbody",
+    "delimiter": "backtick",
+    "delimiterLen": 3,
+    "language": "text",
+    "infoSuffix": "",
+    "closed": false,
+    "body": "body",
+    "newLanguage": "",
+    "mutated": "```\nbody"
+  },
+  {
+    "name": "CRLF clipboard body",
+    "source": "```text\r\nfirst\r\nsecond\r\n```\r\n",
+    "delimiter": "backtick",
+    "delimiterLen": 3,
+    "language": "text",
+    "infoSuffix": "",
+    "closed": true,
+    "body": "first\r\nsecond",
+    "newLanguage": "plain",
+    "mutated": "```plain\r\nfirst\r\nsecond\r\n```\r\n"
+  }
+]

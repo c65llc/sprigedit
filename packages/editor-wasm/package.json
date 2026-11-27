@@ -1,0 +1,20 @@
+{
+  "name": "@amicus/editor-wasm",
+  "version": "0.0.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "description": "Committed wasm-pack artifact of crates/amicus-editor (--features wasm --target web): the stateless editor core. segment / offsetMap / mapToVisual / mapToSource / toggleInline / renderModel exchange typed objects (tsify-next), not JSON strings. Rebuild with `make wasm-editor`; CI git-diffs it against the crate source. ADR 0014.",
+  "exports": {
+    ".": {
+      "types": "./pkg/amicus_editor.d.ts",
+      "default": "./pkg/amicus_editor.js"
+    }
+  },
+  "files": [
+    "pkg/amicus_editor.js",
+    "pkg/amicus_editor.d.ts",
+    "pkg/amicus_editor_bg.wasm",
+    "pkg/amicus_editor_bg.wasm.d.ts"
+  ]
+}

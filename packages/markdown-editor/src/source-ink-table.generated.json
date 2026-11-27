@@ -1,0 +1,325 @@
+{
+  "rows": [
+    {
+      "role": "headingMarker",
+      "full": {
+        "ink": "accent",
+        "weight": 600,
+        "italic": false,
+        "strike": false
+      },
+      "quiet": {
+        "ink": "fgFaint",
+        "italic": false,
+        "strike": false
+      }
+    },
+    {
+      "role": "headingText",
+      "full": {
+        "ink": "fg",
+        "weight": 600,
+        "italic": false,
+        "strike": false
+      },
+      "quiet": {
+        "ink": "fg",
+        "weight": 600,
+        "italic": false,
+        "strike": false
+      }
+    },
+    {
+      "role": "bold",
+      "full": {
+        "ink": "labelAmber",
+        "weight": 700,
+        "italic": false,
+        "strike": false
+      },
+      "quiet": {
+        "ink": "fg",
+        "weight": 700,
+        "italic": false,
+        "strike": false
+      }
+    },
+    {
+      "role": "italic",
+      "full": {
+        "ink": "labelAmber",
+        "italic": true,
+        "strike": false
+      },
+      "quiet": {
+        "ink": "fg",
+        "italic": true,
+        "strike": false
+      }
+    },
+    {
+      "role": "strike",
+      "full": {
+        "ink": "fgFaint",
+        "italic": false,
+        "strike": true
+      },
+      "quiet": {
+        "ink": "fg",
+        "italic": false,
+        "strike": false
+      }
+    },
+    {
+      "role": "linkLabel",
+      "full": {
+        "ink": "link",
+        "italic": false,
+        "strike": false
+      },
+      "quiet": {
+        "ink": "accent",
+        "italic": false,
+        "strike": false
+      }
+    },
+    {
+      "role": "linkUrl",
+      "full": {
+        "ink": "labelSlate",
+        "italic": false,
+        "strike": false
+      },
+      "quiet": {
+        "ink": "accent",
+        "italic": false,
+        "strike": false
+      }
+    },
+    {
+      "role": "fenceDelimiter",
+      "full": {
+        "ink": "fgFaint",
+        "italic": false,
+        "strike": false
+      },
+      "quiet": {
+        "ink": "fgFaint",
+        "italic": false,
+        "strike": false
+      }
+    },
+    {
+      "role": "code",
+      "full": {
+        "ink": "labelTeal",
+        "italic": false,
+        "strike": false
+      },
+      "quiet": {
+        "ink": "fg",
+        "italic": false,
+        "strike": false
+      }
+    },
+    {
+      "role": "quoteMark",
+      "full": {
+        "ink": "labelMoss",
+        "italic": false,
+        "strike": false
+      },
+      "quiet": {
+        "ink": "fgFaint",
+        "italic": false,
+        "strike": false
+      }
+    },
+    {
+      "role": "quoteText",
+      "full": {
+        "ink": "fgMuted",
+        "italic": true,
+        "strike": false
+      },
+      "quiet": {
+        "ink": "fg",
+        "italic": false,
+        "strike": false
+      }
+    },
+    {
+      "role": "listMarker",
+      "full": {
+        "ink": "labelMoss",
+        "weight": 700,
+        "italic": false,
+        "strike": false
+      },
+      "quiet": {
+        "ink": "fgFaint",
+        "italic": false,
+        "strike": false
+      }
+    },
+    {
+      "role": "rule",
+      "full": {
+        "ink": "fgFaint",
+        "italic": false,
+        "strike": false
+      },
+      "quiet": {
+        "ink": "fgFaint",
+        "italic": false,
+        "strike": false
+      }
+    },
+    {
+      "role": "tableDelimiter",
+      "full": {
+        "ink": "labelSlate",
+        "italic": false,
+        "strike": false
+      },
+      "quiet": {
+        "ink": "fgFaint",
+        "italic": false,
+        "strike": false
+      }
+    },
+    {
+      "role": "tableCell",
+      "full": {
+        "ink": "fg",
+        "italic": false,
+        "strike": false
+      },
+      "quiet": {
+        "ink": "fg",
+        "italic": false,
+        "strike": false
+      }
+    },
+    {
+      "role": "tag",
+      "full": {
+        "ink": "hashtagFg",
+        "italic": false,
+        "strike": false
+      },
+      "quiet": {
+        "ink": "accent",
+        "italic": false,
+        "strike": false
+      }
+    },
+    {
+      "role": "mark",
+      "full": {
+        "ink": "fg",
+        "italic": false,
+        "strike": false,
+        "wash": "accent2Soft"
+      },
+      "quiet": {
+        "ink": "fg",
+        "italic": false,
+        "strike": false
+      }
+    },
+    {
+      "role": "superscript",
+      "full": {
+        "ink": "labelPlum",
+        "italic": false,
+        "strike": false
+      },
+      "quiet": {
+        "ink": "fg",
+        "italic": false,
+        "strike": false
+      }
+    },
+    {
+      "role": "footnote",
+      "full": {
+        "ink": "labelPlum",
+        "weight": 500,
+        "italic": false,
+        "strike": false
+      },
+      "quiet": {
+        "ink": "fg",
+        "italic": false,
+        "strike": false
+      }
+    },
+    {
+      "role": "frontmatterKey",
+      "full": {
+        "ink": "labelClay",
+        "weight": 500,
+        "italic": false,
+        "strike": false
+      },
+      "quiet": {
+        "ink": "fg",
+        "italic": false,
+        "strike": false
+      }
+    },
+    {
+      "role": "frontmatterValue",
+      "full": {
+        "ink": "fgMuted",
+        "italic": false,
+        "strike": false
+      },
+      "quiet": {
+        "ink": "fg",
+        "italic": false,
+        "strike": false
+      }
+    },
+    {
+      "role": "math",
+      "full": {
+        "ink": "labelBlue",
+        "italic": false,
+        "strike": false
+      },
+      "quiet": {
+        "ink": "fg",
+        "italic": false,
+        "strike": false
+      }
+    },
+    {
+      "role": "marker",
+      "full": {
+        "ink": "fgFaint",
+        "italic": false,
+        "strike": false
+      },
+      "quiet": {
+        "ink": "fgFaint",
+        "italic": false,
+        "strike": false
+      }
+    },
+    {
+      "role": "body",
+      "full": {
+        "ink": "fg",
+        "italic": false,
+        "strike": false
+      },
+      "quiet": {
+        "ink": "fg",
+        "italic": false,
+        "strike": false
+      }
+    }
+  ]
+}

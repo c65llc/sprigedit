@@ -1,0 +1,96 @@
+/* Shared markdown read-surface styling. Values mirror sosta's original
+ * `.entry-body` prose rules (#45) so adopting <Markdown> is pixel-neutral
+ * there, while giving tasks (and future apps) the same treatment for free.
+ * The bracketed-mono hashtag look + person tone come from the shared
+ * `.au-tag` rules in chip.css; the blocks below only re-assert them inside
+ * prose so they beat the generic inline-link rule. All values are tokens. */
+
+.au-markdown {
+  line-height: var(--lh-body);
+}
+
+.au-markdown :first-child {
+  margin-top: 0;
+}
+.au-markdown :last-child {
+  margin-bottom: 0;
+}
+
+/* Inline prose links — blue, related-chroma to rose hashtags. */
+.au-markdown a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--link) 35%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  font-weight: 500;
+}
+.au-markdown a:hover {
+  text-decoration-color: var(--link);
+}
+.au-markdown a:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Inline code — the same chip treatment Visual mode gives it (`.ed-doc code`
+ * in editor.css) so the editor and every read surface agree (#1980). Scoped to
+ * `:not(pre) > code` so fenced blocks keep the flat block treatment from
+ * rendered-content.css (`.au-markdown pre code`). `em`-based sizing tracks
+ * each host surface's prose size. */
+.au-markdown :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  background: var(--surface-sunken);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  padding: 0.5px 5px;
+}
+
+/* Mention anchors keep the host's shared tag treatment. `color`/`font-weight`
+ * are set explicitly so this 0,2,1 block deterministically beats the generic
+ * `.au-markdown a` rule (0,1,1) on every platform/build (mirrors sosta #95). */
+.au-markdown a.au-tag--hashtag,
+.au-markdown a.au-tag--hashtag:hover,
+.au-markdown a.au-tag--hashtag:focus-visible {
+  color: var(--hashtag-ink);
+  font-weight: 700;
+  text-decoration: none;
+  outline-color: var(--hashtag-ink);
+}
+.au-markdown a.au-tag--person,
+.au-markdown a.au-tag--person:hover,
+.au-markdown a.au-tag--person:focus-visible {
+  color: var(--data);
+  text-decoration: none;
+  outline-color: var(--data);
+}
+
+/* GFM tables. markdown-it emits these for `| a | b |` blocks; the rules below
+ * give every app the same bordered, mono-headed treatment from the design mock
+ * (the wiki `.wk-table` look) using shared tokens. Wraps wide tables rather than
+ * overflowing the prose column. */
+.au-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--space-3) 0;
+  font-size: var(--fs-meta);
+  display: block;
+  overflow-x: auto;
+}
+.au-markdown th,
+.au-markdown td {
+  padding: 6px var(--space-3);
+  border: 1px solid var(--edge);
+  text-align: left;
+}
+.au-markdown th {
+  background: var(--surface-sunken);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tiny);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-faint, var(--ink-muted));
+  font-weight: 500;
+}

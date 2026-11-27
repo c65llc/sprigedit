@@ -1,0 +1,76 @@
+diff --git a/dist/index.cjs b/dist/index.cjs
+index cc4479630842d33424ba0ecb49587851a57f6488..de888d4c54d07de40be37b9a2ed8a7674048824d 100644
+--- a/dist/index.cjs
++++ b/dist/index.cjs
+@@ -2903,7 +2903,7 @@ class DocView {
+         this.view = view;
+         this.decorations = [];
+         this.blockWrappers = [];
+-        this.dynamicDecorationMap = [false];
++        this.dynamicDecorationMap = [false, false];
+         this.domChanged = null;
+         this.hasComposition = null;
+         this.editContextFormatting = Decoration.none;
+@@ -3405,7 +3405,7 @@ class DocView {
+         return Decoration.set(deco);
+     }
+     updateDeco() {
+-        let i = 1;
++        let i = 2;
+         let allDeco = this.view.state.facet(decorations).map(d => {
+             let dynamic = this.dynamicDecorationMap[i++] = typeof d == "function";
+             return dynamic ? d(this.view) : d;
+@@ -3420,11 +3420,13 @@ class DocView {
+             this.dynamicDecorationMap[i++] = dynamicOuter;
+             allDeco.push(state.RangeSet.join(outerDeco));
+         }
++        // Virtual gaps must outrank replacements starting at the same offset.
++        // Otherwise a soft-break widget can suppress the gap's height spacer.
+         this.decorations = [
++            this.view.viewState.lineGapDeco,
+             this.editContextFormatting,
+             ...allDeco,
+-            this.computeBlockGapDeco(),
+-            this.view.viewState.lineGapDeco
++            this.computeBlockGapDeco()
+         ];
+         while (i < this.decorations.length)
+             this.dynamicDecorationMap[i++] = false;
+diff --git a/dist/index.js b/dist/index.js
+index c64457ffacf98ada3f0cb1681b973829718297dd..d5d6d35c7b61330662b4494944a038e1a3e2038b 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -2899,7 +2899,7 @@ class DocView {
+         this.view = view;
+         this.decorations = [];
+         this.blockWrappers = [];
+-        this.dynamicDecorationMap = [false];
++        this.dynamicDecorationMap = [false, false];
+         this.domChanged = null;
+         this.hasComposition = null;
+         this.editContextFormatting = Decoration.none;
+@@ -3401,7 +3401,7 @@ class DocView {
+         return Decoration.set(deco);
+     }
+     updateDeco() {
+-        let i = 1;
++        let i = 2;
+         let allDeco = this.view.state.facet(decorations).map(d => {
+             let dynamic = this.dynamicDecorationMap[i++] = typeof d == "function";
+             return dynamic ? d(this.view) : d;
+@@ -3416,11 +3416,13 @@ class DocView {
+             this.dynamicDecorationMap[i++] = dynamicOuter;
+             allDeco.push(RangeSet.join(outerDeco));
+         }
++        // Virtual gaps must outrank replacements starting at the same offset.
++        // Otherwise a soft-break widget can suppress the gap's height spacer.
+         this.decorations = [
++            this.view.viewState.lineGapDeco,
+             this.editContextFormatting,
+             ...allDeco,
+-            this.computeBlockGapDeco(),
+-            this.view.viewState.lineGapDeco
++            this.computeBlockGapDeco()
+         ];
+         while (i < this.decorations.length)
+             this.dynamicDecorationMap[i++] = false;

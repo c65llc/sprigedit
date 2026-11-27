@@ -1,0 +1,359 @@
+/* <MarkdownEditor> (CodeMirror 6) chrome. The CM theme (editor-extensions.ts)
+ * owns typography + caret via Daylight tokens; this file owns the host box and
+ * the inline mention tint, all token-driven. Apps restyle via the host class. */
+
+.au-md-editor {
+  display: block;
+}
+
+/* `--gutter-band-floor` and `--gutter-band-room` are declared in
+ * `gutter-band.css`, which `mount.ts` imports beside this file. */
+
+.au-md-editor .cm-editor {
+  background: transparent;
+}
+
+/* ── Source-mode line numbers ───────────────────────────────────────────────
+ * #816's web home, ruled by design pass 033 — the pattern's fourth drawing,
+ * and the only one that is mostly CSS. The numbering is CodeMirror's
+ * `lineNumbers()`, mounted in the SOURCE branch of `editorModeExtension` and
+ * nowhere else, so Visual and Rich never install it: a projection's storage
+ * lines do not map to source lines.
+ *
+ * It agrees with the other three implementations on the rule that matters —
+ * CodeMirror numbers DOCUMENT lines, not visual rows, so a wrapped paragraph
+ * keeps ONE number on its first visual row.
+ *
+ * **On by default, and easy to switch off** (ledger `Line-number gutter`,
+ * #2929): "Show line numbers in Source" on every home. Off, the extension is
+ * not mounted and `gutter-band.ts` publishes `--gutter-band-w: 0px`, so the
+ * column's inset floor below falls back to `--page-inset-x` in BOTH modes.
+ *
+ * **It lives in THIS file and not in `editor.css`, and that is structural.**
+ * `editor.css` is scoped to `.ed-doc`, which Sprig Edit adds only in Visual and
+ * Rich — `.ed-doc` IS the rendered reading column. A source-mode gutter styled
+ * there is styled for the two modes it must never appear in and unstyled for
+ * the one it does. (Measured, not reasoned: the rules were written there first
+ * and the band rendered in CodeMirror's own grey.) */
+.au-md-editor .cm-gutters {
+  background: var(--accent-tint);
+  border-right: 0;
+  color: var(--ink-faint);
+}
+
+.au-md-editor .cm-lineNumbers .cm-gutterElement {
+  /* The band's width, and it is the SAME EXPRESSION the reading column's
+   * padding floor reads (#2760) — the band and the room made for it cannot
+   * disagree, because there is one number and both sides read it.
+   *
+   * `--gutter-band-w` is published by `gutter-band.ts` from the document's
+   * digit count, so a document crossing 99 → 100 → 1000 lines widens the band
+   * and moves the floor in the same frame (#2021's clipping, and #2760's
+   * overlap, are the two ends of that one number). Unpublished — a headless
+   * DOM, or before the first measurement — it falls back to the floor, which
+   * is the right answer for every document under four digits anyway. */
+  min-width: var(--gutter-band-w, var(--gutter-band-floor));
+  padding: 0 var(--space-2);
+  font-size: var(--fs-list);
+  text-align: right;
+}
+
+/* No active-line emphasis: the caret already says where you are, and
+ * 027 · S4 · 5 (as amended by 033) is the ruling about stating that — in the
+ * text, not in the chrome beside it. */
+.au-md-editor .cm-lineNumbers .cm-activeLineGutter {
+  background: transparent;
+  color: var(--ink-faint);
+}
+
+/* **The band OVERLAYS the inset; it does not take a column of its own.**
+ *
+ * Two rules met here and only one arrangement satisfies both. The gutter's says
+ * the band's right edge is the sheet's LEFT TEXT EDGE. Sprig Edit's Source
+ * column says ⌘E is a REVEAL and not a navigation — Source and the rendered
+ * modes share one left edge, pinned by an e2e that measures the first line's x
+ * in both (`seamless.spec.ts`, "the reading column does not move when Source
+ * reveals the marks").
+ *
+ * An in-flow gutter cannot satisfy the second: Visual has no gutter, so a
+ * column of its own pushes Source's text right by the band's width. Measured
+ * before this rule existed — 236 → 280 — and that is exactly the failure the
+ * e2e caught in CI.
+ *
+ * So the band is taken OUT OF FLOW and drawn over the inset the text already
+ * has. That is not an invention: it is what macOS does, where the gutter is a
+ * subview that "never perturbs glyph layout" and the sheet's padding floor
+ * rises to the band width. One pattern, two engines, same arrangement.
+ *
+ * The one thing given up is CodeMirror's sticky-gutter behaviour under
+ * HORIZONTAL scroll. This editor wraps, so the scroller has no horizontal axis
+ * to stick against. If a surface ever turns wrapping off, the band goes back in
+ * flow there and this comment is the reason to look. */
+/* `!important` here is not laziness and not a specificity fight — CodeMirror
+ * writes `position: sticky` as an INLINE STYLE on the gutter element (measured:
+ * `style="min-height: 258.75px; position: sticky;"`), and no stylesheet rule of
+ * any specificity beats an inline declaration without it. The library exposes no
+ * option for this; the two earlier drafts of this rule, at two and three
+ * classes, both computed `sticky`.
+ *
+ * It is scoped as tightly as it can be — one property, on one element, inside
+ * this editor. Its twin below (`min-height`) is the other one, and it is here
+ * for the same reason and no other: CodeMirror writes that inline too.
+ *
+ * **It is PERMANENT, and that is a decision rather than an omission** (#2760).
+ * The alternative was an upstream ask — CodeMirror exposes no option for the
+ * gutter's positioning, so the only way to stop needing this is for the library
+ * to stop writing `position` inline. That ask is worth making and is not worth
+ * WAITING on: it would arrive, if at all, in a version this editor would then
+ * have to be pinned to, while the rule below is one property that already
+ * works. So this comment is the record the issue asked for. If an upstream
+ * issue is ever opened, cite it here and leave the rule where it is until the
+ * option actually ships. */
+.au-md-editor .cm-editor .cm-scroller {
+  position: relative;
+}
+
+.au-md-editor .cm-editor .cm-gutters {
+  position: absolute !important;
+  left: 0;
+  z-index: 1;
+  /* **The rail is a property of the PANE, not of the document** (#2758). It runs
+   * to the bottom of the document pane even when the text stops short of it: a
+   * band that ends where the prose ends reads as a decoration ON the text, and
+   * one that reaches the foot of the pane reads as the instrument the pane is
+   * ruled by.
+   *
+   * `min-height`, so this is a FLOOR and not a size — a document longer than the
+   * pane keeps the band its own content gives it, and a short one is stretched
+   * to the pane. The numbers are unaffected either way, because they are
+   * separate elements: only the band continues, and a gutter that kept numbering
+   * empty space would be inventing lines.
+   *
+   * `!important` for the same reason as the line above and no other — CodeMirror
+   * writes `min-height` inline as well (measured: `style="min-height: 258.75px;
+   * position: sticky;"`), sized to the CONTENT, which is exactly the value this
+   * ruling overturns. */
+  min-height: 100% !important;
+}
+
+.au-md-editor .cm-content {
+  min-height: 3.4em;
+  /* A block never widens the page (design 012's ratified law).
+   *
+   * CodeMirror sizes `.cm-content` to its widest child. Wrapping is on, so
+   * prose always fits — but a `<pre>` is `white-space: pre` and contributes its
+   * full max-content width, which dragged the whole content box out with it: on
+   * a 390pt phone one code fence made `.cm-content` 575px against a 366px
+   * scroller, so EVERY line of prose in the document scrolled sideways and
+   * clipped mid-word. (A GFM table was already well behaved.)
+   *
+   * `.cm-scroller` has a definite width, so capping against it bounds the
+   * content box and hands overflow back to the block that actually has it —
+   * `pre` already carries `overflow-x: auto` (rendered-content.css), it simply
+   * had nothing to scroll within. Wrapped lines are unaffected: they were
+   * already no wider than the scroller. */
+  max-width: 100%;
+}
+
+/* CodeMirror's default placeholder colour (#888) fails WCAG AA contrast on the
+ * app's light surfaces. Pin it to the muted-foreground token (used for
+ * secondary text app-wide) so the empty-state hint clears 4.5:1 in both themes. */
+.au-md-editor .cm-placeholder {
+  color: var(--ink-muted);
+}
+
+/* Inline mentions in the source editor — coloured per sigil via the data
+ * attribute set by the decoration plugin. No bracket pseudo-elements (those are
+ * the read-view chip treatment); the editor shows the literal `#tag`/`@person`. */
+.au-md-editor .cm-au-mention {
+  font-weight: 600;
+  color: var(--accent);
+}
+.au-md-editor .cm-au-mention[data-sigil='#'] {
+  color: var(--hashtag-ink);
+}
+.au-md-editor .cm-au-mention[data-sigil='@'] {
+  color: var(--data);
+}
+
+/* Autocomplete popover — lean on the shared surface tokens so it matches app
+ * chrome in both themes. Scoped under .au-md-editor (CM6 renders the tooltip
+ * inside the editor's own DOM) so this chrome never leaks onto other
+ * CodeMirror instances elsewhere in the app. */
+.au-md-editor .cm-tooltip.cm-tooltip-autocomplete {
+  background: var(--surface-raised);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+}
+.au-md-editor .cm-tooltip-autocomplete ul li[aria-selected] {
+  background: var(--accent);
+  color: var(--surface);
+}
+
+/* ── The Find band (design 013 · prompt 4) ─────────────────────────────────
+ * "A band of chrome, not a box that floats over the words." What makes a
+ * findbar look accidental is that it floats: rounded, shadowed, overlapping the
+ * text, aligned to nothing. This one is SEATED — full column width, flush to
+ * the toolbar's hairline, the same --surface-raised as the toolbar so the two read
+ * as one block of chrome, and no shadow at all.
+ *
+ * It also PUSHES the document rather than covering it: a find that hides what
+ * you are finding is broken. CodeMirror's panel machinery already reflows the
+ * editor, so the band inherits that for free — which is why this is a custom
+ * panel (find-bar.ts) rather than an overlay of our own. */
+.au-md-editor .cm-panels {
+  background: var(--surface-raised);
+  color: var(--ink);
+  border: 0;
+  box-shadow: none;
+}
+.au-md-editor .cm-panels-top {
+  border-bottom: 1px solid var(--edge);
+}
+.au-find {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-sans, inherit);
+  font-size: var(--fs-meta);
+}
+.au-find__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--find-band-h);
+  padding-inline: var(--space-3);
+}
+/* Replace is behind a disclosure (013 · 4a) and the row carries the `hidden`
+ * attribute when closed — but an author `display` declaration outranks the UA
+ * sheet's `[hidden] { display: none }`, so without this the row was ALWAYS
+ * open no matter what the attribute said. Author-origin rule, author-origin
+ * fix. */
+.au-find__row[hidden] {
+  display: none;
+}
+.au-find__row--replace {
+  border-top: 1px solid var(--edge);
+}
+/* A borderless field carrying the caret — the band is the container, so a box
+ * inside a box would be one border too many. */
+.au-find__field {
+  flex: 1;
+  min-width: 8ch;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  padding: 0;
+}
+.au-find__field:focus {
+  outline: none;
+}
+.au-find__field::placeholder {
+  color: var(--ink-faint, var(--ink-muted));
+}
+/* The count is the ONLY number on the bar, and it reads position-first (3/17)
+ * because that is what you track as you press Enter. Geist Mono: the suite's
+ * instrument panel. */
+.au-find__count {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tiny);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* No red, no shake, for a query that finds nothing — it is not an error, it is
+ * an answer. */
+.au-find[data-matches='none'] .au-find__count {
+  color: var(--ink-faint, var(--ink-muted));
+}
+.au-find__nav,
+.au-find__close,
+.au-find__replace-toggle,
+.au-find__act {
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.au-find__nav {
+  width: 28px;
+  height: 28px;
+}
+.au-find__nav svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.au-find__replace-toggle,
+.au-find__act,
+.au-find__close {
+  padding-inline: var(--space-2);
+  height: 28px;
+}
+.au-find__nav:hover:not(:disabled),
+.au-find__close:hover,
+.au-find__replace-toggle:hover,
+.au-find__act:hover {
+  background: var(--surface-sunken);
+  color: var(--ink);
+}
+.au-find__nav:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.au-find__replace-toggle[aria-expanded='true'] {
+  color: var(--ink);
+  background: var(--surface-sunken);
+}
+.au-find :is(button, input):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+/* Coarse pointer: every control on the band takes the touch floor. */
+@media (pointer: coarse) {
+  .au-find__nav,
+  .au-find__close,
+  .au-find__replace-toggle,
+  .au-find__act {
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
+  }
+}
+
+/* Match treatment. The 1px ring is not decoration: the soft fill sits only 3–5%
+ * off --surface-sunken inside a code fence, so on that ground the fill alone does not
+ * reach 3:1 non-text contrast. The current match forces its own ink, or a match
+ * inside a fence keeps its syntax colour and lands coloured-on-accent. */
+.au-md-editor .cm-searchMatch {
+  background: var(--accent-soft);
+  /* The accent is written HERE, not composed into a tier-3 token: a custom
+   * property is substituted where it is DECLARED, and a --find-match-ring on
+   * :root would freeze the bare-root cerise and inherit it into Sprig-green
+   * Edit. That is exactly what shipped between #2467 and #2477 — the v2 name
+   * this replaced was undeclared, so its fallback (this line) was doing the
+   * work, and declaring it in tier 3 silently stopped the fallback firing. */
+  outline: 1px solid var(--accent);
+  border-radius: 2px;
+}
+.au-md-editor .cm-searchMatch-selected,
+.au-md-editor .cm-searchMatch-selected * {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+/* While Find is open the ordinary selection drops to a hairline, so the accent
+ * pair is unambiguous: accent means "match", and nothing else. */
+.au-md-editor:has(.au-find) .cm-selectionBackground {
+  background: var(--surface-sunken);
+}
