@@ -23,9 +23,13 @@ The prerequisites and the commands are in the README's
 
 ```sh
 pnpm install --frozen-lockfile
-make ci        # everything CI checks, on one machine
+make ci        # every check except the demo's end-to-end tests
 make help      # the other targets
 ```
+
+`make ci` passes in full only on an Apple-silicon Mac, because its
+`wasm-check` step does (see below). On any other host, run the other targets
+it lists and leave `wasm-check` to CI.
 
 A change to TypeScript alone needs only Node 24 and pnpm 9 (`make node` then
 `make node-check`). A change to `crates/amicus-editor` needs rustup as well.
@@ -43,8 +47,14 @@ reports drift for an unchanged tree. If you are not on Apple silicon:
 1. commit the artifact your machine builds, and say in the pull request that
    it needs regenerating;
 2. CI's `wasm-check` job will fail and attach a `rebuilt-wasm-<commit>`
-   artifact holding `rebuilt.patch`, built on an Apple-silicon runner;
-3. download it, `git apply rebuilt.patch`, check that the diff touches only
+   artifact, where `<commit>` is your branch's head. It holds
+   `rebuilt.patch`, built on an Apple-silicon runner, and `source.txt`, which
+   names the commits and tools it was built from;
+3. on a pull request, CI builds GitHub's merge of your branch into `main`, not
+   your branch alone. Bring your branch up to date with `main` first (merge or
+   rebase), and if that changed anything under `crates/` or `Cargo.lock`, push
+   and use the patch from the new run;
+4. download it, `git apply rebuilt.patch`, check that the diff touches only
    `packages/editor-wasm/pkg`, commit and push. The next run must pass.
 
 `make wasm-hygiene` checks the committed artifact names no build machine, and
@@ -62,7 +72,8 @@ run those tests, but CI does.
 end-to-end tests, on GitHub-hosted runners: Linux for the scrub, the Rust
 checks and the web packages, and an Apple-silicon macOS runner for
 `make wasm-check`. It needs no secrets, so it runs the same on a pull request
-from a fork.
+from a fork. On a first contribution, GitHub may hold the workflow until a
+maintainer approves it to run.
 
 `make scrub` (in `make ci`) fails if a file holds a home-directory path, an
 e-mail address that is not on `scripts/scrub-check.allow`, or anything

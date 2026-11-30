@@ -71,7 +71,7 @@ Some targets install a missing tool from the network:
   target with rustup and run `cargo install` for wasm-pack 0.13.1 and for
   wasm-bindgen-cli (the version in `Cargo.lock`, under `target/`).
 - `make coverage` (part of `make ci`) adds `llvm-tools-preview` and runs
-  `cargo install cargo-llvm-cov`.
+  `cargo install` for cargo-llvm-cov 0.9.1.
 - rustup itself installs the pinned toolchain on first use.
 - wasm-pack, when it runs, also checks online for a newer version of itself.
 

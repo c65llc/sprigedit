@@ -47,8 +47,15 @@ test: ## cargo test for the default, wasm and ffi features (doctests included)
 # `test`, merged into one profile, so the wasm and ffi bindings are measured.
 EDITOR_LINE_FLOOR := 96
 
+# Pinned exactly, like wasm-pack: the floor above was measured with this
+# version, and a newer one can count lines differently. Any other installed
+# version (older or newer) is replaced with this one.
+CARGO_LLVM_COV_VERSION := 0.9.1
+
 coverage: ## Line coverage of amicus-editor over the default/wasm/ffi lanes, gated at EDITOR_LINE_FLOOR
-	@command -v cargo-llvm-cov >/dev/null 2>&1 || { rustup component add llvm-tools-preview; cargo install cargo-llvm-cov --locked; }
+	@rustup component list --installed 2>/dev/null | grep -q '^llvm-tools' || rustup component add llvm-tools-preview
+	@cargo llvm-cov --version 2>/dev/null | grep -qx "cargo-llvm-cov $(CARGO_LLVM_COV_VERSION)" \
+		|| cargo install cargo-llvm-cov --version "$(CARGO_LLVM_COV_VERSION)" --locked --force
 	cargo llvm-cov clean --workspace
 	cargo llvm-cov --no-report -p amicus-editor
 	cargo llvm-cov --no-report -p amicus-editor --features wasm

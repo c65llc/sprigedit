@@ -24,7 +24,9 @@ permissions:
 
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A new push to a pull request supersedes its last run; a push to main never
+  # cancels the run before it.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   scrub:
@@ -207,8 +209,18 @@ jobs:
       # commit it. The job still fails; the next run must pass on its own.
       # A failure before the rebuild (toolchain install, hygiene) leaves no diff
       # and no patch.
+      #
+      # On a pull request the checkout is GitHub's merge of the head into the
+      # base branch, not the contributor's commit, so the patch applies cleanly
+      # only to a branch that is up to date with the base. The artifact is named
+      # after the head commit (the one the contributor has) and source.txt
+      # records both. wasm-pack downloads wasm-opt itself, unpinned, so its
+      # version is recorded too.
       - name: Capture the rebuilt artifact as a patch
         if: failure() && steps.wasm-check.conclusion == 'failure'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
         run: |
           set -euo pipefail
           git add -N packages/editor-wasm/pkg
@@ -220,17 +232,30 @@ jobs:
           mkdir -p "$out"
           git diff --binary -- packages/editor-wasm/pkg > "$out/rebuilt.patch"
           {
-            echo "source: $(git rev-parse HEAD)"
+            echo "head: ${HEAD_SHA}"
+            if [ -n "$BASE_SHA" ]; then
+              echo "base: ${BASE_SHA}"
+              echo "built: $(git rev-parse HEAD) (the merge of head into base; update your branch with the base before applying)"
+            else
+              echo "built: $(git rev-parse HEAD)"
+            fi
             rustc -vV
             wasm-pack --version
-            target/wasm-bindgen-cli/bin/wasm-bindgen --version
+            target/wasm-bindgen-cli/bin/wasm-bindgen --version || true
+            cache="$HOME/Library/Caches/.wasm-pack"
+            found=0
+            while IFS= read -r -d '' bin; do
+              echo "wasm-opt: ${bin#"$cache"/} $("$bin" --version || true)"
+              found=1
+            done < <(find "$cache" -path '*/bin/wasm-opt' -type f -print0 2>/dev/null)
+            [ "$found" -eq 1 ] || echo "wasm-opt: not found under $cache"
           } > "$out/source.txt"
 
       - name: Upload the rebuilt artifact patch
         if: failure() && steps.wasm-check.conclusion == 'failure'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: rebuilt-wasm-${{ github.sha }}
+          name: rebuilt-wasm-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/wasm-drift/
           retention-days: 7
           if-no-files-found: ignore
