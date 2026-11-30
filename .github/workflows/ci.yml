@@ -1,0 +1,236 @@
+name: ci
+
+# Everything `make ci` runs, split across hosted runners, plus the demo's
+# end-to-end suite. `make ci` itself cannot run on one machine here:
+# `make wasm-check` only agrees with the committed bytes on an
+# aarch64-apple-darwin host, and the rest is cheaper on Linux.
+#
+# Ground rules for this file:
+#   - triggers are push and pull_request only (never pull_request_target), so a
+#     pull request from a fork runs with a read-only token and no secrets;
+#   - hosted runners only;
+#   - a third-party action is pinned to a full commit SHA; everything else is a
+#     plain run step;
+#   - each check is a `run: make <target>` line, which the guard in the scrub
+#     job reads to prove every prerequisite of `make ci` runs somewhere.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scrub:
+    name: scrub (no home paths, addresses or secrets)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Every prerequisite of make ci runs in this workflow
+        run: |
+          set -euo pipefail
+          targets="$(sed -n 's/^ci:\([^#]*\)##.*/\1/p' Makefile)"
+          test -n "$targets" || { echo "::error::could not read the ci target's prerequisites from the Makefile"; exit 1; }
+          missing=0
+          for t in $targets; do
+            if ! grep -qE "^[[:space:]]*(- )?run: make( [a-z0-9-]+)* ${t}( |\$)" .github/workflows/ci.yml; then
+              echo "::error::make ci runs '${t}', but no job in ci.yml does"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      # scrub-check.sh needs gitleaks on PATH. `go install` checks the module
+      # against the Go checksum database, so no download is trusted on its own.
+      # Keep the version in step with the one contributors are told to use.
+      - name: Install gitleaks
+        run: |
+          set -euo pipefail
+          go install github.com/zricethezav/gitleaks/v8@v8.30.1
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - run: make scrub
+
+  rust:
+    name: rust (fmt, clippy, test, coverage)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # rustup ships on the hosted image; install the channel rust-toolchain.toml
+      # names, with its components and target, explicitly (older and newer
+      # rustup releases disagree on whether `rustup show` installs it).
+      - name: Install the pinned Rust toolchain
+        run: |
+          set -euo pipefail
+          channel="$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)"
+          rustup toolchain install "$channel" --profile minimal \
+            --component rustfmt --component clippy --target wasm32-unknown-unknown
+          rustc --version
+          cargo --version
+
+      - run: make lint
+      - run: make test
+      - run: make coverage
+
+  web:
+    name: web (typecheck, lint, unit tests, format, wasm metadata)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The exact Node in .nvmrc and pnpm in package.json's packageManager,
+      # checked against the release's published SHA-256 list.
+      - name: Install Node and pnpm
+        run: |
+          set -euo pipefail
+          node_version="$(cat .nvmrc)"
+          pnpm_version="$(sed -n 's/.*"packageManager": "pnpm@\([^"]*\)".*/\1/p' package.json)"
+          test -n "$pnpm_version"
+          dist="node-v${node_version}-linux-x64"
+          cd "$RUNNER_TEMP"
+          curl -fsSLO --proto '=https' --tlsv1.2 "https://nodejs.org/dist/v${node_version}/${dist}.tar.xz"
+          curl -fsSLO --proto '=https' --tlsv1.2 "https://nodejs.org/dist/v${node_version}/SHASUMS256.txt"
+          grep " ${dist}.tar.xz\$" SHASUMS256.txt | sha256sum -c -
+          tar -xJf "${dist}.tar.xz"
+          export PATH="$RUNNER_TEMP/${dist}/bin:$PATH"
+          npm install -g "pnpm@${pnpm_version}"
+          echo "$RUNNER_TEMP/${dist}/bin" >> "$GITHUB_PATH"
+          node --version
+          pnpm --version
+
+      - run: make node
+      - run: make node-check
+      - run: make wasm-license
+      # The half of the wasm gate that runs on any host; wasm-check repeats it.
+      - run: make wasm-hygiene
+
+  e2e:
+    name: demo end-to-end (Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Node and pnpm
+        run: |
+          set -euo pipefail
+          node_version="$(cat .nvmrc)"
+          pnpm_version="$(sed -n 's/.*"packageManager": "pnpm@\([^"]*\)".*/\1/p' package.json)"
+          test -n "$pnpm_version"
+          dist="node-v${node_version}-linux-x64"
+          cd "$RUNNER_TEMP"
+          curl -fsSLO --proto '=https' --tlsv1.2 "https://nodejs.org/dist/v${node_version}/${dist}.tar.xz"
+          curl -fsSLO --proto '=https' --tlsv1.2 "https://nodejs.org/dist/v${node_version}/SHASUMS256.txt"
+          grep " ${dist}.tar.xz\$" SHASUMS256.txt | sha256sum -c -
+          tar -xJf "${dist}.tar.xz"
+          export PATH="$RUNNER_TEMP/${dist}/bin:$PATH"
+          npm install -g "pnpm@${pnpm_version}"
+          echo "$RUNNER_TEMP/${dist}/bin" >> "$GITHUB_PATH"
+          node --version
+          pnpm --version
+
+      - run: make node
+
+      # The Chromium build that matches the locked @playwright/test, with the
+      # system libraries it needs (apt, through sudo on the hosted image).
+      - name: Install Chromium
+        run: pnpm -F demo exec playwright install --with-deps chromium
+
+      # Builds the demo, serves it with `vite preview` and tests all three pages.
+      - name: End-to-end tests
+        run: pnpm -F demo test:e2e
+
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: demo-e2e-traces-${{ github.sha }}
+          path: apps/demo/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  wasm-check:
+    name: wasm-check (committed artifact matches the crate, arm64 macOS)
+    # The committed bytes are only reproducible on aarch64-apple-darwin, and
+    # macos-latest is an Apple-silicon image; the first step proves it.
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Require an arm64 host
+        run: |
+          set -euo pipefail
+          arch="$(uname -m)"
+          if [ "$arch" != arm64 ]; then
+            echo "::error::make wasm-check needs an aarch64-apple-darwin host; this runner is $arch, so its verdict would mean nothing"
+            exit 1
+          fi
+
+      - name: Install the pinned Rust toolchain
+        run: |
+          set -euo pipefail
+          channel="$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)"
+          rustup toolchain install "$channel" --profile minimal \
+            --component rustfmt --component clippy --target wasm32-unknown-unknown
+          rustc -vV
+          python3 --version
+
+      # Installs the pinned wasm-pack and the locked wasm-bindgen CLI, runs the
+      # hygiene check, rebuilds packages/editor-wasm/pkg and compares bytes.
+      - id: wasm-check
+        run: make wasm-check
+
+      # On drift, keep this host's rebuild so a contributor on Linux, Windows or
+      # an Intel Mac can apply it (`git apply rebuilt.patch`), review it and
+      # commit it. The job still fails; the next run must pass on its own.
+      # A failure before the rebuild (toolchain install, hygiene) leaves no diff
+      # and no patch.
+      - name: Capture the rebuilt artifact as a patch
+        if: failure() && steps.wasm-check.conclusion == 'failure'
+        run: |
+          set -euo pipefail
+          git add -N packages/editor-wasm/pkg
+          if git diff --quiet -- packages/editor-wasm/pkg; then
+            echo "::notice::make wasm-check failed without changing packages/editor-wasm/pkg, so there is no patch"
+            exit 0
+          fi
+          out="$RUNNER_TEMP/wasm-drift"
+          mkdir -p "$out"
+          git diff --binary -- packages/editor-wasm/pkg > "$out/rebuilt.patch"
+          {
+            echo "source: $(git rev-parse HEAD)"
+            rustc -vV
+            wasm-pack --version
+            target/wasm-bindgen-cli/bin/wasm-bindgen --version
+          } > "$out/source.txt"
+
+      - name: Upload the rebuilt artifact patch
+        if: failure() && steps.wasm-check.conclusion == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rebuilt-wasm-${{ github.sha }}
+          path: ${{ runner.temp }}/wasm-drift/
+          retention-days: 7
+          if-no-files-found: ignore

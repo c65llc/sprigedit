@@ -75,6 +75,13 @@ Some targets install a missing tool from the network:
 - rustup itself installs the pinned toolchain on first use.
 - wasm-pack, when it runs, also checks online for a newer version of itself.
 
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request: C65
+LLC also ships contributed code in closed-source products, and it covers the
+contributor licence agreement, what CI runs, and what to do when `make
+wasm-check` cannot agree on your machine.
+
 ## Licence
 
 Copyright (C) 2026 C65 LLC. Licensed under the GNU Affero General Public License v3.0; see LICENSE.

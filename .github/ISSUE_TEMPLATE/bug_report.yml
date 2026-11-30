@@ -1,0 +1,55 @@
+name: Bug report
+description: The editor does something wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check the open issues first. A short Markdown sample that shows the problem helps more than anything else.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Markdown sample
+      description: The smallest document that shows the problem, if it depends on the text.
+      render: markdown
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      multiple: true
+      options:
+        - '@amicus/markdown-editor (no framework)'
+        - '@amicus/markdown-editor-react'
+        - '@amicus/markdown-editor-preact'
+        - '@amicus/markdown-editor-vue'
+        - '@amicus/editor or @amicus/editor-wasm'
+        - crates/amicus-editor (Rust)
+        - apps/demo
+        - Build or CI
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit
+      description: The commit of this repository you are using (`git rev-parse --short HEAD`).
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and operating system
+      placeholder: Chrome 140 on macOS 26
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Console errors, screenshots, the editor options you pass.
