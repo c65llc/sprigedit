@@ -39,6 +39,14 @@ const weightOf = (page: Page, text: string): Promise<number | null> =>
     return el === undefined ? null : Number(getComputedStyle(el).fontWeight);
   }, text);
 
+/** The host's own count of the document's characters, from its "N characters" readout. */
+const characterCount = async (page: Page): Promise<number> => {
+  const text = (await page.getByTestId('length').textContent()) ?? '';
+  const match = /^([\d,]+) characters$/.exec(text);
+  if (match === null) throw new Error(`unexpected length readout: ${text}`);
+  return Number(match[1]!.replace(/,/g, ''));
+};
+
 for (const { framework, path } of PAGES) {
   test.describe(framework, () => {
     test('edits a document in Visual and Source', async ({ page }) => {
@@ -66,17 +74,19 @@ for (const { framework, path } of PAGES) {
       await expect(content.locator('.cm-line').first()).toHaveText(/^# /);
 
       // Type Markdown in Source; back in Visual it renders.
+      const typed = '\n\n**x**';
+      const before = await characterCount(page);
       await content.click();
       await page.keyboard.press('ControlOrMeta+End');
-      await page.keyboard.type('\n\n**x**');
+      await page.keyboard.type(typed);
       await expect(content).toContainText('**x**');
       await visual.click();
       await expect(visual).toHaveAttribute('aria-pressed', 'true');
       await expect.poll(() => weightOf(page, 'x')).toBeGreaterThanOrEqual(600);
       await expect(content).not.toContainText('**x**');
 
-      // The host heard the edit: its own copy of the document ends with it.
-      await expect(page.getByTestId('length')).toHaveText(/\d+ characters/);
+      // The host heard the edit: its own copy of the document grew by what was typed.
+      await expect.poll(() => characterCount(page)).toBe(before + typed.length);
       expect(errors).toEqual([]);
     });
   });

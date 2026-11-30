@@ -8,7 +8,8 @@ behaves.
 ## Installing
 
 Follow [Installing](../markdown-editor/README.md#installing) in the core's
-README (a git submodule plus a pnpm workspace entry), then depend on:
+README (a git submodule, a pnpm workspace entry, Vite and the
+`"types": ["vite/client"]` TypeScript setting), then depend on:
 
 ```json
 {
@@ -52,14 +53,17 @@ await initEditorCore(); // load the wasm core before Visual mode needs it
 render(<App />, document.getElementById('app')!);
 ```
 
-The pragma on the first line points JSX at Preact; set `"jsxImportSource":
-"preact"` in `tsconfig.json` instead to do it for every file.
+Add `"jsx": "react-jsx"` to the TypeScript settings. The pragma on the first
+line points JSX at Preact; set `"jsxImportSource": "preact"` in
+`tsconfig.json` instead to do it for every file.
 `apps/demo/src/preact.tsx` is this, running. The core's README covers the
 renderer, the [wasm core](../markdown-editor/README.md#loading-the-wasm-core),
 the `ed-doc` class, the theme's custom properties and the
 [Content-Security-Policy](../markdown-editor/README.md#content-security-policy).
 
 ## Props
+
+Without a `mode` the editor opens in Source; pass `'rich'` for Visual.
 
 Every [editor option](../markdown-editor/README.md#options) is a prop, plus:
 

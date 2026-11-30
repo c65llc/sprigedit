@@ -1,7 +1,7 @@
 {
   "name": "@amicus/editor",
   "version": "0.1.0",
-  "description": "Host-side glue around the wasm editor core (ADR 0014): eager init, the character→UTF-16 offset adapter, and a VisualModeOptions factory. Lets wiki/drafts/sosta wire @amicus/ui's visualMode by injecting only their renderer. Keeps @amicus/ui free of a wasm dependency.",
+  "description": "Host-side glue around the wasm editor core (ADR 0014): eager init, the character→UTF-16 offset adapter, and a VisualModeOptions factory. A host wires Visual mode by supplying only its renderer.",
   "license": "AGPL-3.0-only",
   "private": true,
   "type": "module",

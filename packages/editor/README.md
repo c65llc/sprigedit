@@ -25,7 +25,7 @@ it loads the core and builds the editor's mode options, so a host supplies
 - `selectionContext(source, range)` — the floating toolbar's state for a
   selection (#467): active inline marks (bold/italic/strike/inline code/link)
   plus the block context (heading level, quote, fence, list kind) of the
-  range's **start line** (the Trellis convention for multi-line selections).
+  range's **start line** (the convention for multi-line selections).
   Offsets are **character** offsets; convert from CM UTF-16 at the boundary.
 - `toggleBlock(source, range, kind)` — the exact mutation + new selection for
   a block-level command (`heading1`–`heading6`, `bulletList`, `orderedList`,

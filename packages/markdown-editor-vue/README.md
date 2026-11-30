@@ -7,7 +7,8 @@ TypeScript source: a thin wrapper over the framework-free
 ## Installing
 
 Follow [Installing](../markdown-editor/README.md#installing) in the core's
-README (a git submodule plus a pnpm workspace entry), then depend on:
+README (a git submodule, a pnpm workspace entry, Vite and the
+`"types": ["vite/client"]` TypeScript setting), then depend on:
 
 ```json
 {
@@ -67,6 +68,8 @@ the `ed-doc` class, the theme's custom properties and the
 [Content-Security-Policy](../markdown-editor/README.md#content-security-policy).
 
 ## Props and events
+
+Without a `mode` the editor opens in Source; pass `'rich'` for Visual.
 
 | Prop / event        | What                                                                              |
 | ------------------- | --------------------------------------------------------------------------------- |

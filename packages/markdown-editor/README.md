@@ -75,11 +75,41 @@ Then depend on the packages you use. A plain-DOM host needs these two:
 and runs `pnpm install`. Node 24 and pnpm 9 are what the repository is built
 and tested with.
 
-The packages ship TypeScript source, not JavaScript: your bundler compiles them
-(Vite does with no configuration), and type-checking your app type-checks them
-too. They are written to `strict`, `noUncheckedIndexedAccess` and
-`exactOptionalPropertyTypes`, so your `tsconfig.json` may turn any of those on;
-it needs `"moduleResolution": "bundler"` and `"lib"` with `"DOM"`.
+### Bundler and TypeScript
+
+The packages ship TypeScript source, not JavaScript, and they are written for
+**Vite**, which needs no configuration for them. Another bundler works only if
+it does all four of these:
+
+- compiles TypeScript inside the linked packages;
+- defines `import.meta.env.DEV` (the editor reads it to decide whether to offer
+  a development-only mode, and the module throws on load where
+  `import.meta.env` is undefined);
+- handles the packages' side-effect CSS imports (`import './editor.css'`);
+- resolves `new URL('amicus_editor_bg.wasm', import.meta.url)` to an emitted
+  asset (see the next section).
+
+Type-checking your app type-checks the packages too. Your `tsconfig.json`
+needs:
+
+```json
+{
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "skipLibCheck": true
+  }
+}
+```
+
+`vite/client` declares `import.meta.env` and the CSS imports; without it `tsc`
+reports `Property 'env' does not exist on type 'ImportMeta'` and cannot find
+the CSS modules. `skipLibCheck` is needed because Mermaid's published types
+refer to a package Mermaid does not install (`type-fest`). The packages are
+written to `strict`, `noUncheckedIndexedAccess` and
+`exactOptionalPropertyTypes`, so you may turn any of those on.
 
 ## Loading the wasm core
 
@@ -96,8 +126,7 @@ await initEditorCore();
 
 `initEditorCore()` fetches the `.wasm` file from a URL the bundler resolves
 (`new URL('amicus_editor_bg.wasm', import.meta.url)`). Vite copies the file and
-rewrites the URL with no configuration; any bundler that understands that
-pattern does the same.
+rewrites the URL with no configuration.
 
 To keep the fetch off your first paint, warm it instead and re-read the
 document when it arrives. Until then the editor shows plain Markdown, still
@@ -183,33 +212,33 @@ The components take these as props (Vue: in `options`, with the document as
 value (module scope) and remount to change them. The rest may change at any
 time.
 
-| Option               | Type                             | What                                                                                                            |
-| -------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `value`              | `string`                         | The document. Controlled.                                                                                       |
-| `onChange`           | `(value: string) => void`        | Called with the new document on every edit.                                                                     |
-| `mode`               | `'source' \| 'rich' \| 'visual'` | `'rich'` is **Visual** (every block rendered); `'source'` is Markdown. `'visual'` is Block, a development mode. |
-| `rich`               | `createRichMode(renderBlock)`    | Visual mode's dependencies. Required for `'rich'`. Keep the object stable: a new one re-reads all.              |
-| `visual`             | `createVisualMode(renderBlock)`  | The same, for the `'visual'` (Block) mode.                                                                      |
-| `toolbar`            | `createToolbarCore()`            | Create-time. The selection toolbar and ⌘B / ⌘I / ⌘K. Omit for none.                                             |
-| `format`             | `{ formatDocument }`             | Create-time. Enables the handle's `formatDocument()`.                                                           |
-| `imageInsert`        | `ImageInsertOptions`             | Create-time. Image paste, drop and `insertImage()`. See **Images**.                                             |
-| `placeholder`        | `string`                         | Shown in an empty document.                                                                                     |
-| `aria-label`         | `string`                         | The editable region's accessible name.                                                                          |
-| `autoFocus`          | `boolean`                        | Focus on mount.                                                                                                 |
-| `lineNumbers`        | `boolean`                        | Source mode's line numbers. Default on.                                                                         |
-| `sourceHighlighting` | `'full' \| 'quiet'`              | How much colour Source mode uses. Default `'full'`.                                                             |
-| `firstLineTitle`     | `boolean`                        | The first character typed into an empty document starts a `# ` heading.                                         |
-| `onSubmit`           | `() => void`                     | ⌘↵ / Ctrl+↵.                                                                                                    |
-| `submitOnEnter`      | `boolean`                        | Create-time. Plain ↵ submits too: a single-line field.                                                          |
-| `sigils`             | `EditorSigil[]`                  | Create-time. Mentions to decorate (`#tag`, `@person`).                                                          |
-| `mentionSources`     | `MentionSource[]`                | Create-time. Autocomplete lists for those sigils.                                                               |
-| `onFollowLink`       | `(target, follow) => void`       | Create-time presence. ⌘-click on a `[[wikilink]]`; ⌘-click on a URL opens a new tab.                            |
-| `onSelectionChange`  | `(selected: string) => void`     | Create-time presence. The selected text, when it changes.                                                       |
-| `onFindQuery`        | `(query: string) => void`        | Create-time presence. The find field's query, when it changes.                                                  |
-| `onReadingPosition`  | `(fraction: number) => void`     | Create-time presence. Scroll position, 0 to 1.                                                                  |
-| `onOpenFrontmatter`  | `() => void`                     | Visual mode's "Metadata" label was clicked.                                                                     |
-| `blockInsert`        | `BlockInsertOptions`             | Create-time. A slash menu of blocks to insert. Omit for none.                                                   |
-| `sync`               | `PaneSyncOptions`                | Create-time. Couples two editors side by side.                                                                  |
+| Option               | Type                             | What                                                                                                                                |
+| -------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `value`              | `string`                         | The document. Controlled.                                                                                                           |
+| `onChange`           | `(value: string) => void`        | Called with the new document on every edit.                                                                                         |
+| `mode`               | `'source' \| 'rich' \| 'visual'` | Default `'source'`. `'rich'` is **Visual** (every block rendered); `'source'` is Markdown. `'visual'` is Block, a development mode. |
+| `rich`               | `createRichMode(renderBlock)`    | Visual mode's dependencies. Required for `'rich'`. Keep the object stable: a new one re-reads all.                                  |
+| `visual`             | `createVisualMode(renderBlock)`  | The same, for the `'visual'` (Block) mode.                                                                                          |
+| `toolbar`            | `createToolbarCore()`            | Create-time. The selection toolbar and ⌘B / ⌘I / ⌘K. Omit for none.                                                                 |
+| `format`             | `{ formatDocument }`             | Create-time. Enables the handle's `formatDocument()`.                                                                               |
+| `imageInsert`        | `ImageInsertOptions`             | Create-time. Image paste, drop and `insertImage()`. See **Images**.                                                                 |
+| `placeholder`        | `string`                         | Shown in an empty document.                                                                                                         |
+| `aria-label`         | `string`                         | The editable region's accessible name.                                                                                              |
+| `autoFocus`          | `boolean`                        | Focus on mount.                                                                                                                     |
+| `lineNumbers`        | `boolean`                        | Source mode's line numbers. Default on.                                                                                             |
+| `sourceHighlighting` | `'full' \| 'quiet'`              | How much colour Source mode uses. Default `'full'`.                                                                                 |
+| `firstLineTitle`     | `boolean`                        | The first character typed into an empty document starts a `# ` heading.                                                             |
+| `onSubmit`           | `() => void`                     | ⌘↵ / Ctrl+↵.                                                                                                                        |
+| `submitOnEnter`      | `boolean`                        | Create-time. Plain ↵ submits too: a single-line field.                                                                              |
+| `sigils`             | `EditorSigil[]`                  | Create-time. Mentions to decorate (`#tag`, `@person`).                                                                              |
+| `mentionSources`     | `MentionSource[]`                | Create-time. Autocomplete lists for those sigils.                                                                                   |
+| `onFollowLink`       | `(target, follow) => void`       | Create-time presence. ⌘-click on a `[[wikilink]]`; ⌘-click on a URL opens a new tab.                                                |
+| `onSelectionChange`  | `(selected: string) => void`     | Create-time presence. The selected text, when it changes.                                                                           |
+| `onFindQuery`        | `(query: string) => void`        | Create-time presence. The find field's query, when it changes.                                                                      |
+| `onReadingPosition`  | `(fraction: number) => void`     | Create-time presence. Scroll position, 0 to 1.                                                                                      |
+| `onOpenFrontmatter`  | `() => void`                     | Visual mode's "Metadata" label was clicked.                                                                                         |
+| `blockInsert`        | `BlockInsertOptions`             | Create-time. A slash menu of blocks to insert. Omit for none.                                                                       |
+| `sync`               | `PaneSyncOptions`                | Create-time. Couples two editors side by side.                                                                                      |
 
 "Create-time presence" means: whether the callback exists is fixed at mount,
 but the latest function you pass is always the one called.
@@ -286,9 +315,9 @@ package, keeps the original bytes instead; call it once at start-up.
 ## Theming
 
 The editor's CSS reads custom properties (`--ink`, `--surface`, `--accent`,
-`--font-sans`, `--space-2`, …) and declares almost none of them. Pigeonpile's
-apps get them from their design system. Any other host imports the default
-theme once:
+`--font-sans`, `--space-2`, …) and declares almost none of them. A host with
+its own design system declares them; any other host imports the default theme
+once:
 
 ```ts
 import '@amicus/markdown-editor/theme.css';
@@ -362,5 +391,5 @@ or better on every background in both schemes.
 
 What the theme does not supply: a page reset, and the split view's
 `.cm-au-counterpart` band (the line in one pane that matches the caret in the
-other). Pigeonpile's apps style that band themselves; without it, split view
-works but does not highlight the matching line.
+other). A host that wants the band styles it; without it, split view works but
+does not highlight the matching line.

@@ -18,9 +18,9 @@ core compiled to WebAssembly.
 ## Using the editor in your app
 
 The packages are consumed as TypeScript source from a git submodule of this
-repository, through a pnpm workspace. Start with
+repository, through a pnpm workspace, and built with Vite. Start with
 [`packages/markdown-editor/README.md`](packages/markdown-editor/README.md):
-installing, loading the wasm core, the options, the theme's custom properties
+installing, the bundler and TypeScript settings, loading the wasm core, the options, the theme's custom properties
 and the Content-Security-Policy the editor needs. Each framework package's
 README has a complete example:
 [React](packages/markdown-editor-react/README.md),

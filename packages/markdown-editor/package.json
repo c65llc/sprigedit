@@ -1,7 +1,7 @@
 {
   "name": "@amicus/markdown-editor",
   "version": "0.1.0",
-  "description": "Framework-free core of the Markdown editor (CodeMirror 6). Depends on no UI framework and on neither @amicus/core nor @amicus/ui.",
+  "description": "Framework-free core of the Markdown editor (CodeMirror 6). Depends on no UI framework.",
   "license": "AGPL-3.0-only",
   "private": true,
   "type": "module",

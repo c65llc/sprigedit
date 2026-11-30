@@ -308,7 +308,7 @@ export const STRATEGY_ROWS: readonly RowSpec[] = [
   {
     strategy: 'link',
     label: 'Link',
-    suffix: '.link · edit default',
+    suffix: '.link',
     description: 'A reference only. The file stays plain, portable text — bytes never enter it.',
   },
   {
@@ -320,7 +320,7 @@ export const STRATEGY_ROWS: readonly RowSpec[] = [
   {
     strategy: 'assetFolder',
     label: 'Asset folder',
-    suffix: '.assetFolder · wiki + sosta default',
+    suffix: '.assetFolder',
     description: 'Bytes land in a hidden .assets/ folder, named by content — identical images stored once.',
   },
 ];

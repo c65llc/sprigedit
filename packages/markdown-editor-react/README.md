@@ -17,7 +17,8 @@ when one is added here.
 ## Installing
 
 Follow [Installing](../markdown-editor/README.md#installing) in the core's
-README (a git submodule plus a pnpm workspace entry), then depend on:
+README (a git submodule, a pnpm workspace entry, Vite and the
+`"types": ["vite/client"]` TypeScript setting), then depend on:
 
 ```json
 {
@@ -32,7 +33,7 @@ README (a git submodule plus a pnpm workspace entry), then depend on:
 ```
 
 `@amicus/markdown-editor` is listed for its `theme.css`; the components come
-from this package.
+from this package. Add `"jsx": "react-jsx"` to the TypeScript settings.
 
 ## Use
 
@@ -69,6 +70,8 @@ the `ed-doc` class, the theme's custom properties and the
 [Content-Security-Policy](../markdown-editor/README.md#content-security-policy).
 
 ## Props
+
+Without a `mode` the editor opens in Source; pass `'rich'` for Visual.
 
 Every [editor option](../markdown-editor/README.md#options) is a prop, plus:
 
