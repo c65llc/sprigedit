@@ -25,6 +25,9 @@ const REQUIRED = {
   '@amicus/eslint-config': ['lint', 'test:coverage'],
   // The committed wasm-pack artifact: `make wasm-check` is its gate.
   '@amicus/editor-wasm': [],
+  // The demo has no unit tests; its Playwright suite (`test:e2e`) needs a
+  // browser, so `make ci` does not run it. `pnpm -F demo test:e2e` does.
+  demo: ['typecheck', 'lint', 'test:e2e'],
 };
 
 const problems = [];

@@ -1,0 +1,70 @@
+/* The demo page's own chrome. It reads the same custom properties as the
+ * editor, so it follows the theme, light and dark. */
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+.demo-header,
+.demo-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--page-inset-x);
+  border-bottom: 1px solid var(--edge);
+}
+
+.demo-header h1 {
+  margin: 0;
+  font-size: var(--fs-body);
+}
+
+.demo-header nav {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.demo-header a {
+  color: var(--link);
+}
+
+.demo-header a[aria-current='page'] {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.demo-controls {
+  justify-content: space-between;
+  color: var(--ink-muted);
+  font-size: var(--fs-meta);
+}
+
+.demo-modes {
+  display: inline-flex;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.demo-modes button {
+  min-height: var(--switcher-h);
+  padding: 0 var(--switcher-pad-x);
+  border: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.demo-modes button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.demo-modes button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}

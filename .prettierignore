@@ -3,6 +3,8 @@ node_modules/
 dist/
 .turbo/
 coverage/
+test-results/
+playwright-report/
 target/
 
 # Committed wasm-pack output: generated JS/TS bindings and the .wasm binary.

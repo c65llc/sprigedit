@@ -1,9 +1,8 @@
 # @amicus/editor
 
-Host-side glue around the wasm editor core (`@amicus/editor-wasm`, ADR 0014).
-Lets the document apps (wiki, drafts, sosta) wire `@amicus/ui`'s `visualMode`
-by injecting **only their renderer** — the `segment` half and eager init are
-shared here, so `@amicus/ui` stays free of a wasm dependency.
+Host-side glue around the wasm editor core (`@amicus/editor-wasm`, ADR 0014):
+it loads the core and builds the editor's mode options, so a host supplies
+**only its renderer**.
 
 ## API
 
@@ -11,9 +10,13 @@ shared here, so `@amicus/ui` stays free of a wasm dependency.
   render) so Visual mode's synchronous `segment()` is ready on toggle.
 - `segmentForEditor(source)` — segment a document into block ranges in
   **CodeMirror (UTF-16)** positions (wraps the core's `segment` + `toCmBlocks`).
-- `createVisualMode(renderBlock)` — build the `<MarkdownEditor visual={…}>`
-  options; only `renderBlock` (app sigils + renderer + DOMPurify) differs per app.
-  Wires `segment`, `renderBlock`, and `mapToSource` (below).
+- `createRichMode(renderBlock)` — build the `<MarkdownEditor rich={…}>` options
+  for Visual mode (mode id `rich`); only `renderBlock` (the host's renderer and
+  sanitiser) differs per host.
+- `createVisualMode(renderBlock)` — the same for the `visual` (Block) mode.
+  Both wire `segment`, `renderBlock`, and `mapToSource` (below).
+- `createToolbarCore()` — the selection toolbar's hooks, for the `toolbar` option.
+- `formatDocument` — pass `{ formatDocument }` as the `format` option.
 - `mapVisualToSource(blockSource, visualCharOffset)` — map a block's visual
   (rendered-text) character offset back to its source character offset via the
   core's offset map, so a click inside a Visual-mode block lands the caret on the
@@ -32,24 +35,26 @@ shared here, so `@amicus/ui` stays free of a wasm dependency.
 ## Usage
 
 ```ts
-// boot — warm the core OFF the critical boot path (#735): the ~224 KB wasm
-// fetch+instantiate is scheduled post-paint (requestIdleCallback) instead of
-// awaited before leader/follower election + first paint. Do NOT await this.
-import { warmEditorCore } from '@amicus/editor';
+// Before the first render: wait for the core…
+import { initEditorCore } from '@amicus/editor';
+await initEditorCore();
+
+// …or keep the ~450 KB fetch off first paint. `warmEditorCore()` loads it when
+// the browser is idle and retries a failed load. Until it is ready, Visual
+// mode shows the document as plain, editable Markdown, so re-read it once the
+// core arrives. Do NOT await this.
+import { warmEditorCore, onEditorCoreReady } from '@amicus/editor';
 warmEditorCore();
+const stop = onEditorCoreReady(() => handle.settle()); // `handle`: the editor's handle
 
-// editor wiring
-import { createVisualMode } from '@amicus/editor';
-import { renderBlockHtml } from './markdown';
-export const appVisual = createVisualMode(renderBlockHtml);
-
-// mode-readiness — a Visual/Rich surface can mount before the warm-up resolves;
-// `segment()` yields no blocks (the doc stays raw, editable source) until then.
-// Re-segment the moment the core is ready so widgets appear without a keystroke:
-import { onEditorCoreReady } from '@amicus/editor';
-useEffect(() => onEditorCoreReady(() => editorRef.current?.settle()), []);
+// The editor's options, made once at module scope:
+import { createRichMode, createToolbarCore } from '@amicus/editor';
+import { renderBlock } from './render';
+export const rich = createRichMode(renderBlock);
+export const toolbar = createToolbarCore();
 ```
 
-`initEditorCore()` (idempotent singleton) still exists for surfaces that legitimately
-want to await readiness; `whenEditorCoreReady()` / `isEditorCoreReady()` expose the
-same state as promise / boolean.
+`initEditorCore()` (idempotent singleton) resolves when the core is ready;
+`whenEditorCoreReady()` / `isEditorCoreReady()` expose the same state as
+promise / boolean. The CSP the core needs (`'wasm-unsafe-eval'`) is in
+[the editor's README](../markdown-editor/README.md#content-security-policy).

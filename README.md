@@ -13,6 +13,34 @@ core compiled to WebAssembly.
 | `packages/markdown-editor-preact` | Preact component                                                        |
 | `packages/markdown-editor-vue`    | Vue 3 component                                                         |
 | `packages/eslint-config`          | Shared ESLint configuration                                             |
+| `apps/demo`                       | The editor running in React, Preact and Vue                             |
+
+## Using the editor in your app
+
+The packages are consumed as TypeScript source from a git submodule of this
+repository, through a pnpm workspace. Start with
+[`packages/markdown-editor/README.md`](packages/markdown-editor/README.md):
+installing, loading the wasm core, the options, the theme's custom properties
+and the Content-Security-Policy the editor needs. Each framework package's
+README has a complete example:
+[React](packages/markdown-editor-react/README.md),
+[Preact](packages/markdown-editor-preact/README.md),
+[Vue](packages/markdown-editor-vue/README.md).
+
+## The demo
+
+`apps/demo` is three small pages, one per framework, each running the editor
+with the default theme. It is the place to try a change by hand, and the
+working example for embedders.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm -F demo dev        # http://localhost:5173, /preact.html, /vue.html
+pnpm -F demo test:e2e   # builds, serves and tests all three pages in Chromium
+```
+
+The end-to-end tests need Playwright's Chromium (`pnpm -F demo exec playwright
+install chromium`, a download). `make ci` does not run them.
 
 ## Building
 
