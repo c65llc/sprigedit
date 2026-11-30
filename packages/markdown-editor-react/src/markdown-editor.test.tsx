@@ -279,6 +279,24 @@ describe('MarkdownEditor — the ref handle', () => {
     expect(document.querySelector('.au-blockinsert')).not.toBeNull();
   });
 
+  // An inline callback ref is a new function every render, so React detaches
+  // the old one (null) and attaches the new one on every commit. If the handle
+  // were rebuilt each time, a host that keeps it in state would re-render
+  // forever; one handle for the component's life lets that state settle.
+  it('settles with an inline callback ref that stores the handle in state', () => {
+    let renders = 0;
+    const handles = new Set<MarkdownEditorHandle>();
+    function Host(): React.JSX.Element {
+      renders += 1;
+      const [handle, setHandle] = useState<MarkdownEditorHandle | null>(null);
+      if (handle !== null) handles.add(handle);
+      return <MarkdownEditor value="x" onChange={() => {}} ref={(next) => setHandle(next)} />;
+    }
+    render(<Host />);
+    expect(handles.size).toBe(1);
+    expect(renders).toBeLessThan(5);
+  });
+
   it('is inert, not broken, once the editor is gone', () => {
     const ref = createRef<MarkdownEditorHandle>();
     const { unmount } = render(<MarkdownEditor value="alpha" onChange={() => {}} ref={ref} />);

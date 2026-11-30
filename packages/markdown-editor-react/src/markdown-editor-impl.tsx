@@ -6,7 +6,7 @@
 // initial chunk (#740): consumers import the thin `React.lazy` wrapper from
 // `./markdown-editor`, which dynamically `import()`s THIS module, so the CM6
 // graph lands in its own async chunk instead of every app's first load.
-import { useEffect, useLayoutEffect, useImperativeHandle, useRef, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import {
   mountMarkdownEditor,
   type MarkdownEditorController,
@@ -70,32 +70,34 @@ export const MarkdownEditor = ({ className, ref, ...options }: MarkdownEditorPro
   // live. Set during commit (before the mount effect, as it always was), so a
   // parent may hold it early: every method is a no-op until the editor mounts,
   // and it survives a StrictMode remount that swaps the controller under it.
-  useImperativeHandle(
-    ref,
-    () => ({
-      focus: () => editorRef.current?.focus(),
-      insertTable: () => editorRef.current?.insertTable(),
-      settle: () => editorRef.current?.settle(),
-      insertBlock: (source) => editorRef.current?.insertBlock(source),
-      format: (command) => editorRef.current?.format(command),
-      formatDocument: () => editorRef.current?.formatDocument(),
-      scrollToOffset: (offset) => editorRef.current?.scrollToOffset(offset),
-      spliceRange: (start, end, text) => editorRef.current?.spliceRange(start, end, text),
-      find: () => editorRef.current?.find(),
-      findWithReplace: () => editorRef.current?.findWithReplace(),
-      findNext: () => editorRef.current?.findNext(),
-      findPrevious: () => editorRef.current?.findPrevious(),
-      undo: () => editorRef.current?.undo(),
-      redo: () => editorRef.current?.redo(),
-      selectedText: () => editorRef.current?.selectedText() ?? '',
-      replaceSelection: (text) => editorRef.current?.replaceSelection(text),
-      deleteSelection: () => editorRef.current?.deleteSelection(),
-      closeFind: () => editorRef.current?.closeFind(),
-      insertBlockMenu: () => editorRef.current?.insertBlockMenu(),
-      insertImage: (source) => editorRef.current?.insertImage(source),
-    }),
-    [],
-  );
+  //
+  // Built once (lazy state), not in `useImperativeHandle`'s factory: React
+  // re-runs that whenever `ref` changes identity, which an inline callback
+  // does on every render. Handing back the SAME object each time lets a host
+  // that stores the handle in state settle instead of re-rendering forever.
+  const [handle] = useState((): MarkdownEditorHandle => ({
+    focus: () => editorRef.current?.focus(),
+    insertTable: () => editorRef.current?.insertTable(),
+    settle: () => editorRef.current?.settle(),
+    insertBlock: (source) => editorRef.current?.insertBlock(source),
+    format: (command) => editorRef.current?.format(command),
+    formatDocument: () => editorRef.current?.formatDocument(),
+    scrollToOffset: (offset) => editorRef.current?.scrollToOffset(offset),
+    spliceRange: (start, end, text) => editorRef.current?.spliceRange(start, end, text),
+    find: () => editorRef.current?.find(),
+    findWithReplace: () => editorRef.current?.findWithReplace(),
+    findNext: () => editorRef.current?.findNext(),
+    findPrevious: () => editorRef.current?.findPrevious(),
+    undo: () => editorRef.current?.undo(),
+    redo: () => editorRef.current?.redo(),
+    selectedText: () => editorRef.current?.selectedText() ?? '',
+    replaceSelection: (text) => editorRef.current?.replaceSelection(text),
+    deleteSelection: () => editorRef.current?.deleteSelection(),
+    closeFind: () => editorRef.current?.closeFind(),
+    insertBlockMenu: () => editorRef.current?.insertBlockMenu(),
+    insertImage: (source) => editorRef.current?.insertImage(source),
+  }));
+  useImperativeHandle(ref, () => handle, [handle]);
 
   useEffect(() => {
     const host = hostRef.current;
