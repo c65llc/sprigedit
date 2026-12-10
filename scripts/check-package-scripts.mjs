@@ -28,6 +28,9 @@ const REQUIRED = {
   // The demo has no unit tests; its Playwright suite (`test:e2e`) needs a
   // browser, so `make ci` does not run it. `pnpm -F demo test:e2e` does.
   demo: ['typecheck', 'lint', 'test:e2e'],
+  // Unit state tests and static build run in node-check; browser/native jobs
+  // exercise interactions and packaged hosts separately.
+  'sprig-edit': ['typecheck', 'lint', 'test', 'build', 'test:e2e'],
 };
 
 const problems = [];

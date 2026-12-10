@@ -53,3 +53,9 @@ concept, not attempts to claim a pixel-identical screenshot clone.
 
 The remaining blockers keep this work at implementation/review status, not
 release-certified status.
+
+Hosted PR evidence for implementation `0b8f487`: source scrub, WASM drift,
+macOS desktop packaging and the expanded browser job passed. The first root web
+lane exposed a missing package-guard entry for `sprig-edit`; the follow-up adds
+it and runs app unit tests/build in `make node-check`, which passes locally.
+Native runtime code is unchanged by that CI correction.
