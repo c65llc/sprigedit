@@ -122,3 +122,24 @@ The only file modified for the interaction tests was a disposable Markdown
 fixture in the system temporary directory. This smoke does not certify folder
 permissions, OS file associations, diagrams/assets, every menu command,
 Windows/Linux interaction, or production signing/notarization.
+
+## Shared sidebar-control and tab row — 2026-12-10
+
+The owner requested the sidebar control and tabs on one row, with tabs tied to
+the editor column. The row now shares sidebar/inspector width variables with
+the workspace; collapsing the sidebar reclaims that space. Browser menus stay
+above it; Tauri retains native title/menu bars. Single-document title behavior
+and narrow-layout horizontal tab scrolling remain.
+
+PASS: `pnpm -F sprig-edit run ci`, 18 cases from
+`pnpm -F sprig-edit test:e2e` across Chromium/Firefox/WebKit, and
+`pnpm -F sprig-edit desktop build --debug --bundles app`. The browser chrome
+case verifies menu ordering, tab/sidebar-control vertical centers, editor-column
+alignment, sidebar collapse and absence of document overflow at 900 and 390 px.
+The Browser plugin is unavailable; production-build Playwright was used.
+Light/dark desktop, collapsed-sidebar and phone screenshots were inspected.
+
+The freshly rebuilt macOS arm64 package was quit/relaunched and inspected with
+native UI automation: the shared row renders, sidebar collapse/expand works,
+and selecting a tab changes its document and native title. Broader native and
+Windows/Linux interaction/signing acceptance remain separate gates.

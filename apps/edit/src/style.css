@@ -104,30 +104,54 @@ h2 {
   margin: 0;
 }
 .workspace {
+  --rail-width: 0px;
+  --inspector-width: 0px;
   height: 100dvh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
-/* Browser window chrome follows desktop menu conventions, without OS controls. */
+.workspace.show-files {
+  --rail-width: 244px;
+}
+.workspace.show-inspector {
+  --inspector-width: 264px;
+}
+/* The shared row follows the workspace columns; tabs belong to the editor. */
 .titlebar {
-  height: 40px;
+  height: 36px;
   flex-shrink: 0;
   display: grid;
-  grid-template-columns: minmax(40px, 1fr) minmax(0, auto) minmax(40px, 1fr);
+  grid-template-columns: max(44px, var(--rail-width)) minmax(0, 1fr) max(40px, var(--inspector-width));
   align-items: center;
-  padding: 0 12px;
+  padding: 0;
   background: var(--titlebar);
   border-bottom: 1px solid var(--edge);
   user-select: none;
 }
+.titlebar-leading,
+.titlebar-trailing {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  padding-inline: 8px;
+}
 .titlebar-leading {
-  justify-self: start;
+  background: var(--panel);
+}
+.show-files .titlebar-leading {
+  border-right: 1px solid var(--edge);
 }
 .titlebar-trailing {
-  justify-self: end;
+  justify-content: flex-end;
 }
-.titlebar button {
+.titlebar-documents {
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.titlebar-leading button,
+.titlebar-trailing button {
   width: 30px;
   height: 28px;
   color: var(--ink-muted);
@@ -135,6 +159,9 @@ h2 {
 }
 .document-title {
   display: flex;
+  height: 100%;
+  justify-content: center;
+  padding-inline: 12px;
   align-items: center;
   gap: 7px;
   min-width: 0;
@@ -156,7 +183,6 @@ h2 {
   font-size: 14px;
 }
 .native-titlebar {
-  height: 32px;
   background: var(--surface);
 }
 .native-titlebar .document-title {
@@ -228,13 +254,13 @@ h2 {
   min-height: 0;
 }
 .body.show-files {
-  grid-template-columns: 244px minmax(0, 1fr);
+  grid-template-columns: var(--rail-width) minmax(0, 1fr);
 }
 .body.show-inspector {
-  grid-template-columns: minmax(0, 1fr) 264px;
+  grid-template-columns: minmax(0, 1fr) var(--inspector-width);
 }
 .body.show-files.show-inspector {
-  grid-template-columns: 244px minmax(0, 1fr) 264px;
+  grid-template-columns: var(--rail-width) minmax(0, 1fr) var(--inspector-width);
 }
 .files,
 .inspector {
@@ -416,8 +442,7 @@ h2 {
 }
 .tabs {
   display: flex;
-  min-height: 36px;
-  border-bottom: 1px solid var(--edge);
+  height: 100%;
   overflow-x: auto;
   flex-shrink: 0;
   background: var(--menu-ground);
@@ -730,22 +755,31 @@ dd {
   margin-top: 12px;
 }
 @media (max-width: 1000px) and (min-width: 761px) {
-  .body.show-files {
-    grid-template-columns: 220px minmax(0, 1fr);
+  .workspace.show-files {
+    --rail-width: 220px;
   }
-  .body.show-files.show-inspector {
-    grid-template-columns: 200px minmax(0, 1fr) 244px;
+  .workspace.show-files.show-inspector {
+    --rail-width: 200px;
   }
-  .body.show-inspector {
-    grid-template-columns: minmax(0, 1fr) 244px;
+  .workspace.show-inspector {
+    --inspector-width: 244px;
   }
 }
 @media (max-width: 760px) {
+  .workspace.show-files,
+  .workspace.show-inspector {
+    --rail-width: 0px;
+    --inspector-width: 0px;
+  }
   .titlebar {
     height: 40px;
-    padding: 0 8px;
   }
-  .titlebar button {
+  .titlebar-leading,
+  .titlebar-trailing {
+    padding-inline: 4px;
+  }
+  .titlebar-leading button,
+  .titlebar-trailing button {
     width: 36px;
     height: 34px;
   }
@@ -809,9 +843,6 @@ dd {
   }
   .mode-rich h2 {
     font-size: 23px;
-  }
-  .tabs {
-    min-height: 40px;
   }
   .files li button {
     min-height: 38px;

@@ -121,6 +121,16 @@ test('matches the document chrome without top-left branding and keeps commands r
   await expect(page.getByRole('tab', { name: 'Untitled.md' })).toBeVisible();
   const tabBounds = await page.getByRole('tablist', { name: 'Documents', exact: true }).boundingBox();
   expect(menuBounds!.y + menuBounds!.height).toBeLessThanOrEqual(tabBounds!.y);
+  const mainBounds = await page.getByRole('main').boundingBox();
+  expect(Math.abs(tabBounds!.x - mainBounds!.x)).toBeLessThan(1);
+  expect(
+    Math.abs(tabBounds!.y + tabBounds!.height / 2 - (sidebarControlBounds!.y + sidebarControlBounds!.height / 2)),
+  ).toBeLessThan(1);
+  await page.getByRole('button', { name: 'Toggle files', exact: true }).click();
+  const collapsedTabs = await page.getByRole('tablist', { name: 'Documents', exact: true }).boundingBox();
+  expect(collapsedTabs!.x).toBeLessThan(tabBounds!.x);
+  expect(await page.getByRole('main').evaluate((el) => el.getBoundingClientRect().x)).toBe(0);
+  await page.getByRole('button', { name: 'Toggle files', exact: true }).click();
   await page.getByRole('button', { name: 'Source', exact: true }).click();
   await page.locator('.cm-content').click();
   await page.keyboard.type('format me');
@@ -136,4 +146,15 @@ test('matches the document chrome without top-left branding and keeps commands r
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   await page.getByRole('button', { name: 'Hide inspector', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Toggle inspector', exact: true })).toBeVisible();
+  for (const width of [900, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const tabs = await page.getByRole('tablist', { name: 'Documents', exact: true }).boundingBox();
+    const toggle = await page.getByRole('button', { name: 'Toggle files', exact: true }).boundingBox();
+    expect(Math.abs(tabs!.y + tabs!.height / 2 - (toggle!.y + toggle!.height / 2))).toBeLessThan(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    if (width === 900) {
+      const main = await page.getByRole('main').boundingBox();
+      expect(Math.abs(tabs!.x - main!.x)).toBeLessThan(1);
+    }
+  }
 });

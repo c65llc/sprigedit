@@ -450,7 +450,7 @@ export function App() {
   const words = active.text.trim() ? active.text.trim().split(/\s+/u).length : 0;
   const dirty = active.text !== active.savedText;
   return (
-    <div class="workspace">
+    <div class={`workspace ${sidebar ? 'show-files' : ''} ${inspector ? 'show-inspector' : ''}`}>
       {!host.desktop && <MenuBar groups={menus} onAction={action} />}
       <header class={`titlebar ${host.desktop ? 'native-titlebar' : ''}`}>
         <div class="titlebar-leading">
@@ -463,13 +463,34 @@ export function App() {
             <Icon name="panel" />
           </button>
         </div>
-        <div class="document-title" aria-label="Current document" title={active.entry?.path ?? active.name}>
-          <Icon name="document" />
-          <span>{active.name}</span>
-          {dirty && (
-            <span class="title-dot" aria-label="Unsaved changes">
-              •
-            </span>
+        <div class="titlebar-documents">
+          {session.documents.length > 1 ? (
+            <div class="tabs" role="tablist" aria-label="Documents">
+              {session.documents.map((d) => (
+                <div class={`tab ${d.id === active.id ? 'active' : ''}`} key={d.id}>
+                  <button role="tab" aria-selected={d.id === active.id} onClick={() => activate(d.id)}>
+                    {d.name}
+                    {d.text !== d.savedText && <span aria-label="Unsaved changes"> •</span>}
+                  </button>
+                  <button aria-label={`Close ${d.name}`} onClick={() => void close(d.id)}>
+                    <Icon name="close" />
+                  </button>
+                </div>
+              ))}
+              <button class="new-tab" aria-label="New document tab" title="New document" onClick={newDocument}>
+                <Icon name="plus" />
+              </button>
+            </div>
+          ) : (
+            <div class="document-title" aria-label="Current document" title={active.entry?.path ?? active.name}>
+              <Icon name="document" />
+              <span>{active.name}</span>
+              {dirty && (
+                <span class="title-dot" aria-label="Unsaved changes">
+                  •
+                </span>
+              )}
+            </div>
           )}
         </div>
         <div class="titlebar-trailing">
@@ -526,24 +547,6 @@ export function App() {
           />
         </aside>
         <main class="document-pane">
-          {session.documents.length > 1 && (
-            <div class="tabs" role="tablist" aria-label="Documents">
-              {session.documents.map((d) => (
-                <div class={`tab ${d.id === active.id ? 'active' : ''}`} key={d.id}>
-                  <button role="tab" aria-selected={d.id === active.id} onClick={() => activate(d.id)}>
-                    {d.name}
-                    {d.text !== d.savedText && <span aria-label="Unsaved changes"> •</span>}
-                  </button>
-                  <button aria-label={`Close ${d.name}`} onClick={() => void close(d.id)}>
-                    <Icon name="close" />
-                  </button>
-                </div>
-              ))}
-              <button class="new-tab" aria-label="New document tab" title="New document" onClick={newDocument}>
-                <Icon name="plus" />
-              </button>
-            </div>
-          )}
           <div class="editor-surface">
             <div class="document-controls" role="group" aria-label="Document controls">
               <div class="modes" role="group" aria-label="Editor mode">
