@@ -9,7 +9,7 @@ its native/store/mobile source and release pipelines are not moved here.
 | Check                                                        | Command                                                                                             | Result                                                    |
 | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | App typecheck, lint, format, unit tests and production build | `pnpm -F sprig-edit run ci`                                                                         | PASS; 5 state/path tests                                  |
-| Chromium, Firefox and WebKit                                 | `pnpm -F sprig-edit test:e2e`                                                                       | PASS; 15 tests, no retries                                |
+| Chromium, Firefox and WebKit                                 | `pnpm -F sprig-edit test:e2e`                                                                       | PASS; 18 tests, no retries                                |
 | Shared editor consumer types                                 | `pnpm run typecheck`                                                                                | PASS across all packages, demo and standalone app         |
 | Shared package tests                                         | `pnpm -r --filter './packages/*' run test`                                                          | PASS; 1,624 tests across six packages                     |
 | Desktop file bridge                                          | `cargo test --locked --manifest-path apps/edit/src-tauri/Cargo.toml`                                | PASS; 3 tests                                             |
@@ -38,8 +38,9 @@ concept, not attempts to claim a pixel-identical screenshot clone.
 - Native computer-use inspection failed with an expired runtime, including after
   reset. Interactive installed-app opening/saving/menus/quit acceptance is
   **BLOCKED**, not inferred from compilation and unit tests.
-- Windows and Linux package jobs are defined in hosted CI but have not executed
-  for this local branch. Target-specific interactive acceptance is also unrun.
+- Hosted macOS `.app`, Windows NSIS and Linux deb package jobs pass at
+  `8407f461b7884ee1546493e0b464269577b973e9`. Target-specific installed-app
+  interactive acceptance remains unrun; packaging is not runtime certification.
 - macOS release optimization, signing/notarization and Windows signing are unrun.
 - Official web deployment has not changed. The legacy private app remains;
   audit/migration of its OPFS/SQLite sessions and a rollback rehearsal are owed
@@ -77,3 +78,19 @@ access. Light/dark desktop, menu/inspector states and a 390 px phone view are
 checked against the Mac layout reference. This is a web/native-host adaptation:
 there are no fake Mac traffic lights in the browser, no cross-folder content
 search, and no private native code or branding assets copied into the public app.
+
+## Hosted validation checkpoint — 2026-12-10
+
+All eight check runs pass at `8407f461b7884ee1546493e0b464269577b973e9`:
+web checks, Rust checks, source scrub, browser end-to-end, WASM drift and
+macOS/Windows/Linux packaging. See [the source PR](https://github.com/c65llc/sprigedit/pull/1).
+The browser suite has 18 cases across Chromium, Firefox and WebKit, including
+menu-row placement above workspace controls and tabs.
+
+The official legacy web app stores scratch bodies in OPFS SQLite
+`sprigedit.config`, metadata in its `edit_meta`/recents/sources tables, and
+file/folder handles through a separate IndexedDB namespace. Dirty file-backed
+text can exist only in the old app's memory. This app does not yet import that
+state. Separate recovery/handle/cache namespaces avoid overwriting it but do
+not provide migration. Deploying over the old origin requires a staged bridge,
+verified backup/import and recovery of post-cutover edits during rollback.
