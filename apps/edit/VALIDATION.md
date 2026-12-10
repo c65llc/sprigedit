@@ -42,9 +42,10 @@ concept, not attempts to claim a pixel-identical screenshot clone.
   `8407f461b7884ee1546493e0b464269577b973e9`. Target-specific installed-app
   interactive acceptance remains unrun; packaging is not runtime certification.
 - macOS release optimization, signing/notarization and Windows signing are unrun.
-- Official web deployment has not changed. The legacy private app remains;
-  audit/migration of its OPFS/SQLite sessions and a rollback rehearsal are owed
-  before any same-origin production cutover. Existing user data is not deleted.
+- Official web deployment wiring and preview/promotion/artifact rollback
+  validation remain open. The owner confirmed there are no legacy users;
+  legacy data migration, a bridge and backward data compatibility are not
+  release requirements.
 - Publication, approved CLA/trademark/provenance terms, protected signed releases
   and official promotion remain separate steps. This repository is not made
   public and no Cloudflare or store release is performed by this implementation.
@@ -87,13 +88,11 @@ macOS/Windows/Linux packaging. See [the source PR](https://github.com/c65llc/spr
 The browser suite has 18 cases across Chromium, Firefox and WebKit, including
 menu-row placement above workspace controls and tabs.
 
-The official legacy web app stores scratch bodies in OPFS SQLite
-`sprigedit.config`, metadata in its `edit_meta`/recents/sources tables, and
-file/folder handles through a separate IndexedDB namespace. Dirty file-backed
-text can exist only in the old app's memory. This app does not yet import that
-state. Separate recovery/handle/cache namespaces avoid overwriting it but do
-not provide migration. Deploying over the old origin requires a staged bridge,
-verified backup/import and recovery of post-cutover edits during rollback.
+The owner confirmed on 2026-12-10 that there are no legacy users. The official
+web app can launch with the standalone storage model; no import of old
+OPFS/SQLite records or browser handles is required. The earlier migration-bridge
+proposal is removed from scope. Validate ordinary deployment rollback,
+service-worker/asset replacement and recovery for new standalone users.
 
 ## Packaged macOS UI retry — 2026-12-10
 

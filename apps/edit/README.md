@@ -93,11 +93,11 @@ routes are `app.sprigedit.com` and `next.sprigedit.com`; the existing Worker nam
 and its qualified, pinned-source release workflow. No deployment is performed by
 this implementation. A custom domain is configured, not evidence of a live cutover.
 
-The existing private web app is not retired by this change. Before any production
-cutover, audit its storage schema, migrate existing drafts/handles/sessions on the
-same origin, and rehearse rollback without clearing legacy stores or caches.
-This implementation uses a new recovery namespace and does not claim to migrate
-legacy data automatically.
+The owner confirmed there are no legacy users. Official web cutover is a clean
+standalone launch: no legacy database, draft, handle or session migration bridge
+is required. Validate normal preview/promotion, service-worker replacement and
+rollback to a known-good standalone artifact. The app uses its own recovery
+namespace and does not import the old private web app's data format.
 
 Standalone desktop uses `com.c65.sprigedit.open` and the product name
 **Sprig Edit Open**, distinct from the polished native products. No updater or
