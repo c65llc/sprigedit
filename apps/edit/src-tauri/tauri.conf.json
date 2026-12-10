@@ -1,0 +1,28 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Sprig Edit Open",
+  "version": "0.1.0",
+  "identifier": "com.c65.sprigedit.open",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "beforeBuildCommand": "pnpm build",
+    "devUrl": "http://127.0.0.1:1420",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      { "label": "main", "title": "Sprig Edit", "width": 1200, "height": 820, "minWidth": 480, "minHeight": 480 }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' ipc: http://ipc.localhost; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "Productivity",
+    "shortDescription": "A local-first Markdown editor",
+    "fileAssociations": [{ "ext": ["md", "markdown"], "name": "Markdown document", "role": "Editor" }],
+    "macOS": { "minimumSystemVersion": "11.0" }
+  }
+}

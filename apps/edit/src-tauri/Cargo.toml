@@ -1,0 +1,28 @@
+[package]
+name = "sprig-edit-desktop"
+version = "0.1.0"
+description = "Standalone open-source Sprig Edit desktop app"
+authors = ["C65 LLC"]
+license = "AGPL-3.0-only"
+edition = "2021"
+publish = false
+
+# Keep the desktop host separate from the portable editor's feature matrix.
+[workspace]
+
+[build-dependencies]
+tauri-build = { version = "=2.8.0", features = [] }
+
+[dependencies]
+tauri = { version = "=2.13.0", features = [] }
+tauri-plugin-dialog = "=2.9.0"
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+tempfile = "3"
+base64 = "0.22"
+percent-encoding = "2"
+
+[lints.clippy]
+# The root disallowed-method list targets FFI facades; this host is not a facade.
+# Tauri's generated startup context and unit assertions use unwrap/expect.
+disallowed_methods = "allow"

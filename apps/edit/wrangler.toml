@@ -1,0 +1,10 @@
+name = "edit"
+compatibility_date = "2026-12-09"
+preview_urls = false
+routes = [{ pattern = "app.sprigedit.com", custom_domain = true }]
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
+[env.next]
+name = "edit-next"
+routes = [{ pattern = "next.sprigedit.com", custom_domain = true }]

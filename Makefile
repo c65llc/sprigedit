@@ -175,6 +175,8 @@ node-check: ## Package scripts present, then pnpm typecheck, lint, test:coverage
 	pnpm run typecheck
 	pnpm run lint
 	pnpm run test:coverage
+	pnpm -F sprig-edit run test
+	pnpm -F sprig-edit run build
 	pnpm run format:check
 
 # ── Everything ───────────────────────────────────────────────────────────────

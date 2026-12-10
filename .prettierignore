@@ -11,3 +11,6 @@ target/
 # Rebuilt by `make wasm-editor`, never hand-edited, and byte-compared against
 # the crate source by `make wasm-check`, so out of formatting scope.
 packages/editor-wasm/pkg/
+
+apps/edit/src-tauri/target/
+apps/edit/src-tauri/gen/
