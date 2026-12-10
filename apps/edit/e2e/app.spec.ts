@@ -143,6 +143,12 @@ test('matches the document chrome without top-left branding and keeps commands r
   await page.getByRole('tab', { name: 'Info', exact: true }).click();
   await page.getByRole('button', { name: 'About Sprig Edit', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
+  const policy = page.context().waitForEvent('page');
+  await page.getByRole('link', { name: 'Privacy', exact: true }).click();
+  const privacy = await policy;
+  await expect(privacy.getByRole('heading', { name: 'Sprig Edit privacy', exact: true })).toBeVisible();
+  await expect(privacy.getByText('Cloudflare Web Analytics', { exact: true })).toBeVisible();
+  await privacy.close();
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   await page.getByRole('button', { name: 'Hide inspector', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Toggle inspector', exact: true })).toBeVisible();
@@ -157,4 +163,34 @@ test('matches the document chrome without top-left branding and keeps commands r
       expect(Math.abs(tabs!.x - main!.x)).toBeLessThan(1);
     }
   }
+});
+
+test('permits the hosted Cloudflare beacon and keeps unrelated scripts blocked', async ({ page }) => {
+  await page.route('https://static.cloudflareinsights.com/beacon.min.js/test', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: "navigator.sendBeacon('/cdn-cgi/rum', JSON.stringify({eventType: 1}));",
+    }),
+  );
+  await page.route('**/cdn-cgi/rum', (route) => route.fulfill({ status: 204 }));
+  await page.goto('/');
+  const beacon = page.waitForRequest(
+    (request) => request.url().endsWith('/cdn-cgi/rum') && request.method() === 'POST',
+  );
+  await page.evaluate(() => {
+    const script = document.createElement('script');
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js/test';
+    document.body.append(script);
+  });
+  expect((await beacon).postDataJSON()).toEqual({ eventType: 1 });
+  const blocked = await page.evaluate(
+    () =>
+      new Promise<string>((resolve) => {
+        document.addEventListener('securitypolicyviolation', (event) => resolve(event.blockedURI), { once: true });
+        const script = document.createElement('script');
+        script.src = 'https://unrelated.example.invalid/tracker.js';
+        document.body.append(script);
+      }),
+  );
+  expect(blocked).toContain('unrelated.example.invalid');
 });

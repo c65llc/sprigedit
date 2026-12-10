@@ -142,3 +142,19 @@ The freshly rebuilt macOS arm64 package was quit/relaunched and inspected with
 native UI automation: the shared row renders, sidebar collapse/expand works,
 and selecting a tab changes its document and native title. Broader native and
 Windows/Linux interaction/signing acceptance remain separate gates.
+
+## Hosted analytics and disclosure — 2026-12-10
+
+The owner requested Cloudflare traffic/performance analytics. Web CSP now
+permits the automatically injected Cloudflare beacon script; same-origin
+`/cdn-cgi/rum` was already allowed. No manual token/snippet is added. About
+links to a bundled privacy page, which is precached for offline reading.
+`/mermaid-frame.html` uses `no-transform` so automatic analytics injection
+cannot enter the sandboxed diagram frame. The Tauri CSP is unchanged and its
+bundled app receives no Cloudflare injection.
+
+PASS: standalone CI, all 21 Chromium/Firefox/WebKit cases, and macOS debug
+packaging. Added browser coverage opens the Privacy page and verifies that a
+simulated official beacon can post while an unrelated script remains blocked.
+Live collection and payload inspection are recorded in Amicus's deployment
+record after rollout; these local cases alone do not establish ingestion.

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <title>Sprig Edit privacy</title>
+    <style>
+      body {
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+        margin: 0 auto;
+        padding: 36px 24px;
+        max-width: 720px;
+      }
+      h1,
+      h2 {
+        line-height: 1.25;
+      }
+      h2 {
+        margin-top: 32px;
+        font-size: 1.25rem;
+      }
+      a {
+        color: light-dark(#28713b, #a2cf8f);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Sprig Edit privacy</h1>
+      <p>Updated December 10, 2026. Published by C65 LLC.</p>
+      <h2>Your documents</h2>
+      <p>
+        Sprig Edit edits local Markdown files and keeps recovery copies on your device. It does not upload your document
+        text, filenames or folder contents to our analytics. There is no hosted document sync or account in the
+        standalone app.
+      </p>
+      <h2>Hosted web analytics</h2>
+      <p>
+        Our hosted web app, including the Next preview, uses <strong>Cloudflare Web Analytics</strong> to understand
+        traffic and performance. Cloudflare receives page host/path and referrer information, browser/device
+        information, approximate country and page-loading measurements such as Core Web Vitals. These are website
+        measurements, not a record of what you write or which editor commands you use.
+      </p>
+      <p>
+        The analytics beacon does not use cookies, persistent visitor identifiers or fingerprinting to follow you across
+        websites. It does not read the app's local recovery storage. Cloudflare processes the incoming network
+        connection; its RUM documentation says source IP addresses are discarded at its edge rather than stored in the
+        RUM database or logs. Hosting/security logs are separate and can include IP addresses and requested URLs.
+      </p>
+      <p>
+        See Cloudflare's <a href="https://developers.cloudflare.com/web-analytics/">Web Analytics documentation</a> and
+        <a href="https://developers.cloudflare.com/speed/observatory/rum-beacon/">RUM data collection description</a>.
+        Browser privacy tools can block the beacon; editing continues to work.
+      </p>
+      <h2>Desktop and self-hosted copies</h2>
+      <p>
+        The bundled Tauri desktop app contains no Cloudflare analytics beacon. Cloudflare automatically adds the beacon
+        to our hosted web responses; this repository does not embed a tracking token. A self-hosting operator controls
+        their hosting and analytics and should publish their own policy.
+      </p>
+      <h2>External services</h2>
+      <p>
+        Opening an external link contacts that destination under its own policy. Files and recovery data remain local
+        unless you choose to save, export or share them using another service.
+      </p>
+      <h2>Questions</h2>
+      <p>
+        Email <a href="mailto:hello@pigeonpile.com">hello@pigeonpile.com</a>. Our
+        <a href="https://sprigedit.com/privacy">product privacy policy</a> also covers marketing forms, downloads and
+        the polished native apps.
+      </p>
+      <p><a href="./">Return to Sprig Edit</a></p>
+    </main>
+  </body>
+</html>

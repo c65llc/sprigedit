@@ -12,7 +12,7 @@ export default defineConfig({
       apply: 'build',
       closeBundle() {
         const directory = join(import.meta.dirname, 'dist');
-        const assets = readdirSync(join(directory, 'assets')).map((name) => `assets/${name}`);
+        const assets = ['privacy.html', ...readdirSync(join(directory, 'assets')).map((name) => `assets/${name}`)];
         const digest = createHash('sha256');
         for (const name of ['index.html', ...assets]) digest.update(readFileSync(join(directory, name)));
         const version = digest.digest('hex').slice(0, 16);

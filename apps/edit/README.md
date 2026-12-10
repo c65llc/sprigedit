@@ -106,3 +106,16 @@ notarization, source-tag/checksum publication and target-specific acceptance.
 Polished App Store desktop and mobile source, signing and store release pipelines
 stay in `amicus-platform`. Publishing repository visibility and the unfinished
 CLA/trademark process remain separate from building the app.
+
+## Hosted web analytics and privacy
+
+Our hosted web app uses Cloudflare Web Analytics for traffic and performance,
+not document contents, filenames, keystrokes or editor command tracking. About
+links to the bundled [web privacy disclosure](public/privacy.html). The browser
+CSP permits Cloudflare's automatically injected beacon script; its metrics go
+to the same-origin `/cdn-cgi/rum` endpoint. No analytics token or manual beacon
+is bundled in this repository. Configure automatic injection on your own host
+if desired, and disclose it in your own policy. Avoid duplicate manual snippets.
+
+The Tauri window retains its separate restrictive CSP and receives no hosted
+Cloudflare injection. This change adds no analytics to the desktop app.

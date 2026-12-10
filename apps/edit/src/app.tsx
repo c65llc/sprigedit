@@ -689,6 +689,18 @@ export function App() {
             >
               Source {__SOURCE_REVISION__.slice(0, 7)}
             </a>
+            {!host.desktop && (
+              <>
+                <p>Hosted web uses cookieless Cloudflare traffic and performance analytics.</p>
+                <a
+                  href={new URL('./privacy.html', window.location.href).href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Privacy
+                </a>
+              </>
+            )}
             <button onClick={() => setAbout(false)}>Close</button>
           </section>
         </dialog>

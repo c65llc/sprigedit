@@ -3,3 +3,5 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
+/mermaid-frame.html
+  Cache-Control: no-transform
