@@ -85,3 +85,9 @@ wasm-check` cannot agree on your machine.
 ## Licence
 
 Copyright (C) 2026 C65 LLC. Licensed under the GNU Affero General Public License v3.0; see LICENSE.
+
+## Standalone app
+
+`apps/edit` is the standalone Preact web/PWA and Tauri desktop app, using the
+same shared editor packages as embedders. See [its guide](apps/edit/README.md)
+for development, file recovery, packaging, self-hosting and release boundaries.

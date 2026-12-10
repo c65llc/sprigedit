@@ -155,18 +155,22 @@ jobs:
       # The Chromium build that matches the locked @playwright/test, with the
       # system libraries it needs (apt, through sudo on the hosted image).
       - name: Install Chromium
-        run: pnpm -F demo exec playwright install --with-deps chromium
+        run: pnpm -F demo exec playwright install --with-deps chromium firefox webkit
 
       # Builds the demo, serves it with `vite preview` and tests all three pages.
       - name: End-to-end tests
-        run: pnpm -F demo test:e2e
+        run: |
+          pnpm -F demo test:e2e
+          pnpm -F sprig-edit test:e2e
 
       - name: Upload Playwright traces
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: demo-e2e-traces-${{ github.sha }}
-          path: apps/demo/test-results/
+          path: |
+            apps/demo/test-results/
+            apps/edit/test-results/
           retention-days: 7
           if-no-files-found: ignore
 

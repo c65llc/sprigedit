@@ -1,0 +1,56 @@
+{
+  "name": "sprig-edit",
+  "version": "0.1.0",
+  "description": "Standalone local-first Markdown editor for the web and desktop.",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=9"
+  },
+  "packageManager": "pnpm@9.15.9",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/build-diagram.mjs",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:e2e": "playwright test",
+    "test": "vitest run",
+    "desktop": "tauri",
+    "ci": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build"
+  },
+  "dependencies": {
+    "@amicus/editor": "workspace:*",
+    "@amicus/markdown-editor": "workspace:*",
+    "@amicus/markdown-editor-preact": "workspace:*",
+    "dompurify": "3.5.0",
+    "markdown-it": "15.0.3",
+    "preact": "10.29.8",
+    "@tauri-apps/api": "2.13.0"
+  },
+  "devDependencies": {
+    "@amicus/eslint-config": "workspace:*",
+    "@eslint/js": "9.12.0",
+    "@playwright/test": "1.65.1",
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@typescript-eslint/eslint-plugin": "8.74.0",
+    "@typescript-eslint/parser": "8.74.0",
+    "@typescript/native": "npm:typescript@7.0.2",
+    "eslint": "10.15.0",
+    "eslint-plugin-react": "7.37.5",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "prettier": "3.10.1",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vite": "8.3.8",
+    "@tauri-apps/cli": "2.13.0",
+    "vitest": "5.1.1",
+    "@types/markdown-it": "14.1.2",
+    "jsdom": "31.0.1"
+  }
+}

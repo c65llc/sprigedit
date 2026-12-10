@@ -1,0 +1,53 @@
+name: Standalone desktop
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            bundle: app
+          - os: windows-latest
+            bundle: nsis
+          - os: ubuntu-latest
+            bundle: deb
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+      - name: Install pinned pnpm
+        run: |
+          node -e "if(Number(process.versions.node.split('.')[0]) < 24) process.exit(1)"
+          npm install -g pnpm@9.15.9
+      - name: Linux desktop prerequisites
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      - name: Rust toolchain
+        run: |
+          channel="$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)"
+          rustup toolchain install "$channel" --profile minimal --component rustfmt --component clippy
+      - run: pnpm install --frozen-lockfile
+      - run: cargo fmt --manifest-path apps/edit/src-tauri/Cargo.toml --check
+      - run: cargo test --locked --manifest-path apps/edit/src-tauri/Cargo.toml
+      - run: cargo clippy --locked --manifest-path apps/edit/src-tauri/Cargo.toml --all-targets -- -D warnings
+      - name: Package unsigned desktop app
+        run: pnpm -F sprig-edit desktop build --debug --bundles ${{ matrix.bundle }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: sprig-edit-${{ matrix.os }}-${{ github.sha }}
+          path: apps/edit/src-tauri/target/debug/bundle/
+          retention-days: 7

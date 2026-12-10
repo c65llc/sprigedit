@@ -24,3 +24,7 @@ crates/**/pkg/
 /.superpowers/
 .idea/
 .vscode/
+
+# Desktop build output
+apps/edit/src-tauri/target/
+apps/edit/src-tauri/gen/
