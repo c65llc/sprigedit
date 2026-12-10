@@ -451,6 +451,7 @@ export function App() {
   const dirty = active.text !== active.savedText;
   return (
     <div class="workspace">
+      {!host.desktop && <MenuBar groups={menus} onAction={action} />}
       <header class={`titlebar ${host.desktop ? 'native-titlebar' : ''}`}>
         <div class="titlebar-leading">
           <button
@@ -477,7 +478,6 @@ export function App() {
           </button>
         </div>
       </header>
-      {!host.desktop && <MenuBar groups={menus} onAction={action} />}
       {recoveryBlocked.current && (
         <div class="message" role="alert">
           <span>Existing recovery data is protected.</span>

@@ -104,6 +104,9 @@ test('matches the document chrome without top-left branding and keeps commands r
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Sprig Edit', exact: true })).toHaveCount(0);
   await expect(page.getByLabel('Application menu')).toBeVisible();
+  const menuBounds = await page.getByLabel('Application menu').boundingBox();
+  const sidebarControlBounds = await page.getByRole('button', { name: 'Toggle files', exact: true }).boundingBox();
+  expect(menuBounds!.y + menuBounds!.height).toBeLessThanOrEqual(sidebarControlBounds!.y);
   await expect(page.getByLabel('Current document')).toContainText('Welcome.md');
   await expect(page.getByRole('tablist', { name: 'Documents', exact: true })).toHaveCount(0);
   await expect(page.locator('.formatbar')).toHaveCount(0);
@@ -116,6 +119,8 @@ test('matches the document chrome without top-left branding and keeps commands r
   await expect(page.getByRole('menuitem', { name: 'New', exact: true })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('tab', { name: 'Untitled.md' })).toBeVisible();
+  const tabBounds = await page.getByRole('tablist', { name: 'Documents', exact: true }).boundingBox();
+  expect(menuBounds!.y + menuBounds!.height).toBeLessThanOrEqual(tabBounds!.y);
   await page.getByRole('button', { name: 'Source', exact: true }).click();
   await page.locator('.cm-content').click();
   await page.keyboard.type('format me');
