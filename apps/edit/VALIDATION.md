@@ -35,9 +35,9 @@ concept, not attempts to claim a pixel-identical screenshot clone.
 
 ## Release blockers and limits
 
-- Native computer-use inspection failed with an expired runtime, including after
-  reset. Interactive installed-app opening/saving/menus/quit acceptance is
-  **BLOCKED**, not inferred from compilation and unit tests.
+- macOS arm64 debug packaged-app smoke passes on 2026-12-10 after the CSP
+  startup fix described below. Windows/Linux installed-app interaction, broader
+  native acceptance and signed/optimized release qualification remain unrun.
 - Hosted macOS `.app`, Windows NSIS and Linux deb package jobs pass at
   `8407f461b7884ee1546493e0b464269577b973e9`. Target-specific installed-app
   interactive acceptance remains unrun; packaging is not runtime certification.
@@ -94,3 +94,31 @@ text can exist only in the old app's memory. This app does not yet import that
 state. Separate recovery/handle/cache namespaces avoid overwriting it but do
 not provide migration. Deploying over the old origin requires a staged bridge,
 verified backup/import and recovery of post-cutover edits during rollback.
+
+## Packaged macOS UI retry — 2026-12-10
+
+Computer-use automation recovered after resetting its runtime. A fresh launch
+of the packaged app reproduced: "Sprig Edit could not start ... Load failed."
+The desktop CSP's `connect-src` allowed IPC but omitted same-origin fetches.
+Adding `'self'` allows the bundled WASM fetch; a fresh packaged launch then
+renders the editor. No remote network destination was added.
+
+Tested content: parent `fd2ed847263ca94e5ae3051b8a75c1394a4c8cb7` plus this
+CSP change. Rebuilt with `pnpm -F sprig-edit desktop build --debug --bundles app`
+and quit/relaunched the exact generated bundle on macOS arm64. Through native
+UI automation, PASS:
+
+- Native New, Open, Save As and ordinary Save; independently read the saved
+  fixture from disk to confirm its contents.
+- Source/Visual switching, Find (one matching result), Outline/Info inspector
+  and About with the embedded source revision.
+- Quit/relaunch preserves an unsaved marker. Reopening the disk copy retains
+  that recovered tab separately and does not overwrite its text.
+- After externally modifying the disposable fixture, Save reports an external
+  change, keeps the unsaved editor text and leaves the disk change intact
+  (verified by independent disk read).
+
+The only file modified for the interaction tests was a disposable Markdown
+fixture in the system temporary directory. This smoke does not certify folder
+permissions, OS file associations, diagrams/assets, every menu command,
+Windows/Linux interaction, or production signing/notarization.
