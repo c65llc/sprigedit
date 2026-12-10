@@ -26,7 +26,17 @@ The public icon is neutral and can be replaced in a separately branded build.
 
 Visual/Source, formatting, tables, code, math, sandboxed Mermaid, document tabs,
 folder browsing, document find, Outline, YAML metadata and Info work locally.
-The narrower layout exposes Files and Inspector through their header toggles.
+The workspace follows the native Mac layout: a Browse/Recent file rail, a
+left-anchored 736 px reading column, tabs only when more than one document is
+open, and floating icon-only Visual/Source controls. The separate Info door
+leaves while the tabbed inspector is open. Sidebar filtering searches file names,
+not document contents. Recent lists the files opened in this session.
+
+The browser has a compact document title bar and Windows-style File/Edit/View/Help
+menus, without OS window buttons or a top-left brand label. Tauri retains the
+OS's title bar, window controls and native menus. Its title follows the active
+file. Formatting remains in the editor's contextual toolbar and the Edit menu.
+The narrower layout exposes Files and Inspector through their toggles.
 Appearance follows the system by default and can be changed in Info.
 
 Browsers with file pickers can open/save files and folders. Other browsers use

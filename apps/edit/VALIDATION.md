@@ -59,3 +59,21 @@ macOS desktop packaging and the expanded browser job passed. The first root web
 lane exposed a missing package-guard entry for `sprig-edit`; the follow-up adds
 it and runs app unit tests/build in `make node-check`, which passes locally.
 Native runtime code is unchanged by that CI correction.
+
+## Mac-layout revision
+
+The owner's follow-up asks for the existing Mac app's general workspace layout,
+no top-left branding, and platform-appropriate title/menu bars. The reference is
+the existing Mac app, not the earlier standalone concept. The implementation
+uses a compact document title, Browse/Recent sidebar, file groups, leading reading
+measure, multi-document tabs, floating Visual/Source icons and a separate Info
+door; the inspector uses Metadata/Outline/Info icons. Browser menus follow a
+Windows-style File/Edit/View/Help row; Tauri uses native menus/window controls.
+File, formatting and About actions remain available through menus/Info.
+
+The revised browser suite has 18 cases across Chromium/Firefox/WebKit, adding
+branding absence, menu keyboard access, formatting dispatch and About/inspector
+access. Light/dark desktop, menu/inspector states and a 390 px phone view are
+checked against the Mac layout reference. This is a web/native-host adaptation:
+there are no fake Mac traffic lights in the browser, no cross-folder content
+search, and no private native code or branding assets copied into the public app.

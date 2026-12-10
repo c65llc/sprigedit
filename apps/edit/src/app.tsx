@@ -16,6 +16,7 @@ import {
 } from './session';
 import { headings, images, richMode, toolbar } from './render';
 import { Icon } from './icons';
+import { MenuBar, Sidebar, type MenuGroup } from './chrome';
 
 type Panel = 'Outline' | 'Metadata' | 'Info';
 function restore(): { session: Session; error: string } {
@@ -49,8 +50,11 @@ export function App() {
   const operation = useRef(false);
   const [notice, setNotice] = useState('');
   const [files, setFiles] = useState<FileEntry[]>([]);
+  const [recent, setRecent] = useState<FileEntry[]>(() =>
+    startup.session.documents.flatMap((doc) => (doc.entry ? [doc.entry] : [])),
+  );
   const [panel, setPanel] = useState<Panel>('Outline');
-  const [sidebar, setSidebar] = useState(false);
+  const [sidebar, setSidebar] = useState(() => window.matchMedia('(min-width: 761px)').matches);
   const [inspector, setInspector] = useState(false);
   const [about, setAbout] = useState(false);
   const aboutDialog = useRef<HTMLDialogElement>(null);
@@ -101,9 +105,15 @@ export function App() {
   };
   const activate = (id: string): void => {
     update({ ...current.current, active: id });
-    setSidebar(false);
+    if (window.matchMedia('(max-width: 760px)').matches) setSidebar(false);
   };
   const add = (items: OpenedFile[]): void => {
+    setRecent((previous) =>
+      [
+        ...items.map((item) => item.entry),
+        ...previous.filter((entry) => !items.some((item) => item.entry.id === entry.id)),
+      ].slice(0, 10),
+    );
     if (!items.length) return;
     const s = current.current;
     const docs = [...s.documents];
@@ -112,7 +122,7 @@ export function App() {
       if (!existing) docs.push(opened(item));
     }
     update({ documents: docs, active: items.at(-1)!.entry.id });
-    setSidebar(false);
+    if (window.matchMedia('(max-width: 760px)').matches) setSidebar(false);
   };
   const openEntry = (entry: FileEntry): void => {
     const existing = current.current.documents.find((d) => d.entry?.id === entry.id);
@@ -189,6 +199,17 @@ export function App() {
             setSidebar(true);
           });
         if (payload === 'save' || payload === 'save-as') save(payload === 'save-as');
+        if (payload === 'undo') handle.current?.undo();
+        if (payload === 'redo') handle.current?.redo();
+        if (payload === 'find') handle.current?.find();
+        if (payload === 'bold' || payload === 'italic' || payload === 'link') handle.current?.format(payload);
+        if (payload === 'table') handle.current?.insertTable();
+        if (payload === 'image') handle.current?.insertImage();
+        if (payload === 'files') setSidebar((value) => !value);
+        if (payload === 'inspector') setInspector((value) => !value);
+        if (payload === 'visual') setMode('rich');
+        if (payload === 'source') setMode('source');
+        if (payload === 'about') setAbout(true);
       });
       if (disposed) off();
       else unlisten = off;
@@ -201,6 +222,11 @@ export function App() {
   useEffect(() => {
     const keyboard = (event: KeyboardEvent): void => {
       if (host.desktop || !(event.metaKey || event.ctrlKey)) return;
+      if (event.key.toLowerCase() === 'n') {
+        event.preventDefault();
+        const doc = scratch();
+        update({ documents: [...current.current.documents, doc], active: doc.id });
+      }
       if (event.key.toLowerCase() === 's') {
         event.preventDefault();
         save(event.shiftKey);
@@ -257,6 +283,8 @@ export function App() {
     return () => document.removeEventListener('click', follow);
   }, []);
   useEffect(() => {
+    if (host.desktop)
+      void import('@tauri-apps/api/window').then(({ getCurrentWindow }) => getCurrentWindow().setTitle(active.name));
     document.title = `${active.name}${active.text !== active.savedText ? ' •' : ''} — Sprig Edit`;
   }, [active]);
   useEffect(() => {
@@ -298,62 +326,158 @@ export function App() {
       ...current.current,
       documents: current.current.documents.map((d) => (d.id === active.id ? { ...d, text } : d)),
     });
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 761px)');
+    const resize = (event: MediaQueryListEvent): void => {
+      setSidebar(event.matches);
+      setInspector(false);
+    };
+    media.addEventListener('change', resize);
+    return () => media.removeEventListener('change', resize);
+  }, []);
+  const newDocument = (): void => {
+    const doc = scratch();
+    update({ documents: [...current.current.documents, doc], active: doc.id });
+  };
+  const openFiles = (): void => {
+    void run(async () => add(await host.open()));
+  };
+  const openFolder = (): void => {
+    void run(async () => {
+      setFiles(await host.folder());
+      setSidebar(true);
+    });
+  };
+  const saveLabel =
+    host.desktop ||
+    (active.entry && host.canWrite(active.entry)) ||
+    typeof (window as unknown as { showSaveFilePicker?: unknown }).showSaveFilePicker === 'function'
+      ? 'Save'
+      : 'Download';
+  const menus: MenuGroup[] = [
+    {
+      label: 'File',
+      actions: [
+        { id: 'new', label: 'New', shortcut: 'Ctrl+N' },
+        { id: 'open', label: 'Open', shortcut: 'Ctrl+O', disabled: busy },
+        { id: 'folder', label: 'Open folder', disabled: busy || !host.folders },
+        { id: 'save', label: saveLabel, shortcut: 'Ctrl+S', disabled: busy, separator: true },
+        { id: 'save-as', label: 'Save as', shortcut: 'Ctrl+Shift+S', disabled: busy },
+        { id: 'close', label: 'Close document', separator: true },
+      ],
+    },
+    {
+      label: 'Edit',
+      actions: [
+        { id: 'undo', label: 'Undo', shortcut: 'Ctrl+Z' },
+        { id: 'redo', label: 'Redo', shortcut: 'Ctrl+Shift+Z' },
+        { id: 'find', label: 'Find', shortcut: 'Ctrl+F', separator: true },
+        { id: 'bold', label: 'Bold', shortcut: 'Ctrl+B', separator: true },
+        { id: 'italic', label: 'Italic', shortcut: 'Ctrl+I' },
+        { id: 'link', label: 'Insert link' },
+        { id: 'table', label: 'Insert table' },
+        { id: 'image', label: 'Insert image' },
+      ],
+    },
+    {
+      label: 'View',
+      actions: [
+        { id: 'files', label: sidebar ? 'Hide files' : 'Show files', checked: sidebar },
+        { id: 'inspector', label: inspector ? 'Hide inspector' : 'Show inspector', checked: inspector },
+        { id: 'visual', label: 'Visual', checked: mode === 'rich', separator: true },
+        { id: 'source', label: 'Source', checked: mode === 'source' },
+      ],
+    },
+    { label: 'Help', actions: [{ id: 'about', label: 'About Sprig Edit' }] },
+  ];
+  const action = (id: string): void => {
+    switch (id) {
+      case 'new':
+        newDocument();
+        break;
+      case 'open':
+        openFiles();
+        break;
+      case 'folder':
+        openFolder();
+        break;
+      case 'save':
+        save();
+        break;
+      case 'save-as':
+        save(true);
+        break;
+      case 'close':
+        void close(active.id);
+        break;
+      case 'undo':
+        handle.current?.undo();
+        break;
+      case 'redo':
+        handle.current?.redo();
+        break;
+      case 'find':
+        handle.current?.find();
+        break;
+      case 'bold':
+      case 'italic':
+      case 'link':
+        handle.current?.format(id);
+        break;
+      case 'table':
+        handle.current?.insertTable();
+        break;
+      case 'image':
+        handle.current?.insertImage();
+        break;
+      case 'files':
+        setSidebar(!sidebar);
+        break;
+      case 'inspector':
+        setInspector(!inspector);
+        break;
+      case 'visual':
+        setMode('rich');
+        break;
+      case 'source':
+        setMode('source');
+        break;
+      case 'about':
+        setAbout(true);
+        break;
+    }
+  };
   const words = active.text.trim() ? active.text.trim().split(/\s+/u).length : 0;
   const dirty = active.text !== active.savedText;
   return (
     <div class="workspace">
-      <header class="topbar">
-        <button class="brand" onClick={() => setAbout(true)}>
-          Sprig Edit
-        </button>
-        <nav aria-label="File actions">
+      <header class={`titlebar ${host.desktop ? 'native-titlebar' : ''}`}>
+        <div class="titlebar-leading">
           <button
-            onClick={() => {
-              const d = scratch();
-              update({ documents: [...current.current.documents, d], active: d.id });
-            }}
+            aria-label="Toggle files"
+            aria-pressed={sidebar}
+            title="Toggle files"
+            onClick={() => setSidebar(!sidebar)}
           >
-            <Icon name="new" />
-            New
-          </button>
-          <button disabled={busy} onClick={() => void run(async () => add(await host.open()))}>
-            <Icon name="open" />
-            Open
-          </button>
-          <button
-            disabled={busy || !host.folders}
-            title={host.folders ? 'Open a folder' : 'Use Open to import files in this browser'}
-            onClick={() =>
-              void run(async () => {
-                setFiles(await host.folder());
-                setSidebar(true);
-              })
-            }
-          >
-            <Icon name="folder" />
-            Folder
-          </button>
-          <button disabled={busy} onClick={() => save()}>
-            <Icon name="save" />
-            {host.desktop ||
-            (active.entry && host.canWrite(active.entry)) ||
-            typeof (window as unknown as { showSaveFilePicker?: unknown }).showSaveFilePicker === 'function'
-              ? 'Save'
-              : 'Download'}
-          </button>
-          <button disabled={busy} onClick={() => save(true)} class="save-as">
-            Save as
-          </button>
-        </nav>
-        <div class="view-actions">
-          <button aria-label="Toggle files" aria-pressed={sidebar} onClick={() => setSidebar(!sidebar)}>
             <Icon name="panel" />
           </button>
-          <button aria-label="Toggle inspector" aria-pressed={inspector} onClick={() => setInspector(!inspector)}>
-            <Icon name="info" />
+        </div>
+        <div class="document-title" aria-label="Current document" title={active.entry?.path ?? active.name}>
+          <Icon name="document" />
+          <span>{active.name}</span>
+          {dirty && (
+            <span class="title-dot" aria-label="Unsaved changes">
+              •
+            </span>
+          )}
+        </div>
+        <div class="titlebar-trailing">
+          <button aria-label="Find" title="Find in document" onClick={() => handle.current?.find()}>
+            <Icon name="find" />
           </button>
         </div>
       </header>
+      {!host.desktop && <MenuBar groups={menus} onAction={action} />}
       {recoveryBlocked.current && (
         <div class="message" role="alert">
           <span>Existing recovery data is protected.</span>
@@ -387,105 +511,105 @@ export function App() {
       )}
       <div class={`body ${sidebar ? 'show-files' : ''} ${inspector ? 'show-inspector' : ''}`}>
         <aside class="files" aria-label="Files">
-          <h2>Files</h2>
-          {files.length ? (
-            <ul>
-              {files.map((entry) => (
-                <li key={entry.id}>
-                  <button
-                    class={active.entry?.id === entry.id ? 'selected' : ''}
-                    onClick={() => openEntry(entry)}
-                    title={entry.path}
-                  >
-                    <Icon name="new" />
-                    <span>{entry.path}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <>
-              <p class="hint">Open a folder to browse your Markdown files.</p>
-              <ul>
-                {session.documents.map((d) => (
-                  <li key={d.id}>
-                    <button class={active.id === d.id ? 'selected' : ''} onClick={() => activate(d.id)}>
-                      <Icon name="new" />
-                      <span>{d.name}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+          <Sidebar
+            documents={session.documents}
+            entries={files}
+            recent={recent}
+            active={active.id}
+            canFolder={host.folders}
+            busy={busy}
+            onSelect={activate}
+            onOpen={openEntry}
+            onNew={newDocument}
+            onFolder={openFolder}
+            onFile={openFiles}
+          />
         </aside>
         <main class="document-pane">
-          <div class="tabs" role="tablist" aria-label="Documents">
-            {session.documents.map((d) => (
-              <div class={`tab ${d.id === active.id ? 'active' : ''}`} key={d.id}>
-                <button role="tab" aria-selected={d.id === active.id} onClick={() => activate(d.id)}>
-                  {d.name}
-                  {d.text !== d.savedText && <span aria-label="Unsaved changes"> •</span>}
+          {session.documents.length > 1 && (
+            <div class="tabs" role="tablist" aria-label="Documents">
+              {session.documents.map((d) => (
+                <div class={`tab ${d.id === active.id ? 'active' : ''}`} key={d.id}>
+                  <button role="tab" aria-selected={d.id === active.id} onClick={() => activate(d.id)}>
+                    {d.name}
+                    {d.text !== d.savedText && <span aria-label="Unsaved changes"> •</span>}
+                  </button>
+                  <button aria-label={`Close ${d.name}`} onClick={() => void close(d.id)}>
+                    <Icon name="close" />
+                  </button>
+                </div>
+              ))}
+              <button class="new-tab" aria-label="New document tab" title="New document" onClick={newDocument}>
+                <Icon name="plus" />
+              </button>
+            </div>
+          )}
+          <div class="editor-surface">
+            <div class="document-controls" role="group" aria-label="Document controls">
+              <div class="modes" role="group" aria-label="Editor mode">
+                <button
+                  aria-label="Visual"
+                  title="Visual"
+                  aria-pressed={mode === 'rich'}
+                  onClick={() => setMode('rich')}
+                >
+                  <Icon name="eye" />
                 </button>
-                <button aria-label={`Close ${d.name}`} onClick={() => void close(d.id)}>
-                  <Icon name="close" />
+                <button
+                  aria-label="Source"
+                  title="Source"
+                  aria-pressed={mode === 'source'}
+                  onClick={() => setMode('source')}
+                >
+                  <Icon name="markdown" />
                 </button>
               </div>
-            ))}
-          </div>
-          <div class="formatbar">
-            <div class="modes" role="group" aria-label="Editor mode">
-              <button aria-pressed={mode === 'rich'} onClick={() => setMode('rich')}>
-                Visual
-              </button>
-              <button aria-pressed={mode === 'source'} onClick={() => setMode('source')}>
-                Source
-              </button>
+              {!inspector && (
+                <button
+                  class="info-door"
+                  aria-label="Toggle inspector"
+                  title="Show inspector"
+                  onClick={() => setInspector(true)}
+                >
+                  <Icon name="info" />
+                </button>
+              )}
             </div>
-            <div class="format-actions">
-              <button aria-label="Bold" onClick={() => handle.current?.format('bold')}>
-                <b>B</b>
-              </button>
-              <button aria-label="Italic" onClick={() => handle.current?.format('italic')}>
-                <i>I</i>
-              </button>
-              <button aria-label="Insert link" onClick={() => handle.current?.format('link')}>
-                <Icon name="link" />
-              </button>
-              <button aria-label="Insert table" onClick={() => handle.current?.insertTable()}>
-                <Icon name="table" />
-              </button>
-              <button onClick={() => handle.current?.find()}>
-                <Icon name="find" />
-                Find
-              </button>
+            <div class={`editor-scroll ed-doc mode-${mode}`}>
+              <MarkdownEditor
+                key={active.id}
+                handleRef={handle}
+                value={active.text}
+                onChange={edit}
+                mode={mode}
+                rich={rich}
+                toolbar={toolbar}
+                imageInsert={imageInsert}
+                aria-label="Document"
+                onOpenFrontmatter={() => {
+                  setPanel('Metadata');
+                  setInspector(true);
+                }}
+              />
             </div>
-          </div>
-          <div class={`editor-scroll ed-doc mode-${mode}`}>
-            <MarkdownEditor
-              key={active.id}
-              handleRef={handle}
-              value={active.text}
-              onChange={edit}
-              mode={mode}
-              rich={rich}
-              toolbar={toolbar}
-              imageInsert={imageInsert}
-              aria-label="Document"
-              onOpenFrontmatter={() => {
-                setPanel('Metadata');
-                setInspector(true);
-              }}
-            />
           </div>
         </main>
         <aside class="inspector" aria-label="Inspector">
           <div class="panel-tabs" role="tablist" aria-label="Inspector panels">
-            {(['Outline', 'Metadata', 'Info'] as const).map((p) => (
+            {(['Metadata', 'Outline', 'Info'] as const).map((p) => (
               <button role="tab" aria-selected={p === panel} onClick={() => setPanel(p)} key={p}>
-                {p}
+                <Icon name={p === 'Metadata' ? 'metadata' : p === 'Outline' ? 'outline' : 'info'} />
+                <span>{p}</span>
               </button>
             ))}
+            <button
+              class="hide-inspector"
+              aria-label="Hide inspector"
+              title="Hide inspector"
+              onClick={() => setInspector(false)}
+            >
+              <Icon name="panel" />
+            </button>
           </div>
           {panel === 'Outline' && (
             <div class="outline">
@@ -544,8 +668,13 @@ export function App() {
         <span>{words.toLocaleString()} words</span>
       </footer>
       {about && (
-        <dialog class="dialog-backdrop" ref={aboutDialog} onCancel={() => setAbout(false)}>
-          <section class="about" role="dialog" aria-modal="true" aria-labelledby="about-title">
+        <dialog
+          class="dialog-backdrop"
+          aria-labelledby="about-title"
+          ref={aboutDialog}
+          onCancel={() => setAbout(false)}
+        >
+          <section class="about">
             <h1 id="about-title">Sprig Edit</h1>
             <p>A little room to think. Your files, in plain Markdown.</p>
             <p>AGPL-3.0-only · Copyright © 2026 C65 LLC</p>

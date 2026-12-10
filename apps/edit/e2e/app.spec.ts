@@ -1,11 +1,15 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+async function fileAction(page: Page, name: string): Promise<void> {
+  await page.getByRole('button', { name: 'File', exact: true }).click();
+  await page.getByRole('menuitem', { name, exact: true }).click();
+}
 test('writes Markdown, restores tabs and edits metadata without console errors', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
-  await expect(page.getByRole('tab', { name: 'Welcome.md' })).toBeVisible();
+  await expect(page.getByLabel('Current document')).toContainText('Welcome.md');
   await expect(page.getByRole('button', { name: 'Source', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'New', exact: true }).click();
+  await fileAction(page, 'New');
   await page.getByRole('button', { name: 'Source', exact: true }).click();
   const editor = page.locator('.cm-content');
   await editor.click();
@@ -30,13 +34,13 @@ test('phone fallback imports and downloads plain Markdown', async ({ page }) => 
   });
   await page.goto('/');
   const picker = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'Open', exact: true }).click();
+  await fileAction(page, 'Open');
   await (
     await picker
   ).setFiles({ name: 'Imported.md', mimeType: 'text/markdown', buffer: Buffer.from('# Imported\n\nPortable text.') });
   await expect(page.getByRole('tab', { name: 'Imported.md' })).toBeVisible();
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download', exact: true }).click();
+  await fileAction(page, 'Download');
   expect((await download).suggestedFilename()).toBe('Imported.md');
   await expect(page.getByRole('status').filter({ hasText: 'Download requested' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -53,20 +57,20 @@ test('browser refuses to overwrite external changes', async ({ page }) => {
     Object.defineProperty(window, 'showOpenFilePicker', { value: () => Promise.resolve([file]) });
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Open', exact: true }).click();
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await fileAction(page, 'Open');
+  await fileAction(page, 'Save');
   await expect(page.getByRole('alert')).toContainText('changed outside Sprig Edit');
 });
 
 test('preloads the complete app for offline recovery', async ({ page, context }) => {
   await page.goto('/');
-  await page.getByRole('tab', { name: 'Welcome.md' }).waitFor();
+  await expect(page.getByLabel('Current document')).toContainText('Welcome.md');
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
   page.once('dialog', (dialog) => void dialog.accept());
   await page.reload();
-  await page.getByRole('button', { name: 'New', exact: true }).click();
+  await fileAction(page, 'New');
   await page.getByRole('button', { name: 'Source', exact: true }).click();
   await page.locator('.cm-content').click();
   await page.keyboard.type('# Offline note\n\nStill writing.');
@@ -81,7 +85,7 @@ test('renders math and sandboxed Mermaid without leaking network access', async 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
-  await page.getByRole('button', { name: 'New', exact: true }).click();
+  await fileAction(page, 'New');
   await page.getByRole('button', { name: 'Source', exact: true }).click();
   await page.locator('.cm-content').click();
   await page.keyboard.insertText(
@@ -91,7 +95,40 @@ test('renders math and sandboxed Mermaid without leaking network access', async 
   await expect(page.locator('.katex').first()).toBeVisible();
   const frame = page.locator('iframe.au-mermaid-frame');
   await expect(frame).toBeVisible();
-  await expect(page.frameLocator('iframe.au-mermaid-frame').locator('svg')).toBeVisible();
+  await expect(page.frameLocator('iframe.au-mermaid-frame').locator('#au-mermaid-mount svg').first()).toBeVisible();
   expect(await frame.getAttribute('sandbox')).toBe('allow-scripts');
   expect(errors).toEqual([]);
+});
+
+test('matches the document chrome without top-left branding and keeps commands reachable', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Sprig Edit', exact: true })).toHaveCount(0);
+  await expect(page.getByLabel('Application menu')).toBeVisible();
+  await expect(page.getByLabel('Current document')).toContainText('Welcome.md');
+  await expect(page.getByRole('tablist', { name: 'Documents', exact: true })).toHaveCount(0);
+  await expect(page.locator('.formatbar')).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'Document controls', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
+  await expect(page.getByRole('menuitem', { name: 'Save as', exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu', { name: 'File', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'File', exact: true }).press('ArrowDown');
+  await expect(page.getByRole('menuitem', { name: 'New', exact: true })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('tab', { name: 'Untitled.md' })).toBeVisible();
+  await page.getByRole('button', { name: 'Source', exact: true }).click();
+  await page.locator('.cm-content').click();
+  await page.keyboard.type('format me');
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Bold', exact: true }).click();
+  await expect(page.locator('.cm-content')).toContainText('**format me**');
+  await page.getByRole('button', { name: 'Toggle inspector', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Toggle inspector', exact: true })).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Info', exact: true }).click();
+  await page.getByRole('button', { name: 'About Sprig Edit', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByRole('button', { name: 'Hide inspector', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Toggle inspector', exact: true })).toBeVisible();
 });

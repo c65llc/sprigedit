@@ -140,13 +140,43 @@ fn main() {
                 .close_window()
                 .build()?;
             let edit = SubmenuBuilder::new(app, "Edit")
-                .undo()
-                .redo()
+                .item(
+                    &MenuItemBuilder::with_id("undo", "Undo")
+                        .accelerator("CmdOrCtrl+Z")
+                        .build(app)?,
+                )
+                .item(
+                    &MenuItemBuilder::with_id("redo", "Redo")
+                        .accelerator("CmdOrCtrl+Shift+Z")
+                        .build(app)?,
+                )
                 .separator()
                 .cut()
                 .copy()
                 .paste()
                 .select_all()
+                .separator()
+                .item(
+                    &MenuItemBuilder::with_id("find", "Find…")
+                        .accelerator("CmdOrCtrl+F")
+                        .build(app)?,
+                )
+                .separator()
+                .text("bold", "Bold")
+                .text("italic", "Italic")
+                .text("link", "Insert Link…")
+                .text("table", "Insert Table")
+                .text("image", "Insert Image…")
+                .build()?;
+            let view = SubmenuBuilder::new(app, "View")
+                .text("files", "Toggle Files")
+                .text("inspector", "Toggle Inspector")
+                .separator()
+                .text("visual", "Visual")
+                .text("source", "Source")
+                .build()?;
+            let help = SubmenuBuilder::new(app, "Help")
+                .text("about", "About Sprig Edit")
                 .build()?;
             let menu = MenuBuilder::new(app);
             #[cfg(target_os = "macos")]
@@ -163,7 +193,7 @@ fn main() {
                 .build()?;
             #[cfg(target_os = "macos")]
             let menu = menu.item(&application);
-            let menu = menu.items(&[&file, &edit]).build()?;
+            let menu = menu.items(&[&file, &edit, &view, &help]).build()?;
             app.set_menu(menu)?;
             // OS launch arguments grant documents without exposing path-based IPC.
             for path in std::env::args_os()
