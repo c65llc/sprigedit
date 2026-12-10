@@ -5,3 +5,5 @@
   Referrer-Policy: no-referrer
 /mermaid-frame.html
   Cache-Control: no-transform
+/mermaid-frame
+  Cache-Control: no-transform
