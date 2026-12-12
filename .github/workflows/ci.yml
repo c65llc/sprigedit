@@ -263,3 +263,32 @@ jobs:
           path: ${{ runner.temp }}/wasm-drift/
           retention-days: 7
           if-no-files-found: ignore
+
+  ci-gate:
+    name: CI Gate
+    if: always()
+    needs: ['scrub', 'rust', 'web', 'e2e', 'wasm-check']
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    steps:
+      - name: Require every project check
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            if [ "$result" != success ]; then
+              echo "::error::A required project check returned $result; fix it before merging."
+              exit 1
+            fi
+          done
+      - name: Require current-head automated review
+        if: github.event_name == 'pull_request' || github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: c65llc/coding-standards/.github/actions/review-gate@65bd4613f198fdeb1ad7963b98b3b6fde0e0b96c
+        with:
+          token: ${{ github.token }}
+          pull-request: ${{ github.event.pull_request.number }}
+          head-sha: ${{ github.event.pull_request.head.sha || github.sha }}
