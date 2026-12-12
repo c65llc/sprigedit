@@ -1,6 +1,5 @@
 # Agent instructions
 
-
 ## Solo engineer merge policy
 
 This repository uses the organization's solo engineer approval profile. Require
