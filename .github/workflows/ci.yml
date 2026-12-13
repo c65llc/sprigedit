@@ -6,8 +6,9 @@ name: ci
 # aarch64-apple-darwin host, and the rest is cheaper on Linux.
 #
 # Ground rules for this file:
-#   - triggers are push and pull_request only (never pull_request_target), so a
-#     pull request from a fork runs with a read-only token and no secrets;
+#   - triggers are push, pull_request and merge_group only (never
+#     pull_request_target), so a pull request from a fork runs with a read-only
+#     token and no secrets;
 #   - hosted runners only;
 #   - a third-party action is pinned to a full commit SHA; everything else is a
 #     plain run step;
@@ -18,6 +19,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The merge queue tests each queued group's merged tree; CI Gate must report
+  # on that ref too, or the queue stalls.
+  merge_group:
 
 permissions:
   contents: read
@@ -285,8 +289,10 @@ jobs:
               exit 1
             fi
           done
+      # A queued group has no PR of its own; each PR already passed this step
+      # on its head before it could enter the queue.
       - name: Require current-head automated review
-        if: github.event_name == 'pull_request' || github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
+        if: github.event_name != 'merge_group' && (github.event_name == 'pull_request' || github.ref != format('refs/heads/{0}', github.event.repository.default_branch))
         uses: c65llc/coding-standards/.github/actions/review-gate@65bd4613f198fdeb1ad7963b98b3b6fde0e0b96c
         with:
           token: ${{ github.token }}
