@@ -175,7 +175,7 @@ jobs:
           path: |
             apps/demo/test-results/
             apps/edit/test-results/
-          retention-days: 7
+          retention-days: 3
           if-no-files-found: ignore
 
   wasm-check:
@@ -265,7 +265,7 @@ jobs:
         with:
           name: rebuilt-wasm-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/wasm-drift/
-          retention-days: 7
+          retention-days: 3
           if-no-files-found: ignore
 
   ci-gate:

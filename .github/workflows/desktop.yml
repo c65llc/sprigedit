@@ -3,6 +3,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: desktop-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 jobs:
@@ -47,7 +53,8 @@ jobs:
       - name: Package unsigned desktop app
         run: pnpm -F sprig-edit desktop build --debug --bundles ${{ matrix.bundle }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: sprig-edit-${{ matrix.os }}-${{ github.sha }}
           path: apps/edit/src-tauri/target/debug/bundle/
-          retention-days: 7
+          retention-days: 1
