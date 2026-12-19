@@ -1677,13 +1677,17 @@ export const richMode = (opts: RichModeOptions): Extension => {
       // empty (or blank) label means the core found no metadata worth a door.
       const fm = projectCached(source, block.start);
       if (fm?.affordance === 'frontmatter' && fm.text.trim() !== '') {
+        // Keep the line break immediately before following content in the
+        // document view. Replacing through the next line's start swallows
+        // its line decoration, including the first heading's scale.
+        const end = block.end < state.doc.length && source.endsWith('\n') ? block.end - 1 : block.end;
         ranges.push(
-          Decoration.replace({ widget: new FrontmatterLabelWidget(fm.text), block: true }).range(
+          Decoration.replace({ widget: new FrontmatterLabelWidget(fm.text.trimEnd()), block: true }).range(
             block.start,
-            block.end,
+            end,
           ),
         );
-        atoms.push(atomicMarker.range(block.start, block.end));
+        atoms.push(atomicMarker.range(block.start, end));
         prevWasNote = false;
         return;
       }

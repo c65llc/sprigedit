@@ -1660,6 +1660,38 @@ describe('richMode — design 014 affordances', () => {
     view.destroy();
   });
 
+  it.each([1, 2])('preserves the heading line decoration after frontmatter ending in %i line breaks', (lineBreaks) => {
+    const frontmatter = '---\ntitle: Terns\n---' + '\n'.repeat(lineBreaks);
+    const heading = '# Title';
+    const view = new EditorView({
+      state: EditorState.create({
+        doc: frontmatter + heading,
+        extensions: [
+          richMode({
+            segment: () => [
+              { start: 0, end: frontmatter.length, kind: 'paragraph' },
+              { start: frontmatter.length, end: frontmatter.length + heading.length, kind: 'heading' },
+            ],
+            renderBlock: renderHtml,
+            richProjection: (source) =>
+              source === frontmatter
+                ? labelled(source, 'Metadata · 1 key' + '\n'.repeat(lineBreaks))
+                : {
+                    text: 'Title',
+                    affordance: 'none',
+                    runs: [run(0, 2, 'concealed', 'plain'), run(2, 7, 'copied', 'headingText', { headingLevel: 1 })],
+                  },
+          }),
+        ],
+      }),
+      parent: document.body,
+    });
+    expect(view.contentDOM.querySelector('.cm-rich-line-h1')?.textContent).toContain('Title');
+    expect(view.contentDOM.querySelector('.ed-fm-label__count')?.textContent).toBe(' · 1 key');
+    expect(view.state.doc.toString()).toBe(frontmatter + heading);
+    view.destroy();
+  });
+
   it('the frontmatter label opens the inspector, by pointer AND by keyboard', () => {
     const src = '---\ntitle: Terns\n---';
     const view = mountWith(src, labelled(src, 'Metadata · 1 key'));
