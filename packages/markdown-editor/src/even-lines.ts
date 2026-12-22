@@ -240,14 +240,17 @@ const unset = (el: HTMLElement): void => {
 };
 
 /**
- * Set the paragraphs and simple list items under `root`; returns those that
- * changed. Reads and writes are batched, so the page is laid out a fixed
- * number of times however long the document is.
+ * Set those of `blocks` that are prose; returns the ones that changed. Reads
+ * and writes are batched, so the page is laid out a fixed number of times
+ * however many there are.
  */
-const setAll = (root: HTMLElement, breakLines: EvenLinesOptions['breakLines']): HTMLElement[] => {
+const setBlocks = (
+  range: Range,
+  blocks: readonly HTMLElement[],
+  breakLines: EvenLinesOptions['breakLines'],
+): HTMLElement[] => {
   const done: HTMLElement[] = [];
-  const range = root.ownerDocument.createRange();
-  let todo = Array.from(root.querySelectorAll<HTMLElement>('p, li')).filter(isProse);
+  let todo = blocks.filter(isProse);
   for (const slack of SLACK) {
     for (const el of todo) el.classList.add(SET_CLASS);
     const measured = todo.map((el) => measure(range, el));
@@ -277,9 +280,63 @@ const setAll = (root: HTMLElement, breakLines: EvenLinesOptions['breakLines']): 
   return done;
 };
 
+/** The paragraphs and list items under `root`, in document order. */
+const blocksOf = (root: HTMLElement): HTMLElement[] => Array.from(root.querySelectorAll<HTMLElement>('p, li'));
+
+/** The element that scrolls `root`: the nearest scrolling ancestor, or the page. */
+const scrollerOf = (root: HTMLElement): Element => {
+  for (let el = root.parentElement; el !== null && el !== root.ownerDocument.body; el = el.parentElement) {
+    if (/auto|scroll/.test(getComputedStyle(el).overflowY)) return el;
+  }
+  return root.ownerDocument.scrollingElement ?? root.ownerDocument.documentElement;
+};
+
+/** The part of the window that shows `root`, in viewport px. */
+const viewOf = (scroller: Element): { readonly top: number; readonly bottom: number } => {
+  if (scroller === scroller.ownerDocument.scrollingElement) return { top: 0, bottom: window.innerHeight };
+  const box = scroller.getBoundingClientRect();
+  return { top: Math.max(0, box.top), bottom: Math.min(window.innerHeight, box.bottom) };
+};
+
+/**
+ * Run `change`, then scroll by however far it moved the first block on screen,
+ * so the reader's place holds while text above it changes height. Browsers scroll
+ * by whole pixels, so this takes the fraction `owed` from last time and returns
+ * the new one; dropped, it would add up over a long document.
+ */
+const keepPlace = (scroller: Element, blocks: readonly HTMLElement[], owed: number, change: () => void): number => {
+  const { top } = viewOf(scroller);
+  const anchor = blocks.find((block) => block.getBoundingClientRect().bottom > top);
+  if (anchor === undefined) {
+    change();
+    return 0;
+  }
+  const place = anchor.getBoundingClientRect().top - owed;
+  const moved = (): number => anchor.getBoundingClientRect().top - place;
+  change();
+  if (Math.abs(moved()) >= 1) scroller.scrollBy({ top: moved(), behavior: 'instant' });
+  // A whole pixel or more left over means the page cannot scroll that far.
+  return Math.abs(moved()) < 1 ? moved() : 0;
+};
+
+/** How long one idle turn may work, in ms, so scrolling and typing stay smooth. */
+const TURN_MS = 8;
+/** Blocks set between looks at the clock. */
+const BATCH = 4;
+
+/** Call back when the browser is idle; Safari has no `requestIdleCallback`. Returns a cancel. */
+const whenIdle = (callback: () => void): (() => void) => {
+  if (typeof requestIdleCallback === 'function') {
+    const id = requestIdleCallback(callback, { timeout: 500 });
+    return () => cancelIdleCallback(id);
+  }
+  const id = setTimeout(callback, 16);
+  return () => clearTimeout(id);
+};
+
 /** What the layout depends on: when none of it moved, the lines still stand. */
 const layoutKey = (root: HTMLElement): string => {
-  const blocks = Array.from(root.querySelectorAll('p, li'));
+  const blocks = blocksOf(root);
   const style = getComputedStyle(blocks[0] ?? root);
   const { fontSize, fontFamily, letterSpacing, wordSpacing } = style;
   // The blocks' own widths: the host's padding can move them inside a root that keeps its size.
@@ -292,18 +349,63 @@ const layoutKey = (root: HTMLElement): string => {
  * when the column, the type size or the loaded fonts change. Returns a function
  * that puts the browser's own wrapping back.
  *
+ * Paragraphs within a screen of the view are set at once. The rest follow while
+ * the browser is idle, nearest first, so a long document opens as fast as a
+ * short one.
+ *
  * For rendered, read-only prose. The content must not change while it is
  * attached: detach, replace it, and attach again.
  */
 export const attachEvenLines = (root: HTMLElement, { breakLines, onReady }: EvenLinesOptions): (() => void) => {
+  const range = root.ownerDocument.createRange();
   let set: HTMLElement[] = [];
+  let waiting: HTMLElement[] = [];
   let key = '';
   let frame = 0;
+  let owed = 0;
+  let cancelIdle = (): void => undefined;
+
+  /** Move the waiting blocks nearest the view to the front; returns how many are within a screen of it. */
+  const sortWaiting = (scroller: Element): number => {
+    const { top, bottom } = viewOf(scroller);
+    const away = new Map(
+      waiting.map((el) => {
+        const box = el.getBoundingClientRect();
+        return [el, Math.max(top - box.bottom, box.top - bottom, 0)];
+      }),
+    );
+    waiting.sort((a, b) => away.get(a)! - away.get(b)!);
+    return waiting.filter((el) => away.get(el)! <= bottom - top).length;
+  };
+  const setNext = (count: number): void => {
+    set.push(...setBlocks(range, waiting.splice(0, count), breakLines));
+  };
+  const setRestWhenIdle = (): void => {
+    if (waiting.length === 0) return;
+    cancelIdle = whenIdle(() => {
+      const until = performance.now() + TURN_MS;
+      const scroller = scrollerOf(root);
+      sortWaiting(scroller);
+      owed = keepPlace(scroller, blocksOf(root), owed, () => {
+        do setNext(BATCH);
+        while (waiting.length > 0 && performance.now() < until);
+      });
+      setRestWhenIdle();
+    });
+  };
 
   const reset = (): void => {
-    set.forEach(unset);
-    set = setAll(root, breakLines);
+    cancelIdle();
+    const scroller = scrollerOf(root);
+    const blocks = blocksOf(root);
+    owed = keepPlace(scroller, blocks, owed, () => {
+      set.forEach(unset);
+      set = [];
+      waiting = [...blocks];
+      setNext(sortWaiting(scroller));
+    });
     key = layoutKey(root);
+    setRestWhenIdle();
   };
   const { fonts } = root.ownerDocument as { fonts?: FontFaceSet };
   // Setting lines changes the height, so wait for the next frame rather than
@@ -322,6 +424,7 @@ export const attachEvenLines = (root: HTMLElement, { breakLines, onReady }: Even
 
   return () => {
     cancelReady();
+    cancelIdle();
     observer.disconnect();
     cancelAnimationFrame(frame);
     fonts?.removeEventListener('loadingdone', reset);

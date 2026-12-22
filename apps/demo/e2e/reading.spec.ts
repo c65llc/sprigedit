@@ -80,3 +80,54 @@ test('a printed page wraps to its own width', async ({ page }) => {
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.au-even-lines').first()).toHaveCSS('white-space', 'normal');
 });
+
+test('a long document is set in the background without moving the text on screen', async ({ page }) => {
+  const errors = errorsOn(page);
+  await page.setViewportSize({ width: 900, height: 700 });
+  await page.goto('/reading.html');
+  await page.getByLabel('Even lines').uncheck();
+  const sentence = 'The boats that had gone out before breakfast were coming back one at a time, late in the day. ';
+  // Lengths vary, so that some paragraphs lose a line when they are set.
+  const body = Array.from(
+    { length: 200 },
+    (_, i) => `Paragraph ${i}. ${sentence.repeat(6).slice(0, 240 + ((i * 37) % 300))}`,
+  );
+  await page
+    .getByLabel('Your own Markdown file')
+    .setInputFiles({ name: 'long.md', mimeType: 'text/markdown', buffer: Buffer.from(body.join('\n\n')) });
+  await expect(page.locator('.au-markdown p')).toHaveCount(200);
+
+  const { atOnce, moved, height } = await page.evaluate(async () => {
+    const frames = (count: number): Promise<void> =>
+      new Promise((done) => {
+        const next = (left: number): void => void (left === 0 ? done() : requestAnimationFrame(() => next(left - 1)));
+        next(count);
+      });
+    scrollTo(0, document.documentElement.scrollHeight / 2);
+    await frames(5);
+    const paragraphs = Array.from(document.querySelectorAll('.au-markdown p'));
+    const visible = paragraphs.find((p) => p.getBoundingClientRect().bottom > 0)!;
+    const start = visible.getBoundingClientRect().top;
+    const before = document.documentElement.scrollHeight;
+    document.querySelector<HTMLInputElement>('input[type=checkbox]')!.click();
+    await frames(1);
+    const set = (): number => document.querySelectorAll('.au-even-lines').length;
+    const first = set();
+    let most = 0;
+    for (let i = 0; i < 1500 && set() < paragraphs.length; i++) {
+      await frames(1);
+      most = Math.max(most, Math.abs(visible.getBoundingClientRect().top - start));
+    }
+    await frames(10);
+    most = Math.max(most, Math.abs(visible.getBoundingClientRect().top - start));
+    return { atOnce: first, moved: most, height: before - document.documentElement.scrollHeight };
+  });
+
+  expect(atOnce).toBeGreaterThan(0);
+  expect(atOnce).toBeLessThan(200);
+  await expect(page.locator('.au-even-lines')).toHaveCount(200);
+  // The text above did change height, and the text on screen did not follow it.
+  expect(height).toBeGreaterThan(100);
+  expect(moved).toBeLessThan(2);
+  expect(errors).toEqual([]);
+});
