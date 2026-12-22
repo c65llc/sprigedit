@@ -315,6 +315,34 @@ describe('attachEvenLines', () => {
       expect(isSet(root)).not.toContain(true);
     });
 
+    it("turns the browser's own scroll anchoring off while it works", () => {
+      const page = document.documentElement;
+      const held = vi.spyOn(page.style, 'setProperty');
+      const anchoring = (): unknown => held.mock.calls.filter(([name]) => name === 'overflow-anchor').at(-1)?.[1];
+
+      attach(long());
+      expect(anchoring()).toBe('none');
+      while (idle.length > 0) idle.shift()!();
+      expect(anchoring()).toBe('');
+
+      const detach = attach(long());
+      expect(anchoring()).toBe('none');
+      detach();
+      expect(anchoring()).toBe('');
+      expect(page.hasAttribute('style')).toBe(false);
+    });
+
+    it('keeps the anchoring off until every document in the page is done', () => {
+      const held = vi.spyOn(document.documentElement.style, 'setProperty');
+      const detachFirst = attach(long());
+      const detachSecond = attach(long());
+      detachFirst();
+      expect(held.mock.calls).toEqual([['overflow-anchor', 'none']]);
+      detachSecond();
+      detachSecond();
+      expect(held.mock.calls.slice(1)).toEqual([['overflow-anchor', '']]);
+    });
+
     it('uses a timer where the browser has no idle callback', () => {
       vi.stubGlobal('requestIdleCallback', undefined);
       vi.useFakeTimers();

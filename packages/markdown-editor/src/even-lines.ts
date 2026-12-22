@@ -323,6 +323,32 @@ const keepPlace = (scroller: Element, blocks: readonly HTMLElement[], owed: numb
   return Math.abs(moved()) < 1 ? moved() : 0;
 };
 
+/** The scrollers with anchoring turned off: how many documents need that, and the inline value to put back. */
+const holds = new WeakMap<Element, { holders: number; readonly own: string }>();
+
+/**
+ * Turn the browser's own scroll anchoring off in `scroller`; returns a function
+ * that puts it back. It scrolls to make up for the same changes as `keepPlace`,
+ * in WebKit even between the two measurements there, and the text then shifts.
+ */
+const holdAnchoring = (scroller: Element): (() => void) => {
+  const { style } = scroller as HTMLElement;
+  const hold = holds.get(scroller) ?? { holders: 0, own: style.getPropertyValue('overflow-anchor') };
+  if (hold.holders === 0) style.setProperty('overflow-anchor', 'none');
+  hold.holders += 1;
+  holds.set(scroller, hold);
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    hold.holders -= 1;
+    if (hold.holders > 0) return;
+    holds.delete(scroller);
+    style.setProperty('overflow-anchor', hold.own);
+    if (scroller.getAttribute('style') === '') scroller.removeAttribute('style');
+  };
+};
+
 /** How long one idle turn may work, in ms, so scrolling and typing stay smooth. */
 const TURN_MS = 8;
 /** Blocks set between looks at the clock. */
@@ -368,6 +394,7 @@ export const attachEvenLines = (root: HTMLElement, { breakLines, onReady }: Even
   let frame = 0;
   let owed = 0;
   let cancelIdle = (): void => undefined;
+  let releaseAnchoring = (): void => undefined;
 
   /** Move the waiting blocks nearest the view to the front; returns how many are within a screen of it. */
   const sortWaiting = (scroller: Element): number => {
@@ -385,7 +412,10 @@ export const attachEvenLines = (root: HTMLElement, { breakLines, onReady }: Even
     set.push(...setBlocks(range, waiting.splice(0, count), breakLines));
   };
   const setRestWhenIdle = (): void => {
-    if (waiting.length === 0) return;
+    if (waiting.length === 0) {
+      releaseAnchoring();
+      return;
+    }
     cancelIdle = whenIdle(() => {
       const until = performance.now() + TURN_MS;
       const scroller = scrollerOf(root);
@@ -400,7 +430,9 @@ export const attachEvenLines = (root: HTMLElement, { breakLines, onReady }: Even
 
   const reset = (): void => {
     cancelIdle();
+    releaseAnchoring();
     const scroller = scrollerOf(root);
+    releaseAnchoring = holdAnchoring(scroller);
     const blocks = blocksOf(root);
     owed = keepPlace(scroller, blocks, owed, () => {
       set.forEach(unset);
@@ -429,6 +461,7 @@ export const attachEvenLines = (root: HTMLElement, { breakLines, onReady }: Even
   return () => {
     cancelReady();
     cancelIdle();
+    releaseAnchoring();
     observer.disconnect();
     cancelAnimationFrame(frame);
     fonts?.removeEventListener('loadingdone', reset);
