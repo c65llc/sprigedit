@@ -2,11 +2,10 @@
 // `@amicus/editor-wasm`, injected here) chooses the breaks; this module
 // measures the words and lays the lines out.
 //
-// The text itself never changes: no `<br>`, no removed space. A set paragraph
-// is `white-space: nowrap`, and only the spaces the core chose may wrap, so
-// copied text, find-in-page and text offsets are what they were. A paragraph
-// that cannot be measured, or that does not land as planned, keeps the
-// browser's own wrapping.
+// The text itself never changes: no `<br>`, no removed space. The stylesheet
+// starts a new line after each space the core chose, so copied text,
+// find-in-page and text offsets are what they were. A paragraph that cannot be
+// measured, or that does not land as planned, keeps the browser's own wrapping.
 
 import './even-lines.css';
 
@@ -37,6 +36,7 @@ export interface EvenLinesOptions {
 }
 
 const SET_CLASS = 'au-even-lines';
+const MEASURE_CLASS = 'au-even-lines--measuring';
 const LINE_CLASS = 'au-even-lines__line';
 const BREAK_CLASS = 'au-even-lines__break';
 
@@ -218,7 +218,7 @@ const applyLines = (
     }),
   );
 
-/** Whether every line starts below the one before it and ends inside the column. */
+/** Whether every line is one row, starts below the one before it and ends inside the column. */
 const landed = ({ em, right }: Paragraph, runs: readonly HTMLElement[][][]): boolean =>
   runs.every((lines) => {
     let above: DOMRect | null = null;
@@ -227,7 +227,9 @@ const landed = ({ em, right }: Paragraph, runs: readonly HTMLElement[][][]): boo
       const last = spans[spans.length - 1]!.getBoundingClientRect();
       const below = above === null || first.top + first.height / 2 > above.top + above.height / 2 + em / 2;
       above = last;
-      return below && last.right <= right + 0.5;
+      const oneRow =
+        last.top + last.height / 2 < first.bottom && spans.every((span) => span.getClientRects().length < 2);
+      return oneRow && below && last.right <= right + 0.5;
     });
   });
 
@@ -252,8 +254,9 @@ const setBlocks = (
   const done: HTMLElement[] = [];
   let todo = blocks.filter(isProse);
   for (const slack of SLACK) {
-    for (const el of todo) el.classList.add(SET_CLASS);
+    for (const el of todo) el.classList.add(SET_CLASS, MEASURE_CLASS);
     const measured = todo.map((el) => measure(range, el));
+    for (const el of todo) el.classList.remove(MEASURE_CLASS);
     const laidOut = measured.flatMap((paragraph, i) => {
       const plans = paragraph?.runs.map(({ words, measured: widths }) => ({
         words,
@@ -353,8 +356,8 @@ const holdAnchoring = (scroller: Element): (() => void) => {
 
 /** How long one idle turn may work, in ms, so scrolling and typing stay smooth. */
 const TURN_MS = 8;
-/** Blocks set between looks at the clock. */
-const BATCH = 4;
+/** Blocks set between looks at the clock. Each batch lays the page out, so fewer would take longer in all. */
+const BATCH = 12;
 
 /** Call back when the browser is idle; Safari has no `requestIdleCallback`. Returns a cancel. */
 const whenIdle = (callback: () => void): (() => void) => {
@@ -390,7 +393,8 @@ const layoutKey = (root: HTMLElement): string => {
  */
 export const attachEvenLines = (root: HTMLElement, { breakLines, onReady }: EvenLinesOptions): (() => void) => {
   const range = root.ownerDocument.createRange();
-  let set: HTMLElement[] = [];
+  /** The paragraphs with lines. After a change of layout the old lines stay until their turn comes. */
+  const set = new Set<HTMLElement>();
   let waiting: HTMLElement[] = [];
   let key = '';
   let frame = 0;
@@ -411,7 +415,9 @@ export const attachEvenLines = (root: HTMLElement, { breakLines, onReady }: Even
     return waiting.filter((el) => away.get(el)! <= bottom - top).length;
   };
   const setNext = (count: number): void => {
-    set.push(...setBlocks(range, waiting.splice(0, count), breakLines));
+    const next = waiting.splice(0, count);
+    for (const el of next) if (set.delete(el)) unset(el);
+    for (const el of setBlocks(range, next, breakLines)) set.add(el);
   };
   const setRestWhenIdle = (): void => {
     if (waiting.length === 0) {
@@ -435,11 +441,9 @@ export const attachEvenLines = (root: HTMLElement, { breakLines, onReady }: Even
     releaseAnchoring();
     const scroller = scrollerOf(root);
     releaseAnchoring = holdAnchoring(scroller);
-    const blocks = blocksOf(root);
+    waiting = blocksOf(root);
     owed = keepPlace(scroller, root, owed, () => {
-      set.forEach(unset);
-      set = [];
-      waiting = [...blocks];
+      // Only these: to take all the old lines apart would pause a long document.
       setNext(sortWaiting(scroller));
     });
     key = layoutKey(root);
@@ -468,6 +472,6 @@ export const attachEvenLines = (root: HTMLElement, { breakLines, onReady }: Even
     cancelAnimationFrame(frame);
     fonts?.removeEventListener('loadingdone', reset);
     set.forEach(unset);
-    set = [];
+    set.clear();
   };
 };

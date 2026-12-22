@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { attachEvenLines, type EvenLine, type EvenLinesOptions } from './even-lines';
 
 // jsdom has no layout, so this fakes the least the module reads: every character
-// is 10px wide, a set paragraph is one long line for each `<br>`, and each space
-// it was told may wrap starts a new line.
+// is 10px wide, a paragraph is one long line for each `<br>`, and each space the
+// core chose starts a new line.
 const CHAR = 10;
 let column = 200;
 let resized: () => void = () => undefined;
@@ -296,7 +296,7 @@ describe('attachEvenLines', () => {
 
     it('sets the paragraphs near the view at once and the rest when idle, nearest first', () => {
       const root = long();
-      // Each look at the clock ends the turn, so one turn sets one batch of four.
+      // Each look at the clock ends the turn, so one turn sets one batch.
       let now = 0;
       vi.spyOn(performance, 'now').mockImplementation(() => (now += 100));
       attach(root);
@@ -304,6 +304,30 @@ describe('attachEvenLines', () => {
       idle.shift()!();
       expect(isSet(root)).toEqual([true, true, true, true, true, true]);
       expect(idle).toHaveLength(0);
+    });
+
+    it('keeps the old lines of far paragraphs until their turn when the column narrows', () => {
+      const root = long();
+      const html = root.innerHTML;
+      const detach = attach(root);
+      while (idle.length > 0) idle.shift()!();
+      const [far, , near] = root.querySelectorAll('p');
+      const [farLines, nearLines] = [linesOf(far!), linesOf(near!)];
+
+      column = 120;
+      resized();
+      frames.shift()!();
+      expect(linesOf(near!).length).toBeGreaterThan(nearLines.length);
+      expect(linesOf(far!)).toEqual(farLines);
+
+      while (idle.length > 0) idle.shift()!();
+      expect(linesOf(far!)).toEqual(linesOf(near!));
+
+      column = 200;
+      resized();
+      frames.shift()!();
+      detach();
+      expect(root.innerHTML).toBe(html);
     });
 
     it('stops when detached', () => {
