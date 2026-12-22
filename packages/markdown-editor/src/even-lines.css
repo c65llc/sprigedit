@@ -1,0 +1,10 @@
+/* Paragraphs set by `attachEvenLines`: they may break only at the chosen
+ * spaces. A printed page has its own width, so there the text wraps by itself. */
+@media not print {
+  .au-even-lines {
+    white-space: nowrap;
+  }
+}
+.au-even-lines__break {
+  white-space: normal;
+}

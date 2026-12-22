@@ -19,11 +19,11 @@ use wasm_bindgen::prelude::*;
 use crate::HighlightClass;
 use crate::{
     Block, BlockRender, BlockToggle, BlockToggleOpts, DocumentAnalysis, DocumentAnalysisOpts,
-    EditResult, ExportDialect, ExportOpts, FenceBlock, FootnoteIndex, FormatOpts, FormatResult,
-    Frontmatter, GfmTable, HeadingStyle, HighlightOpts, HighlightSpan, InlineMark, InsertTemplate,
-    ListShift, MapOpts, OffsetMap, PpBlock, Range, RenderOpts, RichOpts, RichProjection,
-    SegmentOpts, SelectionContext, SourceInkStyle, SourceIntensity, SourceRole, TableAlign,
-    TaskListItem,
+    EditResult, EvenLine, EvenLinesOpts, ExportDialect, ExportOpts, FenceBlock, FootnoteIndex,
+    FormatOpts, FormatResult, Frontmatter, GfmTable, HeadingStyle, HighlightOpts, HighlightSpan,
+    InlineMark, InsertTemplate, ListShift, MapOpts, MeasuredWord, OffsetMap, PpBlock, Range,
+    RenderOpts, RichOpts, RichProjection, SegmentOpts, SelectionContext, SourceInkStyle,
+    SourceIntensity, SourceRole, TableAlign, TaskListItem,
 };
 
 /// Result wrapper for [`segment`] — a typed object carrying the block list (a
@@ -451,6 +451,31 @@ pub fn pp_block_fallback(block_source: &str) -> Option<String> {
     crate::pp_block_fallback(block_source)
 }
 
+/// A paragraph's words for [`even_lines`] (a bare `Vec` is not a wasm-bindgen
+/// parameter type).
+#[derive(serde::Serialize, serde::Deserialize, tsify_next::Tsify)]
+#[tsify(from_wasm_abi)]
+pub struct MeasuredParagraph {
+    /// The words, in order.
+    pub words: Vec<MeasuredWord>,
+}
+
+/// Result wrapper for [`even_lines`].
+#[derive(serde::Serialize, serde::Deserialize, tsify_next::Tsify)]
+#[tsify(into_wasm_abi)]
+pub struct EvenLinesResult {
+    /// The lines, in order; empty when nothing could be set.
+    pub lines: Vec<EvenLine>,
+}
+
+/// Break a paragraph into evenly ending lines (see [`crate::even_lines`]).
+#[wasm_bindgen(js_name = evenLines)]
+pub fn even_lines(paragraph: MeasuredParagraph, opts: EvenLinesOpts) -> EvenLinesResult {
+    EvenLinesResult {
+        lines: crate::even_lines(&paragraph.words, &opts),
+    }
+}
+
 // ── Per-binding smoke tests (#314) ────────────────────────────────────────────
 // NOT the correctness suite — that's the per-module unit tests + the editor golden
 // vectors. These prove the wasm-bindgen *binding surface*: that the #308
@@ -470,6 +495,27 @@ pub fn pp_block_fallback(block_source: &str) -> Option<String> {
 #[allow(clippy::disallowed_methods)] // tests may unwrap
 mod tests {
     use super::*;
+
+    #[test]
+    fn even_lines_boxes_the_line_list() {
+        let words = ["one", "two"].map(|text| MeasuredWord {
+            text: text.to_owned(),
+            width: 24.0,
+            space_after: 4.0,
+        });
+        let opts = EvenLinesOpts {
+            measure: 300.0,
+            em: 16.0,
+            level: crate::LineEvenness::Natural,
+        };
+        let set = even_lines(
+            MeasuredParagraph {
+                words: words.to_vec(),
+            },
+            opts,
+        );
+        assert_eq!((set.lines[0].start, set.lines[0].end), (0, 2));
+    }
 
     #[test]
     fn source_ink_exports_marshal_the_role_ink_and_table() {

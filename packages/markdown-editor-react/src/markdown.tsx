@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import DOMPurify from 'dompurify';
-import { enhanceRenderedMarkdown } from '@amicus/markdown-editor';
+import { attachEvenLines, enhanceRenderedMarkdown, type EvenLinesOptions } from '@amicus/markdown-editor';
 import './markdown.css';
 
 /**
@@ -38,6 +38,12 @@ export interface MarkdownProps {
   readonly onMentionClick?: (mention: MarkdownMention) => void;
   /** Extra class on the prose container (e.g. an app-specific body class). */
   readonly className?: string;
+  /**
+   * Break paragraphs so their lines end evenly (`createEvenLines()` from
+   * `@amicus/editor`). Off when absent. Pass a stable reference: a new object
+   * sets every paragraph again.
+   */
+  readonly evenLines?: EvenLinesOptions;
   /** Accessible label for the rendered region, when it stands alone. */
   readonly 'aria-label'?: string;
 }
@@ -54,6 +60,7 @@ export const Markdown = ({
   render,
   onMentionClick,
   className,
+  evenLines,
   'aria-label': ariaLabel,
 }: MarkdownProps): React.JSX.Element => {
   // Sanitize the rendered HTML. `data-*` attributes survive (DOMPurify allows
@@ -68,6 +75,13 @@ export const Markdown = ({
   useEffect(() => {
     if (ref.current !== null) void enhanceRenderedMarkdown(ref.current);
   }, [html]);
+
+  // Before paint, so the browser's own wrapping never shows first once the core
+  // is loaded.
+  useLayoutEffect(() => {
+    if (ref.current === null || evenLines === undefined) return undefined;
+    return attachEvenLines(ref.current, evenLines);
+  }, [html, evenLines]);
 
   const handleClick = (event: React.MouseEvent<HTMLDivElement>): void => {
     if (onMentionClick === undefined) return;

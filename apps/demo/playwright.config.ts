@@ -15,7 +15,12 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    // Even lines rest on how an engine wraps at a space, so all three run them.
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testMatch: 'reading.spec.ts' },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: 'reading.spec.ts' },
+  ],
   webServer: {
     command: `pnpm run build && pnpm exec vite preview --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,

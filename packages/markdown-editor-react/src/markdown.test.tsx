@@ -33,6 +33,22 @@ describe('Markdown', () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
+  it('sets even lines only when asked, and lets go when that is withdrawn', () => {
+    const cancel = vi.fn();
+    const evenLines = { breakLines: () => null, onReady: vi.fn(() => cancel) };
+    const { rerender } = renderRtl(<Markdown body="<p>x</p>" render={passthrough} />);
+    expect(evenLines.onReady).not.toHaveBeenCalled();
+
+    rerender(<Markdown body="<p>x</p>" render={passthrough} evenLines={evenLines} />);
+    rerender(<Markdown body="<p>x</p>" render={passthrough} evenLines={evenLines} aria-label="changed" />);
+    expect(evenLines.onReady).toHaveBeenCalledTimes(1);
+    rerender(<Markdown body="<p>y</p>" render={passthrough} evenLines={evenLines} />);
+    expect(evenLines.onReady).toHaveBeenCalledTimes(2);
+
+    rerender(<Markdown body="<p>y</p>" render={passthrough} />);
+    expect(cancel).toHaveBeenCalledTimes(2);
+  });
+
   describe('mention click delegation', () => {
     const mentionHtml =
       '<a href="#tag/world" class="au-tag au-tag--hashtag" data-sigil="#" data-mention="World">#World</a>';

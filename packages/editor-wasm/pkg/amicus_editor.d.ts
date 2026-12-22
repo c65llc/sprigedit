@@ -60,6 +60,17 @@ export interface Range {
 }
 
 /**
+ * A paragraph\'s words for [`even_lines`] (a bare `Vec` is not a wasm-bindgen
+ * parameter type).
+ */
+export interface MeasuredParagraph {
+    /**
+     * The words, in order.
+     */
+    words: MeasuredWord[];
+}
+
+/**
  * A parsed GFM table: a rectangular grid whose row 0 is the header.
  *
  * `align.len()` is the column count; every row in `cells` has `align.len()`
@@ -603,6 +614,11 @@ export interface SelectionContext {
 }
 
 /**
+ * How close to a rectangle the lines are pulled.
+ */
+export type LineEvenness = "natural" | "meticulous";
+
+/**
  * How exported image references are handled (B5 §2.3, riding the B1 asset
  * model). The serializer itself only *applies* the caller-supplied
  * [`ExportOpts::image_map`]; the mode says which sources the caller mapped.
@@ -811,6 +827,46 @@ export interface FrontmatterEntry {
 }
 
 /**
+ * One line of the answer: words `start..end`, and the spacing they take.
+ */
+export interface EvenLine {
+    /**
+     * Index of the line\'s first word.
+     */
+    start: number;
+    /**
+     * Index one past its last word.
+     */
+    end: number;
+    /**
+     * Added to every word space on the line.
+     */
+    wordSpacing: number;
+    /**
+     * Added after every character on the line.
+     */
+    letterSpacing: number;
+}
+
+/**
+ * One measured word: a run of text with no break opportunity inside it.
+ */
+export interface MeasuredWord {
+    /**
+     * The word, with its punctuation.
+     */
+    text: string;
+    /**
+     * Its width at natural spacing, in the surface\'s own unit.
+     */
+    width: number;
+    /**
+     * The width of the space after it.
+     */
+    spaceAfter: number;
+}
+
+/**
  * One navigable outline row.
  */
 export interface OutlineEntry {
@@ -984,6 +1040,16 @@ export interface DocumentAnalysis {
  * Per-column alignment, from the delimiter row\'s colons.
  */
 export type TableAlign = "none" | "left" | "center" | "right";
+
+/**
+ * Result wrapper for [`even_lines`].
+ */
+export interface EvenLinesResult {
+    /**
+     * The lines, in order; empty when nothing could be set.
+     */
+    lines: EvenLine[];
+}
 
 /**
  * Result wrapper for [`fully_replaced_lines`] — a typed object carrying the
@@ -1240,6 +1306,24 @@ export interface DocumentAnalysisOpts {
 }
 
 /**
+ * What [`crate::even_lines`] needs to know about the column.
+ */
+export interface EvenLinesOpts {
+    /**
+     * The column\'s width, in the same unit as the words.
+     */
+    measure: number;
+    /**
+     * The font size, in the same unit.
+     */
+    em: number;
+    /**
+     * How hard to pull.
+     */
+    level: LineEvenness;
+}
+
+/**
  * What a markdown token IS, independent of what colour it gets (031 · 6b).
  *
  * The intensity a reader chose and the theme they are in decide the paint;
@@ -1329,6 +1413,11 @@ export function canonicalise_headings_mapped(source: string, style: HeadingStyle
  * filename, then `Untitled` (029 · 1 · Rule 4).
  */
 export function displayName(source: string, file_name?: string | null): string;
+
+/**
+ * Break a paragraph into evenly ending lines (see [`crate::even_lines`]).
+ */
+export function evenLines(paragraph: MeasuredParagraph, opts: EvenLinesOpts): EvenLinesResult;
 
 /**
  * Serialize a document into a target dialect (see
@@ -1599,6 +1688,7 @@ export interface InitOutput {
     readonly canonicaliseHeadings: (a: number, b: number, c: any) => [number, number];
     readonly canonicalise_headings_mapped: (a: number, b: number, c: any) => any;
     readonly displayName: (a: number, b: number, c: number, d: number) => [number, number];
+    readonly evenLines: (a: any, b: any) => any;
     readonly exportToDialect: (a: number, b: number, c: any, d: any) => [number, number];
     readonly fenceBody: (a: number, b: number) => [number, number];
     readonly firstLineTitle: (a: number, b: number, c: any, d: number, e: number) => any;

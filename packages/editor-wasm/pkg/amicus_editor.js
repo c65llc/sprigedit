@@ -79,6 +79,17 @@ export function displayName(source, file_name) {
 }
 
 /**
+ * Break a paragraph into evenly ending lines (see [`crate::even_lines`]).
+ * @param {MeasuredParagraph} paragraph
+ * @param {EvenLinesOpts} opts
+ * @returns {EvenLinesResult}
+ */
+export function evenLines(paragraph, opts) {
+    const ret = wasm.evenLines(paragraph, opts);
+    return ret;
+}
+
+/**
  * Serialize a document into a target dialect (see
  * [`crate::export_to_dialect`]).
  * @param {string} source

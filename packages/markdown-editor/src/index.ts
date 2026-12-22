@@ -68,6 +68,7 @@ export { findLinkAtCaret, type LinkAtCaret } from './link-popover';
 export { parseGfmTable, serializeGfmTable, type GfmTable, type TableAlign } from './gfm-table';
 
 export { enhanceRenderedMarkdown } from './rendered-content';
+export { attachEvenLines, type EvenLinesOptions, type EvenLine, type MeasuredWord } from './even-lines';
 export { fenceLanguages, codeHighlighter, matchFenceLanguage, highlightCodeBlocks } from './code-highlight';
 export { decorateImages, IMG_RELINK_EVENT, type ImgRelinkDetail } from './image-fallback';
 export {

@@ -92,3 +92,26 @@ renders its empty host `div`.
 React only: `Markdown` (a read-only rendered document), `ModeSwitcher` and
 `ModeToggle` (the mode control), `OutlineRail` (the heading outline) and
 `DocumentInspector` (front matter). They read the same theme.
+
+### Even line endings
+
+`<Markdown>` can choose where paragraphs break so that their lines end evenly,
+with letter and word spacing changes too small to notice. It is off by default:
+
+```tsx
+import { createEvenLines } from '@amicus/editor';
+
+const evenLines = createEvenLines(); // once, at module scope; 'meticulous' pulls harder
+
+<Markdown body={body} render={render} evenLines={evenLines} />;
+```
+
+The text itself does not change, so copying, find-in-page and offsets into the
+rendered text work as before. Paragraphs and simple list items are set. One that
+holds an image or a nested list, or is not left-aligned, left-to-right prose,
+keeps the browser's own wrapping. The phrase rules (never end a line on "the")
+are English. Other frameworks can call `attachEvenLines` from
+`@amicus/markdown-editor` on any rendered, read-only element.
+
+The line breaker is ported from [Good Rag](https://goodrag.design) (MIT, ©
+Jean Chen); its licence is in `crates/amicus-editor/src/line_breaks.rs`.

@@ -40,6 +40,7 @@ import initEditorWasm, {
   footnoteIndex as footnoteIndexWasm,
   frontmatter as frontmatterWasm,
   sourceInkTable as sourceInkTableWasm,
+  evenLines as evenLinesWasm,
   parseFenceBlock as parseFenceBlockWasm,
   setFenceLanguage as setFenceLanguageWasm,
   type BlockToggle,
@@ -53,6 +54,10 @@ import initEditorWasm, {
   type FrontmatterValueKind,
   type FenceBlock as CoreFenceBlock,
   type EditResult,
+  type EvenLine,
+  type EvenLinesOpts,
+  type LineEvenness,
+  type MeasuredWord,
   type GfmTable,
   type InlineMark,
   type InsertTemplate,
@@ -770,6 +775,22 @@ export const createRichMode = (
   // the ordinal the peek shows is the one the projection substituted.
   noteAt: (docText: string, pos: number) => noteAtOffset(docText, pos),
   ...(options.resolveFacet !== undefined ? { resolveFacet: options.resolveFacet } : {}),
+});
+
+/**
+ * Build the `<Markdown evenLines={…}>` options: the core's line breaker, at one
+ * strength. Build it once, at module scope; a new object sets the page again.
+ *
+ * Until the core is ready the text keeps the browser's own wrapping. Asking for
+ * lines starts the load, since a page that only reads may never warm it.
+ */
+export const createEvenLines = (level: LineEvenness = 'natural') => ({
+  breakLines: (words: readonly MeasuredWord[], column: Omit<EvenLinesOpts, 'level'>): readonly EvenLine[] | null =>
+    coreReady ? evenLinesWasm({ words: [...words] }, { ...column, level }).lines : null,
+  onReady: (callback: () => void): (() => void) => {
+    warmEditorCore();
+    return onEditorCoreReady(callback);
+  },
 });
 
 /**
