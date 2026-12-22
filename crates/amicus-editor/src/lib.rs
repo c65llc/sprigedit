@@ -44,6 +44,7 @@ mod heading_style;
 mod highlight;
 mod history;
 mod input_rule;
+mod line_breaks;
 mod list_continuation;
 mod list_shift;
 mod offset_map;
@@ -64,6 +65,7 @@ pub use frontmatter::{
     display_name, Frontmatter, FrontmatterEntry, FrontmatterValueKind, UNTITLED,
 };
 pub use history::{DocumentHistory, HistoryStep, RecordOutcome};
+pub use line_breaks::{EvenLine, EvenLinesOpts, LineEvenness, MeasuredWord};
 pub use list_shift::ListShift;
 pub use pp_block::{PpBlock, PpBlockKind, PpBlockRow, PpChecklistItem};
 pub use session::{
@@ -1979,6 +1981,17 @@ pub fn toggle_task_line(source: &str, index: i32) -> String {
 /// Copied content maps exactly; removed syntax collapses to the surrounding content.
 pub fn canonicalise_headings_mapped(source: &str, style: HeadingStyle) -> FormatResult {
     heading_style::canonicalise_headings_mapped(source, style)
+}
+
+/// Choose where a paragraph's lines break so that they end evenly, and the
+/// small spacing change each line takes. The text is never justified.
+///
+/// The caller measures the words at natural spacing and lays the lines out.
+/// The lines cover every word in order. The result is empty for no words, or
+/// for a width that is negative or not finite. A word wider than the measure
+/// gets a line of its own and overflows it.
+pub fn even_lines(words: &[MeasuredWord], opts: &EvenLinesOpts) -> Vec<EvenLine> {
+    line_breaks::even_lines(words, opts)
 }
 
 #[cfg(test)]

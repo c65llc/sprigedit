@@ -44,6 +44,7 @@ describe('@amicus/editor-wasm binding surface', () => {
   // an empty module, must fail loudly rather than silently shrink the surface.
   it('exports the full documented public surface as callables', () => {
     const expected = [
+      'evenLines',
       'formatSource',
       'highlightSpans',
       'insertTemplate',

@@ -20,11 +20,12 @@
 use crate::HighlightClass;
 use crate::{
     Block, BlockRender, BlockToggle, BlockToggleOpts, DocumentAnalysis, DocumentAnalysisOpts,
-    EditResult, ExportDialect, ExportOpts, FenceBlock, FootnoteDefinition, FootnoteIndex,
-    FootnoteReference, FormatOpts, FormatResult, Frontmatter, GfmTable, HeadingStyle,
-    HighlightOpts, HighlightSpan, HistoryStep, InlineMark, InsertTemplate, ListShift, MapOpts,
-    OffsetMap, PpBlock, Range, RecordOutcome, RenderOpts, RichOpts, RichProjection, SegmentOpts,
-    SelectionContext, SourceInkStyle, SourceIntensity, SourceRole, TableAlign, TaskListItem,
+    EditResult, EvenLine, EvenLinesOpts, ExportDialect, ExportOpts, FenceBlock, FootnoteDefinition,
+    FootnoteIndex, FootnoteReference, FormatOpts, FormatResult, Frontmatter, GfmTable,
+    HeadingStyle, HighlightOpts, HighlightSpan, HistoryStep, InlineMark, InsertTemplate, ListShift,
+    MapOpts, MeasuredWord, OffsetMap, PpBlock, Range, RecordOutcome, RenderOpts, RichOpts,
+    RichProjection, SegmentOpts, SelectionContext, SourceInkStyle, SourceIntensity, SourceRole,
+    TableAlign, TaskListItem,
 };
 
 /// Split a document into blocks (see [`crate::segment`]).
@@ -736,6 +737,32 @@ impl DocumentHistoryHandle {
 #[uniffi::export]
 pub fn canonicalise_headings_mapped(source: String, style: HeadingStyle) -> FormatResult {
     crate::canonicalise_headings_mapped(&source, style)
+}
+
+/// Break a paragraph into evenly ending lines (see [`crate::even_lines`]).
+#[uniffi::export]
+pub fn even_lines(words: Vec<MeasuredWord>, opts: EvenLinesOpts) -> Vec<EvenLine> {
+    crate::even_lines(&words, &opts)
+}
+
+#[cfg(test)]
+mod even_lines_binding_tests {
+    use super::*;
+
+    #[test]
+    fn even_lines_marshals_the_word_and_line_lists() {
+        let opts = EvenLinesOpts {
+            measure: 300.0,
+            em: 16.0,
+            level: crate::LineEvenness::Natural,
+        };
+        let word = MeasuredWord {
+            text: "one".to_string(),
+            width: 24.0,
+            space_after: 4.0,
+        };
+        assert_eq!(even_lines(vec![word], opts).len(), 1);
+    }
 }
 
 #[cfg(test)]

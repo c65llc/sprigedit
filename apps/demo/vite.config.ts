@@ -37,6 +37,7 @@ export default defineConfig({
         react: resolve(import.meta.dirname, 'index.html'),
         preact: resolve(import.meta.dirname, 'preact.html'),
         vue: resolve(import.meta.dirname, 'vue.html'),
+        reading: resolve(import.meta.dirname, 'reading.html'),
       },
     },
   },

@@ -5,6 +5,7 @@ export const analyzeDocument: (a: number, b: number, c: any) => any;
 export const canonicaliseHeadings: (a: number, b: number, c: any) => [number, number];
 export const canonicalise_headings_mapped: (a: number, b: number, c: any) => any;
 export const displayName: (a: number, b: number, c: number, d: number) => [number, number];
+export const evenLines: (a: any, b: any) => any;
 export const exportToDialect: (a: number, b: number, c: any, d: any) => [number, number];
 export const fenceBody: (a: number, b: number) => [number, number];
 export const firstLineTitle: (a: number, b: number, c: any, d: number, e: number) => any;
