@@ -92,7 +92,7 @@ beforeEach(() => {
     letterSpacing: el.style.letterSpacing || 'normal',
     wordSpacing: 'normal',
     fontSize: '16px',
-    overflowY: el.style.overflowY,
+    overflowY: el.style.overflowY || 'visible',
     display: real(el).display,
   }));
   vi.stubGlobal(
@@ -416,6 +416,33 @@ describe('attachEvenLines', () => {
       attach(root);
       idle.shift()!();
       expect(scrolled).toEqual([document.documentElement]);
+    });
+
+    it.each([
+      ['the body when the page itself does not scroll', 'hidden', 'BODY'],
+      ['the page when it takes over the scrolling of the body', '', 'HTML'],
+    ])('scrolls %s', (_, pageOverflow, expected) => {
+      const root = page(`<p>${PROSE}</p><p>${PROSE}</p>`);
+      const { body, documentElement } = document;
+      documentElement.style.overflowY = pageOverflow;
+      body.style.overflowY = 'auto';
+      const sizes = [vi.spyOn(body, 'clientHeight', 'get'), vi.spyOn(body, 'scrollHeight', 'get')];
+      sizes.forEach((size, i) => size.mockReturnValue(i === 0 ? 100 : 1100));
+      const [far, visible] = root.querySelectorAll('p');
+      const scrolled: string[] = [];
+      topOf = (block) => (block === visible ? (far!.className === '' ? 0 : -20) : -5000);
+      scrollBy.mockImplementation(function (this: Element) {
+        scrolled.push(this.tagName);
+      });
+      try {
+        attach(root);
+        idle.shift()!();
+        expect(scrolled).toEqual([expected]);
+      } finally {
+        documentElement.removeAttribute('style');
+        body.removeAttribute('style');
+        for (const size of sizes) size.mockRestore();
+      }
     });
 
     it('holds a code block after the last paragraph still', () => {
