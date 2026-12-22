@@ -354,5 +354,32 @@ describe('attachEvenLines', () => {
       expect(scrollBy).toHaveBeenCalledOnce();
       expect(Math.abs(topOf(visible!))).toBeLessThan(1);
     });
+
+    it('scrolls the root itself when it is the pane that scrolls', () => {
+      const root = page(`<p>${PROSE}</p><p>${PROSE}</p>`);
+      root.style.overflowY = 'auto';
+      const [far, visible] = root.querySelectorAll('p');
+      const scrolled: Element[] = [];
+      topOf = (block) => (block === visible ? (far!.className === '' ? 0 : -20) : -5000);
+      scrollBy.mockImplementation(function (this: Element) {
+        scrolled.push(this);
+      });
+      attach(root);
+      idle.shift()!();
+      expect(scrolled).toEqual([root]);
+    });
+
+    it('holds the paragraph being read still, not the list item around it', () => {
+      const root = page(`<ul><li><p>${PROSE}</p><p>${PROSE}</p></li></ul>`);
+      const item = root.querySelector('li')!;
+      const [far, visible] = root.querySelectorAll('p');
+      // The item starts far above and reaches past the view; its top never moves.
+      item.getBoundingClientRect = () =>
+        ({ top: -5000, bottom: 4000, left: 0, right: 400, width: 400, height: 9000 }) as DOMRect;
+      topOf = (block) => (block === visible ? (far!.className === '' ? 0 : -20) : -5000);
+      attach(root);
+      idle.shift()!();
+      expect(scrollBy).toHaveBeenCalledWith({ top: -20, behavior: 'instant' });
+    });
   });
 });

@@ -283,9 +283,9 @@ const setBlocks = (
 /** The paragraphs and list items under `root`, in document order. */
 const blocksOf = (root: HTMLElement): HTMLElement[] => Array.from(root.querySelectorAll<HTMLElement>('p, li'));
 
-/** The element that scrolls `root`: the nearest scrolling ancestor, or the page. */
+/** The element that scrolls `root`: itself or the nearest scrolling ancestor, or the page. */
 const scrollerOf = (root: HTMLElement): Element => {
-  for (let el = root.parentElement; el !== null && el !== root.ownerDocument.body; el = el.parentElement) {
+  for (let el: HTMLElement | null = root; el !== null && el !== root.ownerDocument.body; el = el.parentElement) {
     if (/auto|scroll/.test(getComputedStyle(el).overflowY)) return el;
   }
   return root.ownerDocument.scrollingElement ?? root.ownerDocument.documentElement;
@@ -306,7 +306,10 @@ const viewOf = (scroller: Element): { readonly top: number; readonly bottom: num
  */
 const keepPlace = (scroller: Element, blocks: readonly HTMLElement[], owed: number, change: () => void): number => {
   const { top } = viewOf(scroller);
-  const anchor = blocks.find((block) => block.getBoundingClientRect().bottom > top);
+  // Not a list item around other blocks: its top stays put while the text inside it moves.
+  const anchor = blocks.find(
+    (block) => block.getBoundingClientRect().bottom > top && block.querySelector('p, li') === null,
+  );
   if (anchor === undefined) {
     change();
     return 0;
