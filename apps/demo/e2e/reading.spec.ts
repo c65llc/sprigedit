@@ -68,9 +68,14 @@ test('the lines are set again when the column narrows', async ({ page }) => {
   const before = (await lineEnds(page))[0]!.ends.length;
 
   await page.setViewportSize({ width: 360, height: 900 });
-  await expect.poll(async () => (await lineEnds(page))[0]!.ends.length).toBeGreaterThan(before);
-  for (const { width, ends } of await lineEnds(page))
-    for (const end of ends) expect(end).toBeLessThanOrEqual(width + 0.5);
+  // One look at a time: until the next frame the old lines still stand, too wide for the column.
+  await expect
+    .poll(async () => {
+      const paragraphs = await lineEnds(page);
+      const tooWide = paragraphs.flatMap(({ width, ends }) => ends.filter((end) => end > width + 0.5));
+      return { moreLines: paragraphs[0]!.ends.length > before, tooWide };
+    })
+    .toEqual({ moreLines: true, tooWide: [] });
   await expect(page.locator(lines).first()).toBeVisible();
 });
 
