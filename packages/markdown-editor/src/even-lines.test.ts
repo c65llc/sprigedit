@@ -418,6 +418,19 @@ describe('attachEvenLines', () => {
       expect(scrolled).toEqual([document.documentElement]);
     });
 
+    it('holds a code block after the last paragraph still', () => {
+      const root = page(`<p>${PROSE}</p><p>${PROSE}</p><pre>code</pre>`);
+      const first = root.querySelector('p')!;
+      topOf = () => -5000;
+      root.querySelector('pre')!.getBoundingClientRect = () => {
+        const top = first.className === '' ? 0 : -20;
+        return { top, bottom: top + 300, left: 0, right: 400, width: 400, height: 300 } as DOMRect;
+      };
+      attach(root);
+      idle.shift()!();
+      expect(scrollBy).toHaveBeenCalledWith({ top: -20, behavior: 'instant' });
+    });
+
     it('holds the paragraph being read still, not the list item around it', () => {
       const root = page(`<ul><li><p>${PROSE}</p><p>${PROSE}</p></li></ul>`);
       const item = root.querySelector('li')!;

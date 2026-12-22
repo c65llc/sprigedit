@@ -305,18 +305,17 @@ const viewOf = (scroller: Element): { readonly top: number; readonly bottom: num
  * by whole pixels, so this takes the fraction `owed` from last time and returns
  * the new one; dropped, it would add up over a long document.
  */
-const keepPlace = (scroller: Element, blocks: readonly HTMLElement[], owed: number, change: () => void): number => {
+const keepPlace = (scroller: Element, root: HTMLElement, owed: number, change: () => void): number => {
   const { top } = viewOf(scroller);
   // Not a list item around other blocks: its top stays put while the text inside it moves.
-  const anchor = blocks.find(
+  const anchor = blocksOf(root).find(
     (block) => block.getBoundingClientRect().bottom > top && block.querySelector('p, li') === null,
   );
-  if (anchor === undefined) {
-    change();
-    return 0;
-  }
-  const place = anchor.getBoundingClientRect().top - owed;
-  const moved = (): number => anchor.getBoundingClientRect().top - place;
+  // Past the last block, in a table or a code block say, the end of the content moves as the text on screen does.
+  const edge = (): number =>
+    anchor?.getBoundingClientRect().top ?? (root.lastElementChild ?? root).getBoundingClientRect().bottom;
+  const place = edge() - owed;
+  const moved = (): number => edge() - place;
   change();
   if (Math.abs(moved()) >= 1) scroller.scrollBy({ top: moved(), behavior: 'instant' });
   // A whole pixel or more left over means the page cannot scroll that far.
@@ -420,7 +419,7 @@ export const attachEvenLines = (root: HTMLElement, { breakLines, onReady }: Even
       const until = performance.now() + TURN_MS;
       const scroller = scrollerOf(root);
       sortWaiting(scroller);
-      owed = keepPlace(scroller, blocksOf(root), owed, () => {
+      owed = keepPlace(scroller, root, owed, () => {
         do setNext(BATCH);
         while (waiting.length > 0 && performance.now() < until);
       });
@@ -434,7 +433,7 @@ export const attachEvenLines = (root: HTMLElement, { breakLines, onReady }: Even
     const scroller = scrollerOf(root);
     releaseAnchoring = holdAnchoring(scroller);
     const blocks = blocksOf(root);
-    owed = keepPlace(scroller, blocks, owed, () => {
+    owed = keepPlace(scroller, root, owed, () => {
       set.forEach(unset);
       set = [];
       waiting = [...blocks];
