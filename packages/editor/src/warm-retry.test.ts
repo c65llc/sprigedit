@@ -48,6 +48,20 @@ describe('warmEditorCore bounded-backoff retry (#799)', () => {
     vi.unstubAllGlobals();
   });
 
+  it('gives the idle callback a deadline, for a browser that never reports a quiet page as idle', async () => {
+    vi.stubGlobal('requestIdleCallback', (cb: () => void, options?: { timeout?: number }) => {
+      if (options?.timeout !== undefined) setTimeout(cb, options.timeout);
+    });
+    initEditorWasm.mockRejectedValueOnce(new Error('boom'));
+    warmEditorCore();
+
+    await vi.advanceTimersByTimeAsync(0);
+    expect(initEditorWasm).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(500);
+    expect(initEditorWasm).toHaveBeenCalledOnce();
+    vi.clearAllTimers();
+  });
+
   it('retries on the [500, 2000, 8000] schedule then stops after the budget', async () => {
     initEditorWasm.mockRejectedValue(new Error('boom'));
     warmEditorCore();

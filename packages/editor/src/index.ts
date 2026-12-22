@@ -276,8 +276,10 @@ export const warmEditorCore = (): void => {
     });
   };
   const start = (): void => attempt(0);
-  const ric = (globalThis as { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback;
-  if (typeof ric === 'function') ric(start);
+  const ric = (globalThis as { requestIdleCallback?: (cb: () => void, options: { timeout: number }) => void })
+    .requestIdleCallback;
+  // With a deadline: Chromium may never call back on a page that has gone quiet.
+  if (typeof ric === 'function') ric(start, { timeout: 500 });
   else if (typeof setTimeout === 'function') setTimeout(start, 200);
   else start();
 };
