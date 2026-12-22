@@ -124,6 +124,22 @@ test('a long document is set in the background without moving the text on screen
       last = shift;
       most = Math.max(most, Math.abs(shift));
     };
+    const { scrollBy } = Element.prototype;
+    Element.prototype.scrollBy = function (this: Element, options: ScrollToOptions) {
+      const from = scrollY;
+      const at = visible.getBoundingClientRect().top - start;
+      scrollBy.call(this, options);
+      const to = visible.getBoundingClientRect().top - start;
+      shifts.push({ asked: options.top, from, to: scrollY, shiftBefore: at, shiftAfter: to, set: set() });
+    } as typeof scrollBy;
+    shifts.push({
+      anchoring: CSS.supports('overflow-anchor', 'none'),
+      idle: typeof requestIdleCallback,
+      start,
+      before,
+      scrollY,
+      agent: navigator.userAgent,
+    });
     look();
     for (let i = 0; i < 1500 && set() < paragraphs.length; i++) {
       await frames(1);
