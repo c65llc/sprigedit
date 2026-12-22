@@ -171,11 +171,13 @@ test('a long document stays inside a column that narrows, and is set again', asy
     let most = 0;
     let turns = 0;
     const { documentElement } = document;
+    // The document alone: the demo's own controls may not fit a narrow window.
+    const root = document.querySelector('.au-markdown')!;
     while (innerWidth === 900 || turns < 5 || documentElement.style.getPropertyValue('overflow-anchor') !== '') {
       await new Promise(requestAnimationFrame);
       if (innerWidth === 900) continue;
       turns += 1;
-      most = Math.max(most, documentElement.scrollWidth - documentElement.clientWidth);
+      most = Math.max(most, root.scrollWidth - root.clientWidth);
     }
     return most;
   });

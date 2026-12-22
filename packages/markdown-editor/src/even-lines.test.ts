@@ -267,6 +267,15 @@ describe('attachEvenLines', () => {
     expect(root.innerHTML).toBe(`<p>${PROSE}</p>`);
   });
 
+  it('starts one new line after a space that spans elements', () => {
+    const root = page('<p>one two three four<em> </em> <b> </b>five six seven eight</p>');
+    attach(root);
+    const breaks = Array.from(root.querySelectorAll('.au-even-lines__break'));
+    expect(breaks).toHaveLength(root.querySelectorAll('.au-even-lines__line').length - 1);
+    // The last piece of the space, so that the rest of it stays on the line it ends.
+    expect(breaks[0]!.parentElement!.tagName).toBe('B');
+  });
+
   it('puts the page back exactly when detached', () => {
     const html = `<p class="lede">one <em>two three four five</em> six seven eight</p><ul><li>${PROSE}</li></ul>`;
     const root = page(html);

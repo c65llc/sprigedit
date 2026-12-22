@@ -199,7 +199,9 @@ const applyLines = (
     reversed(lines).map((line, back) => {
       const onLine = words.slice(line.start, line.end);
       const last = onLine[onLine.length - 1]!;
-      if (back > 0) for (const piece of reversed(last.space)) wrap(piece, BREAK_CLASS);
+      // The last piece only: a space can span elements, and each break starts a new line.
+      const space = last.space[last.space.length - 1];
+      if (back > 0 && space !== undefined) wrap(space, BREAK_CLASS);
 
       // One span for each text node the line touches.
       const spans = new Map<Text, Piece>();
