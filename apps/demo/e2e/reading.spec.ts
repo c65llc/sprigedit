@@ -68,9 +68,14 @@ test('the lines are set again when the column narrows', async ({ page }) => {
   const before = (await lineEnds(page))[0]!.ends.length;
 
   await page.setViewportSize({ width: 360, height: 900 });
-  await expect.poll(async () => (await lineEnds(page))[0]!.ends.length).toBeGreaterThan(before);
-  for (const { width, ends } of await lineEnds(page))
-    for (const end of ends) expect(end).toBeLessThanOrEqual(width + 0.5);
+  // One look at a time: until the next frame the old lines still stand, too wide for the column.
+  await expect
+    .poll(async () => {
+      const paragraphs = await lineEnds(page);
+      const tooWide = paragraphs.flatMap(({ width, ends }) => ends.filter((end) => end > width + 0.5));
+      return { moreLines: paragraphs[0]!.ends.length > before, tooWide };
+    })
+    .toEqual({ moreLines: true, tooWide: [] });
   await expect(page.locator(lines).first()).toBeVisible();
 });
 
@@ -79,4 +84,68 @@ test('a printed page wraps to its own width', async ({ page }) => {
   await expect(page.locator(lines).first()).toBeVisible();
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.au-even-lines').first()).toHaveCSS('white-space', 'normal');
+});
+
+test('a long document is set in the background without moving the text on screen', async ({ page }) => {
+  const errors = errorsOn(page);
+  await page.setViewportSize({ width: 900, height: 700 });
+  await page.goto('/reading.html');
+  await page.getByLabel('Even lines').uncheck();
+  const sentence = 'The boats that had gone out before breakfast were coming back one at a time, late in the day. ';
+  // Lengths vary, so that some paragraphs lose a line when they are set.
+  const body = Array.from(
+    { length: 200 },
+    (_, i) => `Paragraph ${i}. ${sentence.repeat(6).slice(0, 240 + ((i * 37) % 300))}`,
+  );
+  await page
+    .getByLabel('Your own Markdown file')
+    .setInputFiles({ name: 'long.md', mimeType: 'text/markdown', buffer: Buffer.from(body.join('\n\n')) });
+  await expect(page.locator('.au-markdown p')).toHaveCount(200);
+
+  const { atOnce, moved, height, shifts } = await page.evaluate(async () => {
+    const frames = (count: number): Promise<void> =>
+      new Promise((done) => {
+        const next = (left: number): void => void (left === 0 ? done() : requestAnimationFrame(() => next(left - 1)));
+        next(count);
+      });
+    scrollTo(0, document.documentElement.scrollHeight / 2);
+    await frames(5);
+    const paragraphs = Array.from(document.querySelectorAll('.au-markdown p'));
+    const visible = paragraphs.find((p) => p.getBoundingClientRect().bottom > 0)!;
+    const start = visible.getBoundingClientRect().top;
+    const before = document.documentElement.scrollHeight;
+    document.querySelector<HTMLInputElement>('input[type=checkbox]')!.click();
+    await frames(1);
+    const set = (): number => document.querySelectorAll('.au-even-lines').length;
+    const first = set();
+    let most = 0;
+    // Each time the paragraph shifted, for the failure message.
+    const shifts: object[] = [];
+    let last = 0;
+    const look = (): void => {
+      const { top, bottom, height } = visible.getBoundingClientRect();
+      const shift = top - start;
+      if (shift !== last) shifts.push({ shift, set: set(), top, bottom, height, scrollY });
+      last = shift;
+      most = Math.max(most, Math.abs(shift));
+    };
+    look();
+    for (let i = 0; i < 1500 && set() < paragraphs.length; i++) {
+      await frames(1);
+      look();
+    }
+    await frames(10);
+    look();
+    return { atOnce: first, moved: most, shifts, height: before - document.documentElement.scrollHeight };
+  });
+
+  expect(atOnce).toBeGreaterThan(0);
+  expect(atOnce).toBeLessThan(200);
+  await expect(page.locator('.au-even-lines')).toHaveCount(200);
+  // Nothing is left on the page's own style once the work is done.
+  await expect(page.locator('html')).not.toHaveAttribute('style', /overflow-anchor/);
+  // The text above did change height, and the text on screen did not follow it.
+  expect(height).toBeGreaterThan(100);
+  expect(moved, JSON.stringify(shifts)).toBeLessThan(2);
+  expect(errors).toEqual([]);
 });

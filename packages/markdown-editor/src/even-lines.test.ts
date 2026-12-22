@@ -11,6 +11,12 @@ let frames: (() => void)[] = [];
 /** What a paragraph's real layout adds to each line, to make a plan miss. */
 let overrun: (line: string) => number = () => 0;
 
+/** Where each block starts, in viewport px. */
+let topOf: (block: Element) => number = () => 0;
+/** The idle work asked for, oldest first. */
+let idle: (() => void)[] = [];
+const scrollBy = vi.fn();
+
 const box = (left: number, top: number, width: number): DOMRect =>
   ({ left, top, width, height: 16, right: left + width, bottom: top + 16 }) as DOMRect;
 
@@ -70,7 +76,14 @@ const linesOf = (el: Element): string[] => {
 beforeEach(() => {
   column = 200;
   overrun = () => 0;
+  topOf = () => 0;
   frames = [];
+  idle = [];
+  scrollBy.mockClear();
+  Object.defineProperty(document, 'scrollingElement', { value: document.documentElement, configurable: true });
+  Element.prototype.scrollBy = scrollBy;
+  vi.stubGlobal('requestIdleCallback', (callback: () => void) => idle.push(callback));
+  vi.stubGlobal('cancelIdleCallback', () => (idle = []));
   const real = window.getComputedStyle.bind(window);
   vi.stubGlobal('getComputedStyle', (el: HTMLElement) => ({
     direction: el.style.direction || 'ltr',
@@ -79,6 +92,7 @@ beforeEach(() => {
     letterSpacing: el.style.letterSpacing || 'normal',
     wordSpacing: 'normal',
     fontSize: '16px',
+    overflowY: el.style.overflowY || 'visible',
     display: real(el).display,
   }));
   vi.stubGlobal(
@@ -100,7 +114,7 @@ beforeEach(() => {
   };
   vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(() => column);
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-    if (this.matches('p, li')) return box(0, 0, column);
+    if (this.matches('p, li')) return box(0, topOf(this), column);
     // The host's own box keeps its width when its padding moves the paragraphs.
     if (getComputedStyle(this).display !== 'inline') return box(0, 0, 500);
     const texts = document.createTreeWalker(this, NodeFilter.SHOW_TEXT);
@@ -115,6 +129,8 @@ afterEach(() => {
   document.body.replaceChildren();
   Reflect.deleteProperty(Range.prototype, 'getBoundingClientRect');
   Reflect.deleteProperty(document, 'fonts');
+  Reflect.deleteProperty(document, 'scrollingElement');
+  Reflect.deleteProperty(Element.prototype, 'scrollBy');
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -259,5 +275,200 @@ describe('attachEvenLines', () => {
     detach();
     expect(root.innerHTML).toBe(html);
     expect(root.querySelector('li')!.childNodes).toHaveLength(1);
+  });
+
+  describe('in a long document', () => {
+    const isSet = (root: HTMLElement): boolean[] =>
+      Array.from(root.querySelectorAll('p'), (p) => p.classList.contains('au-even-lines'));
+    /** Six paragraphs, a screen and a half apart, with the third one on screen. */
+    const long = (): HTMLElement => {
+      const root = page(`<p>${PROSE}</p>`.repeat(6));
+      const paragraphs = Array.from(root.querySelectorAll('p'));
+      topOf = (block) => (paragraphs.indexOf(block as HTMLParagraphElement) - 2) * window.innerHeight * 1.5;
+      return root;
+    };
+
+    /** Make `el` scroll its own content, or, with nothing to scroll, only claim to. */
+    const scrolls = (el: HTMLElement, range: number): void => {
+      el.style.overflowY = 'auto';
+      Object.defineProperties(el, { clientHeight: { value: 100 }, scrollHeight: { value: 100 + range } });
+    };
+
+    it('sets the paragraphs near the view at once and the rest when idle, nearest first', () => {
+      const root = long();
+      // Each look at the clock ends the turn, so one turn sets one batch of four.
+      let now = 0;
+      vi.spyOn(performance, 'now').mockImplementation(() => (now += 100));
+      attach(root);
+      expect(isSet(root)).toEqual([false, false, true, true, false, false]);
+      idle.shift()!();
+      expect(isSet(root)).toEqual([true, true, true, true, true, true]);
+      expect(idle).toHaveLength(0);
+    });
+
+    it('stops when detached', () => {
+      const root = long();
+      const detach = attach(root);
+      expect(idle).toHaveLength(1);
+      detach();
+      expect(idle).toHaveLength(0);
+      expect(isSet(root)).not.toContain(true);
+    });
+
+    it("turns the browser's own scroll anchoring off while it works", () => {
+      const page = document.documentElement;
+      const held = vi.spyOn(page.style, 'setProperty');
+      const anchoring = (): unknown => held.mock.calls.filter(([name]) => name === 'overflow-anchor').at(-1)?.[1];
+
+      attach(long());
+      expect(anchoring()).toBe('none');
+      while (idle.length > 0) idle.shift()!();
+      expect(anchoring()).toBe('');
+
+      const detach = attach(long());
+      expect(anchoring()).toBe('none');
+      detach();
+      expect(anchoring()).toBe('');
+      expect(page.hasAttribute('style')).toBe(false);
+    });
+
+    it('keeps the anchoring off until every document in the page is done', () => {
+      const held = vi.spyOn(document.documentElement.style, 'setProperty');
+      const detachFirst = attach(long());
+      const detachSecond = attach(long());
+      detachFirst();
+      expect(held.mock.calls).toEqual([['overflow-anchor', 'none']]);
+      detachSecond();
+      detachSecond();
+      expect(held.mock.calls.slice(1)).toEqual([['overflow-anchor', '']]);
+    });
+
+    it('uses a timer where the browser has no idle callback', () => {
+      vi.stubGlobal('requestIdleCallback', undefined);
+      vi.useFakeTimers();
+      try {
+        const root = long();
+        attach(root);
+        vi.runAllTimers();
+        expect(isSet(root)).not.toContain(false);
+
+        const detached = long();
+        attach(detached)();
+        vi.runAllTimers();
+        expect(isSet(detached)).not.toContain(true);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('measures nearness from the pane that scrolls', () => {
+      const pane = page(`<div><div><p>${PROSE}</p><p>${PROSE}</p></div></div>`);
+      const scroller = pane.firstElementChild as HTMLElement;
+      scrolls(scroller, 1000);
+      const root = scroller.firstElementChild as HTMLElement;
+      const second = root.querySelectorAll('p')[1]!;
+      // The fake pane is 16px high, so 100px down is far away.
+      topOf = (block) => (block === second ? 100 : 0);
+      attach(root);
+      expect(isSet(root)).toEqual([true, false]);
+    });
+
+    it('holds the text on screen still, carrying the fraction a scroll cannot reach', () => {
+      const root = page(`<p>${PROSE}</p>`.repeat(3));
+      const [far, farther, visible] = root.querySelectorAll('p');
+      let scrolled = 0;
+      // Setting a paragraph above makes it 20.4px shorter; the page scrolls by whole pixels.
+      const shorter = (): number => [far!, farther!].filter((p) => p.className !== '').length * 20.4;
+      topOf = (block) => (block === visible ? 0 - shorter() - scrolled : -5000);
+      scrollBy.mockImplementation(({ top }: ScrollToOptions) => {
+        scrolled += Math.round(top!);
+      });
+      attach(root);
+      expect(scrollBy).not.toHaveBeenCalled();
+      idle.shift()!();
+      expect(scrollBy).toHaveBeenCalledOnce();
+      expect(Math.abs(topOf(visible!))).toBeLessThan(1);
+    });
+
+    it('scrolls the root itself when it is the pane that scrolls', () => {
+      const root = page(`<p>${PROSE}</p><p>${PROSE}</p>`);
+      scrolls(root, 1000);
+      const [far, visible] = root.querySelectorAll('p');
+      const scrolled: Element[] = [];
+      topOf = (block) => (block === visible ? (far!.className === '' ? 0 : -20) : -5000);
+      scrollBy.mockImplementation(function (this: Element) {
+        scrolled.push(this);
+      });
+      attach(root);
+      idle.shift()!();
+      expect(scrolled).toEqual([root]);
+    });
+
+    it('scrolls the page when the pane around the text has nothing to scroll', () => {
+      const root = page(`<p>${PROSE}</p><p>${PROSE}</p>`);
+      scrolls(root, 0);
+      const [far, visible] = root.querySelectorAll('p');
+      const scrolled: Element[] = [];
+      topOf = (block) => (block === visible ? (far!.className === '' ? 0 : -20) : -5000);
+      scrollBy.mockImplementation(function (this: Element) {
+        scrolled.push(this);
+      });
+      attach(root);
+      idle.shift()!();
+      expect(scrolled).toEqual([document.documentElement]);
+    });
+
+    it.each([
+      ['the body when the page itself does not scroll', 'hidden', 'BODY'],
+      ['the page when it takes over the scrolling of the body', '', 'HTML'],
+    ])('scrolls %s', (_, pageOverflow, expected) => {
+      const root = page(`<p>${PROSE}</p><p>${PROSE}</p>`);
+      const { body, documentElement } = document;
+      documentElement.style.overflowY = pageOverflow;
+      body.style.overflowY = 'auto';
+      const sizes = [vi.spyOn(body, 'clientHeight', 'get'), vi.spyOn(body, 'scrollHeight', 'get')];
+      sizes.forEach((size, i) => size.mockReturnValue(i === 0 ? 100 : 1100));
+      const [far, visible] = root.querySelectorAll('p');
+      const scrolled: string[] = [];
+      topOf = (block) => (block === visible ? (far!.className === '' ? 0 : -20) : -5000);
+      scrollBy.mockImplementation(function (this: Element) {
+        scrolled.push(this.tagName);
+      });
+      try {
+        attach(root);
+        idle.shift()!();
+        expect(scrolled).toEqual([expected]);
+      } finally {
+        documentElement.removeAttribute('style');
+        body.removeAttribute('style');
+        for (const size of sizes) size.mockRestore();
+      }
+    });
+
+    it('holds a code block after the last paragraph still', () => {
+      const root = page(`<p>${PROSE}</p><p>${PROSE}</p><pre>code</pre>`);
+      const first = root.querySelector('p')!;
+      topOf = () => -5000;
+      root.querySelector('pre')!.getBoundingClientRect = () => {
+        const top = first.className === '' ? 0 : -20;
+        return { top, bottom: top + 300, left: 0, right: 400, width: 400, height: 300 } as DOMRect;
+      };
+      attach(root);
+      idle.shift()!();
+      expect(scrollBy).toHaveBeenCalledWith({ top: -20, behavior: 'instant' });
+    });
+
+    it('holds the paragraph being read still, not the list item around it', () => {
+      const root = page(`<ul><li><p>${PROSE}</p><p>${PROSE}</p></li></ul>`);
+      const item = root.querySelector('li')!;
+      const [far, visible] = root.querySelectorAll('p');
+      // The item starts far above and reaches past the view; its top never moves.
+      item.getBoundingClientRect = () =>
+        ({ top: -5000, bottom: 4000, left: 0, right: 400, width: 400, height: 9000 }) as DOMRect;
+      topOf = (block) => (block === visible ? (far!.className === '' ? 0 : -20) : -5000);
+      attach(root);
+      idle.shift()!();
+      expect(scrollBy).toHaveBeenCalledWith({ top: -20, behavior: 'instant' });
+    });
   });
 });

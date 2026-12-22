@@ -106,6 +106,10 @@ const evenLines = createEvenLines(); // once, at module scope; 'meticulous' pull
 <Markdown body={body} render={render} evenLines={evenLines} />;
 ```
 
+Paragraphs within a screen of the view are set at once. In a long document the
+rest follow while the browser is idle, nearest first, and the text on screen
+stays where it is.
+
 The text itself does not change, so copying, find-in-page and offsets into the
 rendered text work as before. Paragraphs and simple list items are set. One that
 holds an image or a nested list, or is not left-aligned, left-to-right prose,
