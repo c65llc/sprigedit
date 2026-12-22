@@ -279,9 +279,12 @@ const setAll = (root: HTMLElement, breakLines: EvenLinesOptions['breakLines']): 
 
 /** What the layout depends on: when none of it moved, the lines still stand. */
 const layoutKey = (root: HTMLElement): string => {
-  const style = getComputedStyle(root.querySelector('p, li') ?? root);
+  const blocks = Array.from(root.querySelectorAll('p, li'));
+  const style = getComputedStyle(blocks[0] ?? root);
   const { fontSize, fontFamily, letterSpacing, wordSpacing } = style;
-  return [root.getBoundingClientRect().width, fontSize, fontFamily, letterSpacing, wordSpacing].join('|');
+  // The blocks' own widths: the host's padding can move them inside a root that keeps its size.
+  const widths = blocks.map((block) => block.getBoundingClientRect().width);
+  return [...widths, fontSize, fontFamily, letterSpacing, wordSpacing].join('|');
 };
 
 /**

@@ -100,7 +100,9 @@ beforeEach(() => {
   };
   vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(() => column);
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-    if (getComputedStyle(this).display !== 'inline') return box(0, 0, column);
+    if (this.matches('p, li')) return box(0, 0, column);
+    // The host's own box keeps its width when its padding moves the paragraphs.
+    if (getComputedStyle(this).display !== 'inline') return box(0, 0, 500);
     const texts = document.createTreeWalker(this, NodeFilter.SHOW_TEXT);
     const first = textBox(texts.nextNode() as Text, 0, 0);
     const last = texts.lastChild() as Text | null;
