@@ -1,10 +1,14 @@
-/* Paragraphs set by `attachEvenLines`: they may break only at the chosen
- * spaces. A printed page has its own width, so there the text wraps by itself. */
+/* Paragraphs set by `attachEvenLines`: a new line starts after each chosen
+ * space. Every other space may still wrap, so a paragraph whose column has just
+ * narrowed stays inside it until it is set again. A printed page has its own
+ * width, so there the text wraps by itself. */
 @media not print {
-  .au-even-lines {
-    white-space: nowrap;
+  .au-even-lines__break::after {
+    content: '\A';
+    white-space: pre;
   }
 }
-.au-even-lines__break {
-  white-space: normal;
+/* One long line, to read the words' widths from. */
+.au-even-lines--measuring {
+  white-space: nowrap;
 }

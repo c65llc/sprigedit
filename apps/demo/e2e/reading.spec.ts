@@ -83,14 +83,14 @@ test('a printed page wraps to its own width', async ({ page }) => {
   await page.goto('/reading.html');
   await expect(page.locator(lines).first()).toBeVisible();
   await page.emulateMedia({ media: 'print' });
-  await expect(page.locator('.au-even-lines').first()).toHaveCSS('white-space', 'normal');
+  const breaks = await page
+    .locator('.au-even-lines__break')
+    .evaluateAll((spaces) => spaces.map((space) => getComputedStyle(space, '::after').content));
+  expect(new Set(breaks)).toEqual(new Set(['none']));
 });
 
-test('a long document is set in the background without moving the text on screen', async ({ page }) => {
-  const errors = errorsOn(page);
-  await page.setViewportSize({ width: 900, height: 700 });
-  await page.goto('/reading.html');
-  await page.getByLabel('Even lines').uncheck();
+/** Open a document of 200 paragraphs. */
+const openLong = async (page: Page): Promise<void> => {
   const sentence = 'The boats that had gone out before breakfast were coming back one at a time, late in the day. ';
   // Lengths vary, so that some paragraphs lose a line when they are set.
   const body = Array.from(
@@ -101,6 +101,14 @@ test('a long document is set in the background without moving the text on screen
     .getByLabel('Your own Markdown file')
     .setInputFiles({ name: 'long.md', mimeType: 'text/markdown', buffer: Buffer.from(body.join('\n\n')) });
   await expect(page.locator('.au-markdown p')).toHaveCount(200);
+};
+
+test('a long document is set in the background without moving the text on screen', async ({ page }) => {
+  const errors = errorsOn(page);
+  await page.setViewportSize({ width: 900, height: 700 });
+  await page.goto('/reading.html');
+  await page.getByLabel('Even lines').uncheck();
+  await openLong(page);
 
   const { atOnce, moved, height, shifts } = await page.evaluate(async () => {
     const frames = (count: number): Promise<void> =>
@@ -148,4 +156,38 @@ test('a long document is set in the background without moving the text on screen
   expect(height).toBeGreaterThan(100);
   expect(moved, JSON.stringify(shifts)).toBeLessThan(2);
   expect(errors).toEqual([]);
+});
+
+test('a long document stays inside a column that narrows, and is set again', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 700 });
+  await page.goto('/reading.html');
+  await openLong(page);
+  // The page's own scroll anchoring comes back when every paragraph is set.
+  const settled = () => expect(page.locator('html')).not.toHaveAttribute('style', /overflow-anchor/);
+  await expect(page.locator('.au-even-lines')).toHaveCount(200);
+  await settled();
+
+  const widest = page.evaluate(async () => {
+    let most = 0;
+    let turns = 0;
+    const { documentElement } = document;
+    // The document alone: the demo's own controls may not fit a narrow window.
+    const root = document.querySelector('.au-markdown')!;
+    while (innerWidth === 900 || turns < 5 || documentElement.style.getPropertyValue('overflow-anchor') !== '') {
+      await new Promise(requestAnimationFrame);
+      if (innerWidth === 900) continue;
+      turns += 1;
+      most = Math.max(most, root.scrollWidth - root.clientWidth);
+    }
+    return most;
+  });
+  await page.setViewportSize({ width: 360, height: 700 });
+  expect(await widest).toBe(0);
+  await settled();
+
+  // Set for the new column: no line leaves a word or two behind, as old lines that wrap would.
+  const narrowed = await lineEnds(page);
+  await page.getByLabel('Even lines').uncheck();
+  await expect(page.locator(lines)).toHaveCount(0);
+  expect(meanGap(narrowed)).toBeLessThan(meanGap(await lineEnds(page)));
 });
