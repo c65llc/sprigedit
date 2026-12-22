@@ -288,6 +288,12 @@ describe('attachEvenLines', () => {
       return root;
     };
 
+    /** Make `el` scroll its own content, or, with nothing to scroll, only claim to. */
+    const scrolls = (el: HTMLElement, range: number): void => {
+      el.style.overflowY = 'auto';
+      Object.defineProperties(el, { clientHeight: { value: 100 }, scrollHeight: { value: 100 + range } });
+    };
+
     it('sets the paragraphs near the view at once and the rest when idle, nearest first', () => {
       const root = long();
       // Each look at the clock ends the turn, so one turn sets one batch of four.
@@ -328,8 +334,9 @@ describe('attachEvenLines', () => {
     });
 
     it('measures nearness from the pane that scrolls', () => {
-      const pane = page(`<div style="overflow-y: auto"><div><p>${PROSE}</p><p>${PROSE}</p></div></div>`);
+      const pane = page(`<div><div><p>${PROSE}</p><p>${PROSE}</p></div></div>`);
       const scroller = pane.firstElementChild as HTMLElement;
+      scrolls(scroller, 1000);
       const root = scroller.firstElementChild as HTMLElement;
       const second = root.querySelectorAll('p')[1]!;
       // The fake pane is 16px high, so 100px down is far away.
@@ -357,7 +364,7 @@ describe('attachEvenLines', () => {
 
     it('scrolls the root itself when it is the pane that scrolls', () => {
       const root = page(`<p>${PROSE}</p><p>${PROSE}</p>`);
-      root.style.overflowY = 'auto';
+      scrolls(root, 1000);
       const [far, visible] = root.querySelectorAll('p');
       const scrolled: Element[] = [];
       topOf = (block) => (block === visible ? (far!.className === '' ? 0 : -20) : -5000);
@@ -367,6 +374,20 @@ describe('attachEvenLines', () => {
       attach(root);
       idle.shift()!();
       expect(scrolled).toEqual([root]);
+    });
+
+    it('scrolls the page when the pane around the text has nothing to scroll', () => {
+      const root = page(`<p>${PROSE}</p><p>${PROSE}</p>`);
+      scrolls(root, 0);
+      const [far, visible] = root.querySelectorAll('p');
+      const scrolled: Element[] = [];
+      topOf = (block) => (block === visible ? (far!.className === '' ? 0 : -20) : -5000);
+      scrollBy.mockImplementation(function (this: Element) {
+        scrolled.push(this);
+      });
+      attach(root);
+      idle.shift()!();
+      expect(scrolled).toEqual([document.documentElement]);
     });
 
     it('holds the paragraph being read still, not the list item around it', () => {

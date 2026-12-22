@@ -286,7 +286,8 @@ const blocksOf = (root: HTMLElement): HTMLElement[] => Array.from(root.querySele
 /** The element that scrolls `root`: itself or the nearest scrolling ancestor, or the page. */
 const scrollerOf = (root: HTMLElement): Element => {
   for (let el: HTMLElement | null = root; el !== null && el !== root.ownerDocument.body; el = el.parentElement) {
-    if (/auto|scroll/.test(getComputedStyle(el).overflowY)) return el;
+    // `overflow-x: auto` alone also computes to `overflow-y: auto`, so ask for something to scroll.
+    if (el.scrollHeight > el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY)) return el;
   }
   return root.ownerDocument.scrollingElement ?? root.ownerDocument.documentElement;
 };
