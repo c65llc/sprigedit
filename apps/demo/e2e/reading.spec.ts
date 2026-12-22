@@ -97,7 +97,7 @@ test('a long document is set in the background without moving the text on screen
     .setInputFiles({ name: 'long.md', mimeType: 'text/markdown', buffer: Buffer.from(body.join('\n\n')) });
   await expect(page.locator('.au-markdown p')).toHaveCount(200);
 
-  const { atOnce, moved, height } = await page.evaluate(async () => {
+  const { atOnce, moved, height, shifts } = await page.evaluate(async () => {
     const frames = (count: number): Promise<void> =>
       new Promise((done) => {
         const next = (left: number): void => void (left === 0 ? done() : requestAnimationFrame(() => next(left - 1)));
@@ -114,13 +114,24 @@ test('a long document is set in the background without moving the text on screen
     const set = (): number => document.querySelectorAll('.au-even-lines').length;
     const first = set();
     let most = 0;
+    // Each time the paragraph shifted, for the failure message.
+    const shifts: object[] = [];
+    let last = 0;
+    const look = (): void => {
+      const { top, bottom, height } = visible.getBoundingClientRect();
+      const shift = top - start;
+      if (shift !== last) shifts.push({ shift, set: set(), top, bottom, height, scrollY });
+      last = shift;
+      most = Math.max(most, Math.abs(shift));
+    };
+    look();
     for (let i = 0; i < 1500 && set() < paragraphs.length; i++) {
       await frames(1);
-      most = Math.max(most, Math.abs(visible.getBoundingClientRect().top - start));
+      look();
     }
     await frames(10);
-    most = Math.max(most, Math.abs(visible.getBoundingClientRect().top - start));
-    return { atOnce: first, moved: most, height: before - document.documentElement.scrollHeight };
+    look();
+    return { atOnce: first, moved: most, shifts, height: before - document.documentElement.scrollHeight };
   });
 
   expect(atOnce).toBeGreaterThan(0);
@@ -128,6 +139,6 @@ test('a long document is set in the background without moving the text on screen
   await expect(page.locator('.au-even-lines')).toHaveCount(200);
   // The text above did change height, and the text on screen did not follow it.
   expect(height).toBeGreaterThan(100);
-  expect(moved).toBeLessThan(2);
+  expect(moved, JSON.stringify(shifts)).toBeLessThan(2);
   expect(errors).toEqual([]);
 });
