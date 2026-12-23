@@ -88,6 +88,14 @@ describe('mentionCompletionSource', () => {
     expect(source(completionAt('see @dave.x'))).toBeNull();
   });
 
+  it('takes a hyphen among the joining characters as itself, not as a range', () => {
+    const labels = (nameCharacters: string, text: string) =>
+      mentionCompletionSource([{ sigil: '@', nameCharacters, options: () => ['a/b-c'] }])(completionAt(text))?.options;
+    expect(labels('.#/~-', 'see @a/b')).toHaveLength(1);
+    expect(labels('/-~', 'see @a/b')).toHaveLength(1);
+    expect(labels('/-~', 'see @a:b')).toBeUndefined();
+  });
+
   it('does not trigger mid-word (no boundary before the sigil)', () => {
     expect(source(completionAt('a#b'))).toBeNull();
   });

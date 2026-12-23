@@ -199,7 +199,9 @@ export const mentionCompletionSource =
   (sources: readonly MentionSource[]) =>
   (context: CompletionContext): CompletionResult | null => {
     for (const src of sources) {
-      const name = `[\\w${escapeRegExp(src.nameCharacters ?? '')}-]*`;
+      // `escapeRegExp` leaves a hyphen, which between two others would mean a range.
+      const joins = escapeRegExp(src.nameCharacters ?? '').replaceAll('-', '\\-');
+      const name = `[\\w${joins}-]*`;
       const before = context.matchBefore(new RegExp(escapeRegExp(src.sigil) + name));
       if (before === null) continue;
       // Require a boundary before the sigil (not mid-word like `a#b`), matching
