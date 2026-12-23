@@ -3,7 +3,7 @@ import tsPlugin from '@typescript-eslint/eslint-plugin';
 import tsParser from '@typescript-eslint/parser';
 import reactPlugin from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
-import { amicusConventions } from '@amicus/eslint-config';
+import { sprigeditConventions } from '@sprigedit/eslint-config';
 
 export default [
   {
@@ -19,7 +19,7 @@ export default [
   },
   js.configs.recommended,
   // Suite-wide #756 rule: markers must reference an issue.
-  amicusConventions,
+  sprigeditConventions,
   {
     files: ['**/*.ts', '**/*.tsx'],
     languageOptions: {

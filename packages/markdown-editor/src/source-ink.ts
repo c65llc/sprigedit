@@ -114,7 +114,7 @@ export const sourceInkTags = styleTags({
 /**
  * A Daylight ink role by NAME — the core's `InkToken` (`crates/amicus-editor`,
  * `source_ink.rs`). Restated here rather than imported because the editor
- * stays decoupled from `@amicus/editor-wasm` (the convention `rich-mode.ts`
+ * stays decoupled from `@sprigedit/editor-wasm` (the convention `rich-mode.ts`
  * states); `INK_TOKEN_VAR` below is total over it, and `source-ink.test.ts`
  * fails on a token in the core's table that this union lacks.
  */
@@ -182,7 +182,7 @@ export const WASH_TOKEN_VAR: Record<WashToken, string> = {
  * R18: "the role → hue mapping lives once"). Nobody authors it here: it is
  * the core's `sourceInkTable()` written out verbatim to
  * `source-ink-table.generated.json` by `source-ink.test.ts` (a vitest file
- * snapshot — `pnpm -F @amicus/markdown-editor exec vitest run -u src/source-ink`
+ * snapshot — `pnpm -F @sprigedit/markdown-editor exec vitest run -u src/source-ink`
  * rewrites it). It is read from a committed file rather than from the wasm
  * because the table must be synchronous at module load and the core boots
  * asynchronously; the snapshot is what keeps the file the core's answer

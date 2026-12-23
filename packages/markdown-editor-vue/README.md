@@ -1,8 +1,8 @@
-# @amicus/markdown-editor-vue
+# @sprigedit/markdown-editor-vue
 
 The Markdown editor as a Vue 3 component with `v-model`, consumed as
 TypeScript source: a thin wrapper over the framework-free
-`@amicus/markdown-editor`.
+`@sprigedit/markdown-editor`.
 
 ## Installing
 
@@ -13,9 +13,9 @@ README (a git submodule, a pnpm workspace entry, Vite and the
 ```json
 {
   "dependencies": {
-    "@amicus/editor": "workspace:*",
-    "@amicus/markdown-editor": "workspace:*",
-    "@amicus/markdown-editor-vue": "workspace:*",
+    "@sprigedit/editor": "workspace:*",
+    "@sprigedit/markdown-editor": "workspace:*",
+    "@sprigedit/markdown-editor-vue": "workspace:*",
     "vue": "^3.5.0"
   }
 }
@@ -25,10 +25,10 @@ README (a git submodule, a pnpm workspace entry, Vite and the
 
 ```ts
 import { computed, createApp, defineComponent, h, ref } from 'vue';
-import '@amicus/markdown-editor/theme.css';
-import { createRichMode, createToolbarCore, initEditorCore } from '@amicus/editor';
-import type { EditorMode } from '@amicus/markdown-editor/mount';
-import { MarkdownEditor, type MarkdownEditorVueOptions } from '@amicus/markdown-editor-vue';
+import '@sprigedit/markdown-editor/theme.css';
+import { createRichMode, createToolbarCore, initEditorCore } from '@sprigedit/editor';
+import type { EditorMode } from '@sprigedit/markdown-editor/mount';
+import { MarkdownEditor, type MarkdownEditorVueOptions } from '@sprigedit/markdown-editor-vue';
 import { renderBlock } from './render'; // Markdown → sanitised HTML
 
 // Stable objects, made once: a new `rich` re-reads the whole document.

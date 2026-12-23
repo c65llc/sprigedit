@@ -32,7 +32,7 @@ import { describe, it, expect } from 'vitest';
 // core is found the way Node resolves it, so the scan follows the dependency.
 const REACT_DIR = join(process.cwd(), 'src');
 const CORE_DIR = join(
-  dirname(createRequire(join(process.cwd(), 'package.json')).resolve('@amicus/markdown-editor/package.json')),
+  dirname(createRequire(join(process.cwd(), 'package.json')).resolve('@sprigedit/markdown-editor/package.json')),
   'src',
 );
 

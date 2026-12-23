@@ -1,7 +1,7 @@
 import { useRef } from 'react';
-import { formatKeyHint, modeShortcut, type EditorMode } from '@amicus/markdown-editor';
+import { formatKeyHint, modeShortcut, type EditorMode } from '@sprigedit/markdown-editor';
 import { ModeGlyph, modeLabel, useModeAnnouncement } from './mode-glyph';
-import type { EnabledModes } from '@amicus/markdown-editor/editor-modes';
+import type { EnabledModes } from '@sprigedit/markdown-editor/editor-modes';
 import './mode-toggle.css';
 
 /**

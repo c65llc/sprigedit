@@ -39,7 +39,7 @@ export interface VisualBlock {
    * The block's structural kind (033 · finding 10) — what decides whether the
    * caret-block boundary is drawn round it.
    *
-   * Optional HERE and required in `@amicus/editor`'s own `VisualBlock`, which
+   * Optional HERE and required in `@sprigedit/editor`'s own `VisualBlock`, which
    * is where blocks are really made: a hand-built fixture may leave it out, and
    * absent means "not a container", so the box is not drawn. A missing kind can
    * therefore lose a boundary but can never invent one.
@@ -297,7 +297,7 @@ export const charIndexAtUtf16 = (text: string, utf16Offset: number): number => {
 /**
  * The UTF-16 code-unit offset in `text` at character index `charIndex` — converts
  * the core's source character offset back to a CM position before offsetting from
- * the block start. Identity for BMP text (cf. `charToUtf16` in `@amicus/editor`).
+ * the block start. Identity for BMP text (cf. `charToUtf16` in `@sprigedit/editor`).
  */
 export const utf16AtCharIndex = (text: string, charIndex: number): number => {
   let chars = 0;

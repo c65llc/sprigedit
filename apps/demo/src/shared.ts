@@ -1,16 +1,16 @@
 // What the three pages share: the sample document and the editor's options
 // that do not depend on the framework.
-import { createRichMode, createToolbarCore } from '@amicus/editor';
-import type { EditorMode } from '@amicus/markdown-editor/mount';
+import { createRichMode, createToolbarCore } from '@sprigedit/editor';
+import type { EditorMode } from '@sprigedit/markdown-editor/mount';
 import { renderBlock } from './render';
 
 // The editor's own stylesheet loads with it; the theme supplies the colours,
 // type and measures it reads. A host with its own design system declares those
 // instead.
-import '@amicus/markdown-editor/theme.css';
+import '@sprigedit/markdown-editor/theme.css';
 import './demo.css';
 
-export { initEditorCore } from '@amicus/editor';
+export { initEditorCore } from '@sprigedit/editor';
 
 /**
  * Visual mode's dependencies. Built once, at module scope: the editor treats a

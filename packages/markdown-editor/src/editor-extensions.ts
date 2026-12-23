@@ -29,7 +29,7 @@ import { linkClickHandler, type LinkFollow } from './link-click';
 import { codeHighlighter, fenceLanguages } from './code-highlight';
 import { gutterBand, gutterBandEnabled } from './gutter-band';
 import { sourceInkClasses, sourceInkTags, sourceInkTheme, type SourceHighlighting } from './source-ink';
-import { firstLineTitle, taskMarkerSpace, toCharRange, toCmRange } from '@amicus/editor';
+import { firstLineTitle, taskMarkerSpace, toCharRange, toCmRange } from '@sprigedit/editor';
 
 /**
  * The minimal mention sigil the editor needs to decorate inline mentions. The
@@ -61,6 +61,12 @@ export interface MentionSource {
   readonly sigil: string;
   /** Candidate completions for the current query (a prefix, lowercased). */
   readonly options: (query: string) => readonly MentionOption[];
+  /**
+   * What a name may hold besides letters, digits, `_` and `-`: `.#/~` for a
+   * vocabulary such as `@trip.timeline#days`. `options` is asked again after
+   * each of them, with the whole name so far, and a choice replaces all of it.
+   */
+  readonly nameCharacters?: string;
 }
 
 interface MentionRange {
@@ -193,7 +199,8 @@ export const mentionCompletionSource =
   (sources: readonly MentionSource[]) =>
   (context: CompletionContext): CompletionResult | null => {
     for (const src of sources) {
-      const before = context.matchBefore(new RegExp(escapeRegExp(src.sigil) + '[\\w-]*'));
+      const name = `[\\w${escapeRegExp(src.nameCharacters ?? '')}-]*`;
+      const before = context.matchBefore(new RegExp(escapeRegExp(src.sigil) + name));
       if (before === null) continue;
       // Require a boundary before the sigil (not mid-word like `a#b`), matching
       // the renderer's `(?:^|[^\w\`])` rule.
@@ -201,17 +208,22 @@ export const mentionCompletionSource =
         const prev = context.state.sliceDoc(before.from - 1, before.from);
         if (/[\w`]/.test(prev)) continue;
       }
-      const query = before.text.slice(src.sigil.length).toLowerCase();
+      const typed = before.text.slice(src.sigil.length);
+      const query = typed.toLowerCase();
+      // Typing on within one part of a name filters the list; the next part
+      // (the `days` of `@trip.timeline#days`) asks the source again.
+      const part = /[\w-]*$/.exec(typed)?.index ?? 0;
+      const validFor = new RegExp(`^${escapeRegExp(typed.slice(0, part))}[\\w-]*$`);
       if (query === '' && !context.explicit) {
         // Don't pop the full list the instant the sigil is typed unless asked.
-        return { from: before.from + src.sigil.length, options: [], validFor: /^[\w-]*$/ };
+        return { from: before.from + src.sigil.length, options: [], validFor };
       }
       const options = src
         .options(query)
         .map((opt) =>
           typeof opt === 'string' ? { label: opt, type: 'text' } : { label: opt.label, apply: opt.apply, type: 'text' },
         );
-      return { from: before.from + src.sigil.length, options, validFor: /^[\w-]*$/ };
+      return { from: before.from + src.sigil.length, options, validFor };
     }
     return null;
   };
@@ -432,7 +444,7 @@ export interface EditorExtensionOptions {
   readonly rich?: RichModeOptions;
   /**
    * Contextual floating-toolbar core hooks (#468): `selection_context` +
-   * `toggle_inline`/`toggle_block` in CM offsets (`@amicus/editor`'s
+   * `toggle_inline`/`toggle_block` in CM offsets (`@sprigedit/editor`'s
    * `createToolbarCore()`). Omit to disable the toolbar + its shortcuts. The
    * toolbar rides the selection, so it works in BOTH source and visual modes.
    */

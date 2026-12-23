@@ -1,31 +1,31 @@
 import { todoRequiresIssue } from './todo-requires-issue.js';
 
 /**
- * The `amicus` ESLint plugin: shared, suite-specific rules (#756).
+ * The `sprigedit` ESLint plugin: shared, suite-specific rules (#756).
  *
  * @type {import('eslint').ESLint.Plugin}
  */
-export const amicusPlugin = {
+export const sprigeditPlugin = {
   rules: {
     'todo-requires-issue': todoRequiresIssue,
   },
 };
 
 /**
- * Flat-config block that registers the `amicus` plugin and turns on the
+ * Flat-config block that registers the `sprigedit` plugin and turns on the
  * TODO(#nn) enforcement rule (#756). Spread this into each app/package
  * `eslint.config.js` so the whole suite shares one source of truth:
  *
  * ```js
- * import { amicusConventions } from '@amicus/eslint-config';
- * export default [ ...otherConfig, amicusConventions ];
+ * import { sprigeditConventions } from '@sprigedit/eslint-config';
+ * export default [ ...otherConfig, sprigeditConventions ];
  * ```
  *
  * @type {import('eslint').Linter.Config}
  */
-export const amicusConventions = {
-  plugins: { amicus: amicusPlugin },
+export const sprigeditConventions = {
+  plugins: { sprigedit: sprigeditPlugin },
   rules: {
-    'amicus/todo-requires-issue': 'error',
+    'sprigedit/todo-requires-issue': 'error',
   },
 };

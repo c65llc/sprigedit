@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { ModeSwitcher } from './mode-switcher';
-import type { EditorMode } from '@amicus/markdown-editor';
+import type { EditorMode } from '@sprigedit/markdown-editor';
 
 // jsdom reports a non-mac platform, so shortcut hints render as Ctrl+N.
 

@@ -24,16 +24,16 @@
     "ci": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build"
   },
   "dependencies": {
-    "@amicus/editor": "workspace:*",
-    "@amicus/markdown-editor": "workspace:*",
-    "@amicus/markdown-editor-preact": "workspace:*",
+    "@sprigedit/editor": "workspace:*",
+    "@sprigedit/markdown-editor": "workspace:*",
+    "@sprigedit/markdown-editor-preact": "workspace:*",
     "dompurify": "3.5.0",
     "markdown-it": "15.0.3",
     "preact": "10.29.8",
     "@tauri-apps/api": "2.13.0"
   },
   "devDependencies": {
-    "@amicus/eslint-config": "workspace:*",
+    "@sprigedit/eslint-config": "workspace:*",
     "@eslint/js": "9.12.0",
     "@playwright/test": "1.65.1",
     "@types/node": "26.6.6",

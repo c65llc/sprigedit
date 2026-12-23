@@ -1,6 +1,6 @@
 import MarkdownIt from 'markdown-it';
 import DOMPurify from 'dompurify';
-import { createRichMode, createToolbarCore } from '@amicus/editor';
+import { createRichMode, createToolbarCore } from '@sprigedit/editor';
 import { metadata } from './session';
 export const markdown = new MarkdownIt({ html: false, linkify: true });
 export const toolbar = createToolbarCore();

@@ -1,6 +1,6 @@
 // Replays the language-neutral session-replay fixtures
 // (`crates/amicus-editor/tests/sessions.json`) against the SHIPPED wasm binding
-// (`@amicus/editor-wasm`) — the wasm leg of the #478 conformance contract.
+// (`@sprigedit/editor-wasm`) — the wasm leg of the #478 conformance contract.
 // Where `golden.test.ts` pins single facade calls, each session here is a
 // recorded EDIT SEQUENCE (inserts, deletes, inline/block toggles) with the
 // expected text + selection after every step and at the end. The Rust core
@@ -28,7 +28,7 @@ import {
   type BlockToggle,
   type InlineMark,
   type Range,
-} from '@amicus/editor-wasm';
+} from '@sprigedit/editor-wasm';
 
 // Repo root is three levels up (src → editor → packages → root).
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');

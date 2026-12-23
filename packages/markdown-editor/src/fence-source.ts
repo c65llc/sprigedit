@@ -1,5 +1,5 @@
 // Fence grammar and mutation live in `amicus-editor` and are injected into the
-// UI by `@amicus/editor`. This module intentionally contains presentation
+// UI by `@sprigedit/editor`. This module intentionally contains presentation
 // choices only, so a host cannot grow a second CommonMark parser by accident.
 
 /**

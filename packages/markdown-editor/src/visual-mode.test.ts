@@ -5,7 +5,7 @@ import { visualMode, type VisualBlock } from './visual-mode';
 import { settleVisualMode } from './visual-shared';
 
 // A deterministic blank-line block segmenter over CM positions — stands in for
-// `@amicus/editor-wasm` `segment()` so the test asserts the surface contract
+// `@sprigedit/editor-wasm` `segment()` so the test asserts the surface contract
 // (call counts + active-block behaviour), not the core's parsing.
 const blockSegment = (source: string): VisualBlock[] => {
   const blocks: VisualBlock[] = [];

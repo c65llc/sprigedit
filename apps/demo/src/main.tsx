@@ -1,7 +1,7 @@
 // The editor in React.
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { MarkdownEditor, type EditorMode } from '@amicus/markdown-editor-react';
+import { MarkdownEditor, type EditorMode } from '@sprigedit/markdown-editor-react';
 import { MODES, SAMPLE, describeLength, initEditorCore, rich, toolbar } from './shared';
 
 function App(): React.JSX.Element {

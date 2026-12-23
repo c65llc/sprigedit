@@ -1,8 +1,8 @@
 import { render } from 'preact';
-import { configureMermaidFrame } from '@amicus/markdown-editor';
-import { initEditorCore } from '@amicus/editor';
+import { configureMermaidFrame } from '@sprigedit/markdown-editor';
+import { initEditorCore } from '@sprigedit/editor';
 import { isTauri } from '@tauri-apps/api/core';
-import '@amicus/markdown-editor/theme.css';
+import '@sprigedit/markdown-editor/theme.css';
 import './style.css';
 import { App, prepareRecovery } from './app';
 try {

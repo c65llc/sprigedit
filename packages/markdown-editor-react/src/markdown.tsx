@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import DOMPurify from 'dompurify';
-import { attachEvenLines, enhanceRenderedMarkdown, type EvenLinesOptions } from '@amicus/markdown-editor';
+import { attachEvenLines, enhanceRenderedMarkdown, type EvenLinesOptions } from '@sprigedit/markdown-editor';
 import './markdown.css';
 
 /**
@@ -40,7 +40,7 @@ export interface MarkdownProps {
   readonly className?: string;
   /**
    * Break paragraphs so their lines end evenly (`createEvenLines()` from
-   * `@amicus/editor`). Off when absent. Pass a stable reference: a new object
+   * `@sprigedit/editor`). Off when absent. Pass a stable reference: a new object
    * sets every paragraph again.
    */
   readonly evenLines?: EvenLinesOptions;

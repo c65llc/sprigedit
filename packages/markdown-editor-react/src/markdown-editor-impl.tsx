@@ -12,10 +12,10 @@ import {
   type MarkdownEditorController,
   type MarkdownEditorHandle,
   type MarkdownEditorOptions,
-} from '@amicus/markdown-editor/mount';
+} from '@sprigedit/markdown-editor/mount';
 
 // The handle, the options and every type they name now live in the
-// framework-free `@amicus/markdown-editor/mount`; they are re-exported
+// framework-free `@sprigedit/markdown-editor/mount`; they are re-exported
 // here so every existing import path keeps working.
 export type {
   MarkdownEditorHandle,
@@ -45,7 +45,7 @@ export type {
   BlockInsertIcon,
   PaneSyncOptions,
   SplitPane,
-} from '@amicus/markdown-editor/mount';
+} from '@sprigedit/markdown-editor/mount';
 
 export interface MarkdownEditorProps extends MarkdownEditorOptions {
   readonly className?: string;

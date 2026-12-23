@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { MarkdownEditor, type MarkdownEditorHandle } from '@amicus/markdown-editor-preact';
+import { MarkdownEditor, type MarkdownEditorHandle } from '@sprigedit/markdown-editor-preact';
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { host, cancelled, type FileEntry, type OpenedFile } from './host';
 import {

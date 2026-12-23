@@ -1,7 +1,7 @@
 {
-  "name": "@amicus/eslint-config",
+  "name": "@sprigedit/eslint-config",
   "version": "0.1.0",
-  "description": "Shared ESLint building blocks for the suite (#756). Ships the `amicus/todo-requires-issue` rule — every TODO/FIXME marker must reference a GitHub issue (`TODO(#42)`), enforcing the CONTRIBUTING.md convention in CI instead of relying on reviewer vigilance — packaged as a flat-config block each app/package spreads into its own config.",
+  "description": "Shared ESLint building blocks for the suite (#756). Ships the `sprigedit/todo-requires-issue` rule — every TODO/FIXME marker must reference a GitHub issue (`TODO(#42)`), enforcing the CONTRIBUTING.md convention in CI instead of relying on reviewer vigilance — packaged as a flat-config block each app/package spreads into its own config.",
   "license": "AGPL-3.0-only",
   "private": true,
   "type": "module",

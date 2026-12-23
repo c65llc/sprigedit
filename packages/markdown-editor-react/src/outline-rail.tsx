@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type JSX, type ReactNode } from 'react';
 import { WIDE_RAIL_MIN_WIDTH } from './rail-metrics';
 import { EditorIcon } from './icon';
-import { extractOutline, outlineWordCount, type OutlineEntry } from '@amicus/markdown-editor';
+import { extractOutline, outlineWordCount, type OutlineEntry } from '@sprigedit/markdown-editor';
 import './outline-rail.css';
 
 // The threshold lives in `./rail-metrics`; a host's chrome geometry module

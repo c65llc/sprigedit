@@ -1,5 +1,5 @@
 {
-  "name": "@amicus/markdown-editor",
+  "name": "@sprigedit/markdown-editor",
   "version": "0.1.0",
   "description": "Framework-free core of the Markdown editor (CodeMirror 6). Depends on no UI framework.",
   "license": "AGPL-3.0-only",
@@ -33,7 +33,7 @@
     "ci": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run test:coverage"
   },
   "dependencies": {
-    "@amicus/editor": "workspace:*",
+    "@sprigedit/editor": "workspace:*",
     "@codemirror/autocomplete": "6.20.4",
     "@codemirror/commands": "6.11.1",
     "@codemirror/lang-html": "6.4.12",
@@ -55,7 +55,7 @@
     "mermaid": "12.3.0"
   },
   "devDependencies": {
-    "@amicus/eslint-config": "workspace:*",
+    "@sprigedit/eslint-config": "workspace:*",
     "@eslint/js": "9.12.0",
     "@types/dompurify": "3.2.0",
     "@types/node": "26.6.6",

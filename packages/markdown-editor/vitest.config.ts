@@ -17,8 +17,8 @@ export default defineConfig({
         'src/**/*.test.ts',
         'src/index.ts',
         // Pure re-export barrel of the shared Rust table model (#722) bridged
-        // through `@amicus/editor`/`@amicus/editor-wasm`; the model is covered
-        // by `@amicus/editor`'s table.test.ts + the crate's tests/golden
+        // through `@sprigedit/editor`/`@sprigedit/editor-wasm`; the model is covered
+        // by `@sprigedit/editor`'s table.test.ts + the crate's tests/golden
         // vectors, and the wasm core can't instantiate under jsdom here.
         'src/gfm-table.ts',
         // A one-line dynamic `import('mermaid')` (B4 #1670), exercised only

@@ -123,10 +123,10 @@ wasm-toolchain: ## Ensure the wasm32 target, the PINNED wasm-pack ($(WASM_PACK_V
 		printf '%s\n' "$$expected" > "$$stamp"; \
 	fi
 
-wasm-editor: wasm-toolchain ## Rebuild the committed @amicus/editor-wasm artifact from crates/amicus-editor (web target)
+wasm-editor: wasm-toolchain ## Rebuild the committed @sprigedit/editor-wasm artifact from crates/amicus-editor (web target)
 	$(WASM_BUILD_ENV) wasm-pack build crates/amicus-editor -t web --out-dir "$(CURDIR)/packages/editor-wasm/pkg" -- --features wasm
 	@rm -f packages/editor-wasm/pkg/.gitignore   # wasm-pack writes `*`; the artifact is committed
-	@echo "✅ @amicus/editor-wasm rebuilt — commit packages/editor-wasm/pkg if it changed"
+	@echo "✅ @sprigedit/editor-wasm rebuilt — commit packages/editor-wasm/pkg if it changed"
 
 # wasm-check compares the four generated code files, not pkg/package.json,
 # which wasm-pack writes from the crate's Cargo.toml. Check its licence here.
@@ -156,7 +156,7 @@ wasm-check: wasm-toolchain ## Verify the committed wasm artifact matches crate s
 		packages/editor-wasm/pkg/amicus_editor.d.ts \
 		packages/editor-wasm/pkg/amicus_editor_bg.wasm \
 		packages/editor-wasm/pkg/amicus_editor_bg.wasm.d.ts || { \
-			echo "❌ @amicus/editor-wasm drifted from crates/amicus-editor — commit the rebuilt packages/editor-wasm/pkg."; \
+			echo "❌ @sprigedit/editor-wasm drifted from crates/amicus-editor — commit the rebuilt packages/editor-wasm/pkg."; \
 			echo "   (If CI reported drift you can't reproduce, run 'cargo clean' first: a warm target/ masks it.)"; \
 			exit 1; }
 	@echo "✅ committed wasm artifact matches crate source"

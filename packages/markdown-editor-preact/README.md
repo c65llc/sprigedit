@@ -1,7 +1,7 @@
-# @amicus/markdown-editor-preact
+# @sprigedit/markdown-editor-preact
 
 The Markdown editor as a Preact 10 component, consumed as TypeScript source: a
-thin wrapper over the framework-free `@amicus/markdown-editor`. It imports
+thin wrapper over the framework-free `@sprigedit/markdown-editor`. It imports
 nothing from `preact/compat`, so it does not change how the rest of your app
 behaves.
 
@@ -14,9 +14,9 @@ README (a git submodule, a pnpm workspace entry, Vite and the
 ```json
 {
   "dependencies": {
-    "@amicus/editor": "workspace:*",
-    "@amicus/markdown-editor": "workspace:*",
-    "@amicus/markdown-editor-preact": "workspace:*",
+    "@sprigedit/editor": "workspace:*",
+    "@sprigedit/markdown-editor": "workspace:*",
+    "@sprigedit/markdown-editor-preact": "workspace:*",
     "preact": "^10.0.0"
   }
 }
@@ -28,10 +28,10 @@ README (a git submodule, a pnpm workspace entry, Vite and the
 /** @jsxImportSource preact */
 import { render } from 'preact';
 import { useState } from 'preact/hooks';
-import '@amicus/markdown-editor/theme.css';
-import { createRichMode, createToolbarCore, initEditorCore } from '@amicus/editor';
-import type { EditorMode } from '@amicus/markdown-editor/mount';
-import { MarkdownEditor } from '@amicus/markdown-editor-preact';
+import '@sprigedit/markdown-editor/theme.css';
+import { createRichMode, createToolbarCore, initEditorCore } from '@sprigedit/editor';
+import type { EditorMode } from '@sprigedit/markdown-editor/mount';
+import { MarkdownEditor } from '@sprigedit/markdown-editor-preact';
 import { renderBlock } from './render'; // Markdown → sanitised HTML
 
 // Stable objects, made once: a new `rich` re-reads the whole document.

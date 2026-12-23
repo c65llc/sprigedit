@@ -1,6 +1,6 @@
 // Host-side glue around the wasm editor core (ADR 0014), shared by wiki, drafts
 // and sosta so each only injects its own renderer. Keeps `@amicus/ui` free of a
-// `@amicus/editor-wasm` dependency: the apps depend on THIS package for the
+// `@sprigedit/editor-wasm` dependency: the apps depend on THIS package for the
 // `segment` adapter + eager init, and on `@amicus/ui` for `visualMode`.
 
 import initEditorWasm, {
@@ -67,7 +67,7 @@ import initEditorWasm, {
   type TaskListItem,
   type ExportDialect,
   type ExportOpts,
-} from '@amicus/editor-wasm';
+} from '@sprigedit/editor-wasm';
 import {
   toCmBlocks,
   toCmRange,
@@ -118,13 +118,13 @@ export type {
   SoftBreakPolicy,
   HeadingStyle,
   BlockToggleOpts,
-} from '@amicus/editor-wasm';
-import type { HeadingStyle } from '@amicus/editor-wasm';
+} from '@sprigedit/editor-wasm';
+import type { HeadingStyle } from '@sprigedit/editor-wasm';
 export type {
   DocumentAnalysis as CoreDocumentAnalysis,
   DocumentOutline as CoreDocumentOutline,
   DocumentAnalysisOpts,
-} from '@amicus/editor-wasm';
+} from '@sprigedit/editor-wasm';
 
 /**
  * The `<MarkdownEditor visual={…}>` options. Structurally identical to
@@ -180,7 +180,7 @@ const markEditorCoreReady = (): void => {
   readyListeners.clear();
 };
 
-/** @internal Used by the test-only synchronous bootstrap (`@amicus/editor/test-init`) to register readiness. */
+/** @internal Used by the test-only synchronous bootstrap (`@sprigedit/editor/test-init`) to register readiness. */
 export const __markEditorCoreReadyForTests = (): void => markEditorCoreReady();
 
 /**
@@ -855,7 +855,7 @@ export const formatDocument = (source: string): FormatDocumentResult => {
 // --- GFM table model (#722) ---
 //
 // Thin bridge over the shared Rust model in `crates/amicus-editor` (the `table`
-// module, exposed through `@amicus/editor-wasm`). These replace the former
+// module, exposed through `@sprigedit/editor-wasm`). These replace the former
 // hand-kept TypeScript and Swift copies in the host apps; see
 // ADR 0017 decision 3. The wasm boundary returns `GfmTable | undefined` for the
 // fallible ops; we normalize `undefined` → `null` so the signatures match the
@@ -966,7 +966,7 @@ export const exportDocument = async (
 //
 // The shared line probe / block detection / checkbox toggle that `task-list.ts`
 // in `@amicus/ui` re-exports verbatim (replacing its former hand-rolled copy).
-// Bridged to the Rust `task_list` module via `@amicus/editor-wasm`, exactly like
+// Bridged to the Rust `task_list` module via `@sprigedit/editor-wasm`, exactly like
 // the GFM table model. Before the core is ready these no-op the same way the
 // table helpers do (#797): a non-task answer / unchanged source.
 

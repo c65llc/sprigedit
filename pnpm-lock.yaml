@@ -29,19 +29,19 @@ importers:
 
   apps/demo:
     dependencies:
-      '@amicus/editor':
+      '@sprigedit/editor':
         specifier: workspace:*
         version: link:../../packages/editor
-      '@amicus/markdown-editor':
+      '@sprigedit/markdown-editor':
         specifier: workspace:*
         version: link:../../packages/markdown-editor
-      '@amicus/markdown-editor-preact':
+      '@sprigedit/markdown-editor-preact':
         specifier: workspace:*
         version: link:../../packages/markdown-editor-preact
-      '@amicus/markdown-editor-react':
+      '@sprigedit/markdown-editor-react':
         specifier: workspace:*
         version: link:../../packages/markdown-editor-react
-      '@amicus/markdown-editor-vue':
+      '@sprigedit/markdown-editor-vue':
         specifier: workspace:*
         version: link:../../packages/markdown-editor-vue
       dompurify:
@@ -63,7 +63,7 @@ importers:
         specifier: 3.5.46
         version: 3.5.46(@typescript/typescript6@6.0.2)
     devDependencies:
-      '@amicus/eslint-config':
+      '@sprigedit/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
       '@eslint/js':
@@ -111,13 +111,13 @@ importers:
 
   apps/edit:
     dependencies:
-      '@amicus/editor':
+      '@sprigedit/editor':
         specifier: workspace:*
         version: link:../../packages/editor
-      '@amicus/markdown-editor':
+      '@sprigedit/markdown-editor':
         specifier: workspace:*
         version: link:../../packages/markdown-editor
-      '@amicus/markdown-editor-preact':
+      '@sprigedit/markdown-editor-preact':
         specifier: workspace:*
         version: link:../../packages/markdown-editor-preact
       '@tauri-apps/api':
@@ -133,7 +133,7 @@ importers:
         specifier: 10.29.8
         version: 10.29.8
     devDependencies:
-      '@amicus/eslint-config':
+      '@sprigedit/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
       '@eslint/js':
@@ -193,11 +193,11 @@ importers:
 
   packages/editor:
     dependencies:
-      '@amicus/editor-wasm':
+      '@sprigedit/editor-wasm':
         specifier: workspace:*
         version: link:../editor-wasm
     devDependencies:
-      '@amicus/eslint-config':
+      '@sprigedit/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
       '@eslint/js':
@@ -256,7 +256,7 @@ importers:
 
   packages/markdown-editor:
     dependencies:
-      '@amicus/editor':
+      '@sprigedit/editor':
         specifier: workspace:*
         version: link:../editor
       '@codemirror/autocomplete':
@@ -317,7 +317,7 @@ importers:
         specifier: 12.3.0
         version: 12.3.0
     devDependencies:
-      '@amicus/eslint-config':
+      '@sprigedit/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
       '@eslint/js':
@@ -362,11 +362,11 @@ importers:
 
   packages/markdown-editor-preact:
     dependencies:
-      '@amicus/markdown-editor':
+      '@sprigedit/markdown-editor':
         specifier: workspace:*
         version: link:../markdown-editor
     devDependencies:
-      '@amicus/eslint-config':
+      '@sprigedit/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
       '@codemirror/view':
@@ -414,17 +414,17 @@ importers:
 
   packages/markdown-editor-react:
     dependencies:
-      '@amicus/markdown-editor':
+      '@sprigedit/markdown-editor':
         specifier: workspace:*
         version: link:../markdown-editor
       dompurify:
         specifier: 3.5.0
         version: 3.5.0
     devDependencies:
-      '@amicus/editor':
+      '@sprigedit/editor':
         specifier: workspace:*
         version: link:../editor
-      '@amicus/eslint-config':
+      '@sprigedit/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
       '@codemirror/commands':
@@ -502,11 +502,11 @@ importers:
 
   packages/markdown-editor-vue:
     dependencies:
-      '@amicus/markdown-editor':
+      '@sprigedit/markdown-editor':
         specifier: workspace:*
         version: link:../markdown-editor
     devDependencies:
-      '@amicus/eslint-config':
+      '@sprigedit/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
       '@codemirror/view':

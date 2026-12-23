@@ -6,7 +6,7 @@ const ruleTester = new RuleTester({
   languageOptions: { ecmaVersion: 2022, sourceType: 'module' },
 });
 
-describe('amicus/todo-requires-issue', () => {
+describe('sprigedit/todo-requires-issue', () => {
   it('passes compliant markers and rejects bare ones', () => {
     ruleTester.run('todo-requires-issue', todoRequiresIssue, {
       valid: [

@@ -41,7 +41,7 @@ src/format.rs     format_source — the canonical markdown source formatter (#62
 src/emphasis.rs   the formatter's inline _→* emphasis-marker normalization (CommonMark delimiter algorithm + self-check)
 src/highlight.rs  source-mode syntax classification (the TrellisEdit source_spans port, ADR 0016 decision 2)
 src/session.rs    the DocumentSession seam (load/apply/snapshot) — plain text now, Loro-ready (ADR 0014 decision 4)
-src/wasm.rs       web / Tauri-frontend binding   (feature = "wasm", wasm-bindgen) — packaged as @amicus/editor-wasm
+src/wasm.rs       web / Tauri-frontend binding   (feature = "wasm", wasm-bindgen) — packaged as @sprigedit/editor-wasm
 src/ffi.rs        Apple + Android binding        (feature = "ffi",  UniFFI)       — compile-check only (codegen Phase 3)
 tests/vectors.json  language-neutral golden vectors — the cross-platform contract
 tests/golden.rs     replays vectors.json (segment / offset_map round-trip / toggle_inline / selection_context / toggle_block / highlight_spans / format_source)
@@ -225,12 +225,12 @@ emphasis) is rejected and left as `_`.
 
 ## How each platform consumes it
 
-| Platform                 | Mechanism    | Status (Phase 0)                                                                                           |
-| ------------------------ | ------------ | ---------------------------------------------------------------------------------------------------------- |
-| **Rust / Tauri backend** | plain `rlib` | live — `cargo test -p amicus-editor`                                                                       |
-| **Web / Tauri frontend** | wasm-bindgen | packaged as `@amicus/editor-wasm` (committed, drift-checked in CI); the web surface consumes it in Phase 1 |
-| **Apple (Swift)**        | UniFFI       | wrappers compile-check; codegen lands with the native surface                                              |
-| **Android (Kotlin)**     | UniFFI       | wrappers compile-check; codegen lands with the native surface                                              |
+| Platform                 | Mechanism    | Status (Phase 0)                                                                                              |
+| ------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------- |
+| **Rust / Tauri backend** | plain `rlib` | live — `cargo test -p amicus-editor`                                                                          |
+| **Web / Tauri frontend** | wasm-bindgen | packaged as `@sprigedit/editor-wasm` (committed, drift-checked in CI); the web surface consumes it in Phase 1 |
+| **Apple (Swift)**        | UniFFI       | wrappers compile-check; codegen lands with the native surface                                                 |
+| **Android (Kotlin)**     | UniFFI       | wrappers compile-check; codegen lands with the native surface                                                 |
 
 ## The conformance contract
 
@@ -251,7 +251,7 @@ map to the delimiter's visual position by design.
   contract (opaque, self-describing snapshot bytes; char-range splice edits) is
   fixed so that swap touches no editing surface.
 - **The web surface, native surfaces, and the mobile webview** — Phases 1–3.
-  (The `@amicus/editor-wasm` package is consumed by `@amicus/editor`.)
+  (The `@sprigedit/editor-wasm` package is consumed by `@sprigedit/editor`.)
 
 ## Open questions carried into Phase 1
 

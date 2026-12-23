@@ -1,7 +1,7 @@
 // The character→UTF-16 offset adapter, shared by every app that wires Visual
 // mode (#410 / ADR 0014). Pure — no wasm, no DOM — so it's unit-tested directly.
 //
-// `@amicus/editor-wasm` `segment()` reports **character** offsets; CodeMirror
+// `@sprigedit/editor-wasm` `segment()` reports **character** offsets; CodeMirror
 // positions are **UTF-16 code-unit** offsets. They coincide for BMP text and
 // diverge only on astral characters (emoji, etc.).
 
@@ -113,7 +113,7 @@ export const toCharRange = (range: OffsetRange, source: string): OffsetRange => 
 
 /**
  * The token classification of one highlight span — structurally identical to
- * `@amicus/editor-wasm`'s `HighlightClass` AND `@amicus/ui`'s `RichSpanKind`,
+ * `@sprigedit/editor-wasm`'s `HighlightClass` AND `@amicus/ui`'s `RichSpanKind`,
  * redefined here so this module stays pure (no wasm import) while remaining
  * assignable at both boundaries (the same convention as {@link VisualBlock}).
  */

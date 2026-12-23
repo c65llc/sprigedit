@@ -7,7 +7,7 @@
 // editor blurs.
 //
 // The core hooks are INJECTED (the same decoupling as `visualMode`): the editor
-// stays free of a wasm dependency, and the host adapter (`@amicus/editor`'s
+// stays free of a wasm dependency, and the host adapter (`@sprigedit/editor`'s
 // `createToolbarCore`) owns the character↔UTF-16 conversion, so every offset
 // crossing THIS module's boundary is already a CodeMirror (UTF-16) position.
 //

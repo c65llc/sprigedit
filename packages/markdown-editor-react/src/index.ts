@@ -1,12 +1,12 @@
-// @amicus/markdown-editor-react — React components for the Markdown editor.
+// @sprigedit/markdown-editor-react — React components for the Markdown editor.
 //
-// Re-exports the framework-free core (`@amicus/markdown-editor`), so a React
+// Re-exports the framework-free core (`@sprigedit/markdown-editor`), so a React
 // host needs only this package. `<MarkdownEditor>` is code-split: its CodeMirror
 // stack loads on first render (#740). Tests that read the live editor DOM
 // synchronously import the eager component from
-// `@amicus/markdown-editor-react/eager` instead.
+// `@sprigedit/markdown-editor-react/eager` instead.
 
-export * from '@amicus/markdown-editor';
+export * from '@sprigedit/markdown-editor';
 
 export { MarkdownEditor, type MarkdownEditorProps } from './markdown-editor';
 export { Markdown, type MarkdownProps, type MarkdownMention } from './markdown';

@@ -1,5 +1,5 @@
 // Replays the amicus-editor golden vectors (`crates/amicus-editor/tests/vectors.json`)
-// against the SHIPPED wasm binding (`@amicus/editor-wasm`) — the wasm half of the
+// against the SHIPPED wasm binding (`@sprigedit/editor-wasm`) — the wasm half of the
 // cross-platform conformance contract (ADR 0012 decision 4, #313). The Rust side
 // replays the same file in `crates/amicus-editor/tests/golden.rs`; this suite proves
 // the wasm marshalling (tsify-next typed boundary) returns identical values, char
@@ -48,7 +48,7 @@ import {
   type InlineMark,
   type InsertTemplate,
   type Range,
-} from '@amicus/editor-wasm';
+} from '@sprigedit/editor-wasm';
 
 // Repo root is three levels up (src → editor → packages → root).
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');

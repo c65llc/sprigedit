@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { forceParsing, syntaxTree } from '@codemirror/language';
-import { sourceInkTable } from '@amicus/editor';
+import { sourceInkTable } from '@sprigedit/editor';
 import {
   CORE_SOURCE_INK,
   INK_TOKEN_VAR,

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { EditorIcon, type EditorIconName } from './icon';
-import type { EditorMode } from '@amicus/markdown-editor';
+import type { EditorMode } from '@sprigedit/markdown-editor';
 import './mode-toggle.css';
 
 /**
