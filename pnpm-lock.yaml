@@ -15,9 +15,9 @@ overrides:
   source-map-js@1: '>=1.2.2 <2'
 
 patchedDependencies:
-  '@codemirror/view@6.43.10':
-    hash: ejvlaidbkluehs7hqlqji4xd2y
-    path: patches/@codemirror__view@6.43.10.patch
+  '@codemirror/view@6.43.15':
+    hash: qzfk7no56rq4mbmyavk2f5akmq
+    path: patches/@codemirror__view@6.43.15.patch
 
 importers:
 
@@ -63,15 +63,15 @@ importers:
         specifier: 3.5.46
         version: 3.5.46(@typescript/typescript6@6.0.2)
     devDependencies:
-      '@sprigedit/eslint-config':
-        specifier: workspace:*
-        version: link:../../packages/eslint-config
       '@eslint/js':
         specifier: 9.12.0
         version: 9.12.0
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
+      '@sprigedit/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
       '@types/node':
         specifier: 26.6.6
         version: 26.6.6
@@ -133,15 +133,15 @@ importers:
         specifier: 10.29.8
         version: 10.29.8
     devDependencies:
-      '@sprigedit/eslint-config':
-        specifier: workspace:*
-        version: link:../../packages/eslint-config
       '@eslint/js':
         specifier: 9.12.0
         version: 9.12.0
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
+      '@sprigedit/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
       '@tauri-apps/cli':
         specifier: 2.13.0
         version: 2.13.0
@@ -197,12 +197,12 @@ importers:
         specifier: workspace:*
         version: link:../editor-wasm
     devDependencies:
-      '@sprigedit/eslint-config':
-        specifier: workspace:*
-        version: link:../eslint-config
       '@eslint/js':
         specifier: 9.12.0
         version: 9.12.0
+      '@sprigedit/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
       '@types/node':
         specifier: 26.6.6
         version: 26.6.6
@@ -256,9 +256,6 @@ importers:
 
   packages/markdown-editor:
     dependencies:
-      '@sprigedit/editor':
-        specifier: workspace:*
-        version: link:../editor
       '@codemirror/autocomplete':
         specifier: 6.20.4
         version: 6.20.4
@@ -299,14 +296,17 @@ importers:
         specifier: 6.7.6
         version: 6.7.6
       '@codemirror/view':
-        specifier: 6.43.10
-        version: 6.43.10(patch_hash=ejvlaidbkluehs7hqlqji4xd2y)
+        specifier: 6.43.15
+        version: 6.43.15(patch_hash=qzfk7no56rq4mbmyavk2f5akmq)
       '@lezer/common':
         specifier: 1.5.5
         version: 1.5.5
       '@lezer/highlight':
         specifier: 1.2.5
         version: 1.2.5
+      '@sprigedit/editor':
+        specifier: workspace:*
+        version: link:../editor
       dompurify:
         specifier: 3.5.0
         version: 3.5.0
@@ -317,12 +317,12 @@ importers:
         specifier: 12.3.0
         version: 12.3.0
     devDependencies:
-      '@sprigedit/eslint-config':
-        specifier: workspace:*
-        version: link:../eslint-config
       '@eslint/js':
         specifier: 9.12.0
         version: 9.12.0
+      '@sprigedit/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
       '@types/dompurify':
         specifier: 3.2.0
         version: 3.2.0
@@ -366,15 +366,15 @@ importers:
         specifier: workspace:*
         version: link:../markdown-editor
     devDependencies:
-      '@sprigedit/eslint-config':
-        specifier: workspace:*
-        version: link:../eslint-config
       '@codemirror/view':
-        specifier: 6.43.10
-        version: 6.43.10(patch_hash=ejvlaidbkluehs7hqlqji4xd2y)
+        specifier: 6.43.15
+        version: 6.43.15(patch_hash=qzfk7no56rq4mbmyavk2f5akmq)
       '@eslint/js':
         specifier: 9.12.0
         version: 9.12.0
+      '@sprigedit/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
       '@types/node':
         specifier: 26.6.6
         version: 26.6.6
@@ -421,21 +421,21 @@ importers:
         specifier: 3.5.0
         version: 3.5.0
     devDependencies:
+      '@codemirror/commands':
+        specifier: 6.11.1
+        version: 6.11.1
+      '@codemirror/view':
+        specifier: 6.43.15
+        version: 6.43.15(patch_hash=qzfk7no56rq4mbmyavk2f5akmq)
+      '@eslint/js':
+        specifier: 9.12.0
+        version: 9.12.0
       '@sprigedit/editor':
         specifier: workspace:*
         version: link:../editor
       '@sprigedit/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@codemirror/commands':
-        specifier: 6.11.1
-        version: 6.11.1
-      '@codemirror/view':
-        specifier: 6.43.10
-        version: 6.43.10(patch_hash=ejvlaidbkluehs7hqlqji4xd2y)
-      '@eslint/js':
-        specifier: 9.12.0
-        version: 9.12.0
       '@testing-library/jest-dom':
         specifier: 7.0.1
         version: 7.0.1(@testing-library/dom@10.4.1)(vitest@5.1.1)
@@ -506,15 +506,15 @@ importers:
         specifier: workspace:*
         version: link:../markdown-editor
     devDependencies:
-      '@sprigedit/eslint-config':
-        specifier: workspace:*
-        version: link:../eslint-config
       '@codemirror/view':
-        specifier: 6.43.10
-        version: 6.43.10(patch_hash=ejvlaidbkluehs7hqlqji4xd2y)
+        specifier: 6.43.15
+        version: 6.43.15(patch_hash=qzfk7no56rq4mbmyavk2f5akmq)
       '@eslint/js':
         specifier: 9.12.0
         version: 9.12.0
+      '@sprigedit/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
       '@types/node':
         specifier: 26.6.6
         version: 26.6.6
@@ -720,8 +720,8 @@ packages:
   '@codemirror/streamparser@6.0.0':
     resolution: {integrity: sha512-JTFPF6xrfjt0mnfGPgzcLiMwYmvIyNaoizp8BYzv8FE8KrT6GBGDZ190rtt+O7Wke3gG/MFHyiY9YGNeimof4w==}
 
-  '@codemirror/view@6.43.10':
-    resolution: {integrity: sha512-vVWLvd4fKWYN/pMcwUrg6dWeublxmSz+V+52ZjW3h64IVN9cRUYLk5Km4JDT9vifxAFfDtNOIFxKYENthcolJQ==}
+  '@codemirror/view@6.43.15':
+    resolution: {integrity: sha512-HHsfpqFeHyXLs983pSRe38Xajs0vFWZQ2BuX0m7Ki8w3jZ5iD8cuR3lBz2/5/X53Dhf32SBHKh6rtSTB6tKeGw==}
 
   '@emnapi/core@2.0.0-beta.2':
     resolution: {integrity: sha512-MzCVoWtcg4Pm2B3je5mMvYMvj3MmBKw+fU7vbsJc9/iT8ip6/eYIHo/Dsm/mr+wsHB6SEyJDuxB09Yy6r/8+4A==}
@@ -3399,14 +3399,14 @@ snapshots:
     dependencies:
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.43.10(patch_hash=ejvlaidbkluehs7hqlqji4xd2y)
+      '@codemirror/view': 6.43.15(patch_hash=qzfk7no56rq4mbmyavk2f5akmq)
       '@lezer/common': 1.5.5
 
   '@codemirror/commands@6.11.1':
     dependencies:
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.43.10(patch_hash=ejvlaidbkluehs7hqlqji4xd2y)
+      '@codemirror/view': 6.43.15(patch_hash=qzfk7no56rq4mbmyavk2f5akmq)
       '@lezer/common': 1.5.5
 
   '@codemirror/lang-css@6.3.1':
@@ -3424,7 +3424,7 @@ snapshots:
       '@codemirror/lang-javascript': 6.2.5
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.43.10(patch_hash=ejvlaidbkluehs7hqlqji4xd2y)
+      '@codemirror/view': 6.43.15(patch_hash=qzfk7no56rq4mbmyavk2f5akmq)
       '@lezer/common': 1.5.5
       '@lezer/css': 1.3.3
       '@lezer/html': 1.3.13
@@ -3435,7 +3435,7 @@ snapshots:
       '@codemirror/language': 6.13.1
       '@codemirror/lint': 6.9.7
       '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.43.10(patch_hash=ejvlaidbkluehs7hqlqji4xd2y)
+      '@codemirror/view': 6.43.15(patch_hash=qzfk7no56rq4mbmyavk2f5akmq)
       '@lezer/common': 1.5.5
       '@lezer/javascript': 1.5.4
 
@@ -3445,7 +3445,7 @@ snapshots:
       '@codemirror/lang-html': 6.4.12
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.43.10(patch_hash=ejvlaidbkluehs7hqlqji4xd2y)
+      '@codemirror/view': 6.43.15(patch_hash=qzfk7no56rq4mbmyavk2f5akmq)
       '@lezer/common': 1.5.5
       '@lezer/markdown': 1.6.4
 
@@ -3467,7 +3467,7 @@ snapshots:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.43.10(patch_hash=ejvlaidbkluehs7hqlqji4xd2y)
+      '@codemirror/view': 6.43.15(patch_hash=qzfk7no56rq4mbmyavk2f5akmq)
       '@lezer/common': 1.5.5
       '@lezer/xml': 1.0.6
 
@@ -3485,7 +3485,7 @@ snapshots:
     dependencies:
       '@codemirror/state': 6.7.6
       '@codemirror/streamparser': 6.0.0
-      '@codemirror/view': 6.43.10(patch_hash=ejvlaidbkluehs7hqlqji4xd2y)
+      '@codemirror/view': 6.43.15(patch_hash=qzfk7no56rq4mbmyavk2f5akmq)
       '@lezer/common': 1.5.5
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.10
@@ -3498,13 +3498,13 @@ snapshots:
   '@codemirror/lint@6.9.7':
     dependencies:
       '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.43.10(patch_hash=ejvlaidbkluehs7hqlqji4xd2y)
+      '@codemirror/view': 6.43.15(patch_hash=qzfk7no56rq4mbmyavk2f5akmq)
       crelt: 1.0.7
 
   '@codemirror/search@6.7.2':
     dependencies:
       '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.43.10(patch_hash=ejvlaidbkluehs7hqlqji4xd2y)
+      '@codemirror/view': 6.43.15(patch_hash=qzfk7no56rq4mbmyavk2f5akmq)
       crelt: 1.0.7
 
   '@codemirror/state@6.7.6':
@@ -3513,7 +3513,7 @@ snapshots:
 
   '@codemirror/streamparser@6.0.0': {}
 
-  '@codemirror/view@6.43.10(patch_hash=ejvlaidbkluehs7hqlqji4xd2y)':
+  '@codemirror/view@6.43.15(patch_hash=qzfk7no56rq4mbmyavk2f5akmq)':
     dependencies:
       '@codemirror/state': 6.7.6
       crelt: 1.0.7

@@ -55,7 +55,7 @@ Apply the CodeMirror patch the editor is tested with, in your root
 {
   "pnpm": {
     "patchedDependencies": {
-      "@codemirror/view@6.43.10": "sprigedit/patches/@codemirror__view@6.43.10.patch"
+      "@codemirror/view@6.43.15": "sprigedit/patches/@codemirror__view@6.43.15.patch"
     }
   }
 }

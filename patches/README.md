@@ -1,6 +1,6 @@
 # Dependency patches
 
-## @codemirror/view 6.43.10 — virtual-gap precedence (#2934/#2759)
+## @codemirror/view 6.43.15 — virtual-gap precedence (#2934/#2759)
 
 A long soft-wrapped paragraph can join many source lines through replacement
 widgets. When CodeMirror's virtual line gap begins at one of those replacements,
