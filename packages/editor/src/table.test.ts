@@ -1,14 +1,14 @@
 // The GFM table model bridged from the Rust editor core (#722). These are the
 // web (wasm) replay of the model that used to be a hand-ported TS copy in
 // the suite's UI package (`gfm-table.test.ts`) — moved here because the bridge
-// runs over `@amicus/editor-wasm`, which node instantiates synchronously via
+// runs over `@sprigedit/editor-wasm`, which node instantiates synchronously via
 // `initSync` (the same pattern as `golden.test.ts`). The crate replays the same
 // behavior in `crates/amicus-editor/src/table.rs` unit tests + the shared
 // golden vectors (`crates/amicus-editor/tests/vectors.json`).
 //
-// We import the `@amicus/editor` wrappers (which normalize the wasm
+// We import the `@sprigedit/editor` wrappers (which normalize the wasm
 // `T | undefined` fallible results to the `T | null` contract `@amicus/ui`
-// consumes), not the raw `@amicus/editor-wasm` exports, so this asserts the
+// consumes), not the raw `@sprigedit/editor-wasm` exports, so this asserts the
 // host-side glue too.
 
 import { describe, it, expect } from 'vitest';
@@ -16,7 +16,7 @@ import { initEditorCoreSyncForTests } from './test-init';
 
 // Instantiate the committed wasm artifact synchronously before the describe
 // blocks' module-level table constants are built (the node `initSync` bootstrap;
-// the browser path inits async via `@amicus/editor`'s `initEditorCore`).
+// the browser path inits async via `@sprigedit/editor`'s `initEditorCore`).
 initEditorCoreSyncForTests();
 
 import {

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { ChangeSet, EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
-import { installRangeRectStubs } from '@amicus/editor/test-preset';
+import { installRangeRectStubs } from '@sprigedit/editor/test-preset';
 import {
   imageInsert,
   insertImageFiles,

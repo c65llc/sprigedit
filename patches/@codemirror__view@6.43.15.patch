@@ -1,8 +1,8 @@
 diff --git a/dist/index.cjs b/dist/index.cjs
-index cc4479630842d33424ba0ecb49587851a57f6488..de888d4c54d07de40be37b9a2ed8a7674048824d 100644
+index a75cdaf6caef51a98adee80a57536a9ca12a1e85..9df60f0c8f6a1ca8b13662f6f420209bf21661e0 100644
 --- a/dist/index.cjs
 +++ b/dist/index.cjs
-@@ -2903,7 +2903,7 @@ class DocView {
+@@ -2955,7 +2955,7 @@ class DocView {
          this.view = view;
          this.decorations = [];
          this.blockWrappers = [];
@@ -11,7 +11,7 @@ index cc4479630842d33424ba0ecb49587851a57f6488..de888d4c54d07de40be37b9a2ed8a767
          this.domChanged = null;
          this.hasComposition = null;
          this.editContextFormatting = Decoration.none;
-@@ -3405,7 +3405,7 @@ class DocView {
+@@ -3457,7 +3457,7 @@ class DocView {
          return Decoration.set(deco);
      }
      updateDeco() {
@@ -20,7 +20,7 @@ index cc4479630842d33424ba0ecb49587851a57f6488..de888d4c54d07de40be37b9a2ed8a767
          let allDeco = this.view.state.facet(decorations).map(d => {
              let dynamic = this.dynamicDecorationMap[i++] = typeof d == "function";
              return dynamic ? d(this.view) : d;
-@@ -3420,11 +3420,13 @@ class DocView {
+@@ -3472,11 +3472,13 @@ class DocView {
              this.dynamicDecorationMap[i++] = dynamicOuter;
              allDeco.push(state.RangeSet.join(outerDeco));
          }
@@ -37,10 +37,10 @@ index cc4479630842d33424ba0ecb49587851a57f6488..de888d4c54d07de40be37b9a2ed8a767
          while (i < this.decorations.length)
              this.dynamicDecorationMap[i++] = false;
 diff --git a/dist/index.js b/dist/index.js
-index c64457ffacf98ada3f0cb1681b973829718297dd..d5d6d35c7b61330662b4494944a038e1a3e2038b 100644
+index bda68ef32c8741c3c3f85bcf877953496ccf6e20..e4c5d80519f36171ce00473c5622aa88298864b5 100644
 --- a/dist/index.js
 +++ b/dist/index.js
-@@ -2899,7 +2899,7 @@ class DocView {
+@@ -2951,7 +2951,7 @@ class DocView {
          this.view = view;
          this.decorations = [];
          this.blockWrappers = [];
@@ -49,7 +49,7 @@ index c64457ffacf98ada3f0cb1681b973829718297dd..d5d6d35c7b61330662b4494944a038e1
          this.domChanged = null;
          this.hasComposition = null;
          this.editContextFormatting = Decoration.none;
-@@ -3401,7 +3401,7 @@ class DocView {
+@@ -3453,7 +3453,7 @@ class DocView {
          return Decoration.set(deco);
      }
      updateDeco() {
@@ -58,7 +58,7 @@ index c64457ffacf98ada3f0cb1681b973829718297dd..d5d6d35c7b61330662b4494944a038e1
          let allDeco = this.view.state.facet(decorations).map(d => {
              let dynamic = this.dynamicDecorationMap[i++] = typeof d == "function";
              return dynamic ? d(this.view) : d;
-@@ -3416,11 +3416,13 @@ class DocView {
+@@ -3468,11 +3468,13 @@ class DocView {
              this.dynamicDecorationMap[i++] = dynamicOuter;
              allDeco.push(RangeSet.join(outerDeco));
          }

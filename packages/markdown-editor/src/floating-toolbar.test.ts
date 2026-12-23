@@ -3,7 +3,7 @@ import { EditorState, type StateEffect } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { floatingToolbar, type SelectionContext } from './floating-toolbar';
 
-// A controllable fake of the core hooks — stands in for `@amicus/editor`'s
+// A controllable fake of the core hooks — stands in for `@sprigedit/editor`'s
 // `createToolbarCore()` (jsdom can't load the wasm core) so these tests assert
 // the surface contract: when the toolbar shows/hides, what it calls the core
 // with (CM offsets), and that it applies `EditResult`s verbatim. The core's own
@@ -43,7 +43,7 @@ const fakeCore = () => ({
     };
   }),
   // Faithful stand-in for the core's `insert_template` (#1018): the real splice
-  // + selection live in Rust (golden-vector pinned, replayed in `@amicus/editor`);
+  // + selection live in Rust (golden-vector pinned, replayed in `@sprigedit/editor`);
   // this only lets the toolbar-dispatch plumbing be exercised here. A `link`/
   // `image` no-op returns the source unchanged (the dispatch's swallow sentinel).
   insertTemplate: vi.fn((source: string, range: { start: number; end: number }, template: string) =>

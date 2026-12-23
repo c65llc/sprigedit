@@ -14,7 +14,7 @@
 //     (memoized), the entered block reveals its source — no re-segment;
 //   - an explicit *settle* (idle debounce) → re-segment the whole document.
 //
-// The core (`@amicus/editor-wasm` `segment`) and the markdown renderer are
+// The core (`@sprigedit/editor-wasm` `segment`) and the markdown renderer are
 // INJECTED, so the editor stays decoupled from both — the app wires them.
 //
 // The widget/click/offset plumbing shared with Rich mode (#626) lives in
@@ -50,7 +50,7 @@ export type { VisualBlock } from './visual-shared';
  * Dependencies a host injects to drive Visual mode, keeping the editor free of
  * a hard dependency on the wasm core or a specific renderer.
  *
- * ⚠️ Offset units: `@amicus/editor-wasm` `segment()` returns **character**
+ * ⚠️ Offset units: `@sprigedit/editor-wasm` `segment()` returns **character**
  * offsets, while CodeMirror positions are **UTF-16 code-unit** offsets. For
  * BMP text they coincide; the host adapter must convert for astral characters
  * (see the spike write-up). `segment` here is expected to already return CM

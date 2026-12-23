@@ -8,7 +8,7 @@ import { EditorView } from '@codemirror/view';
 // not behind a Suspense boundary. The lazy boundary itself is covered by
 // `markdown-editor-lazy.test.tsx`.
 import { MarkdownEditor, type MarkdownEditorHandle, type EditorSigil } from './markdown-editor-impl';
-import type { InsertTemplate } from '@amicus/markdown-editor';
+import type { InsertTemplate } from '@sprigedit/markdown-editor';
 
 const hashtag: EditorSigil = { sigil: '#', pattern: /(?:^|[^\w`])#([a-z0-9][a-z0-9_-]*)/gi };
 
@@ -225,7 +225,7 @@ describe('MarkdownEditor', () => {
 
 describe('MarkdownEditor — the ref handle', () => {
   // What each method DOES is the framework-free core's to test
-  // (`@amicus/markdown-editor`'s mount-handle.test.ts). What this component
+  // (`@sprigedit/markdown-editor`'s mount-handle.test.ts). What this component
   // owns is the one handle it gives `ref`: every method reaches the live editor.
   it('delegates every handle method to the mounted editor', () => {
     const ref = createRef<MarkdownEditorHandle>();

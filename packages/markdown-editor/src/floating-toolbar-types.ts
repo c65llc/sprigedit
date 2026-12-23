@@ -1,7 +1,7 @@
 // Shared type contracts for the floating toolbar (#468 / #755 split). These are
 // the structural twins of the editor core's wasm-facade types, redefined here
 // (and renamed where they'd shadow a global — `ToolbarRange` vs the DOM `Range`)
-// so the editor stays free of a wasm dependency: `@amicus/editor`'s adapter
+// so the editor stays free of a wasm dependency: `@sprigedit/editor`'s adapter
 // owns the character↔UTF-16 conversion, so every offset crossing this boundary
 // is already a CodeMirror (UTF-16) position.
 
@@ -11,7 +11,7 @@ import type { Command } from '@codemirror/view';
  * A half-open `[start, end)` range in **CodeMirror (UTF-16)** positions.
  * Structurally identical to the wasm facade's `Range`, redefined (and renamed —
  * `Range` would shadow the DOM global) so this package stays free of a wasm
- * dependency; `@amicus/editor`'s adapter converts to/from the core's character
+ * dependency; `@sprigedit/editor`'s adapter converts to/from the core's character
  * offsets.
  */
 export interface ToolbarRange {
@@ -86,7 +86,7 @@ export interface EditResult {
 /**
  * The core hooks the toolbar dispatches through — `selection_context` /
  * `toggle_inline` / `toggle_block`, adapted to **CodeMirror (UTF-16)** positions
- * on both sides. `@amicus/editor`'s `createToolbarCore()` is the production
+ * on both sides. `@sprigedit/editor`'s `createToolbarCore()` is the production
  * implementation; tests inject fakes.
  */
 export interface FloatingToolbarOptions {
@@ -126,7 +126,7 @@ export interface FloatingToolbarOptions {
 
 /**
  * The result of a whole-document format (#629) in **CodeMirror (UTF-16)**
- * terms. Structurally identical to `@amicus/editor`'s `FormatDocumentResult`,
+ * terms. Structurally identical to `@sprigedit/editor`'s `FormatDocumentResult`,
  * redefined here so this package stays free of a wasm dependency — the same
  * convention as {@link ToolbarRange}.
  */
@@ -138,7 +138,7 @@ export interface FormatDocumentResult {
 }
 
 /**
- * The injected whole-document formatter (#629) — `@amicus/editor`'s
+ * The injected whole-document formatter (#629) — `@sprigedit/editor`'s
  * `formatDocument` is the production implementation; tests inject fakes. The
  * same decoupling as {@link FloatingToolbarOptions}, carried as its own object
  * (not a toolbar hook) because formatting is document-wide, not

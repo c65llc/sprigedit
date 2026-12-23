@@ -1,15 +1,15 @@
-# @amicus/markdown-editor
+# @sprigedit/markdown-editor
 
 The framework-free Markdown editor (CodeMirror 6), consumed as TypeScript
 source. It imports no UI framework. The components wrap it:
 
-| Package                                   | For                                                              |
-| ----------------------------------------- | ---------------------------------------------------------------- |
-| `@amicus/markdown-editor`                 | Any page: `mountMarkdownEditor(element, options)`                |
-| [`@amicus/markdown-editor-react`][react]  | React 19: `<MarkdownEditor>`, plus the outline rail and switches |
-| [`@amicus/markdown-editor-preact`][preac] | Preact 10: `<MarkdownEditor>`                                    |
-| [`@amicus/markdown-editor-vue`][vue]      | Vue 3: `<MarkdownEditor v-model>`                                |
-| [`@amicus/editor`][editor]                | The wasm core's loader and the helpers that build mode options   |
+| Package                                      | For                                                              |
+| -------------------------------------------- | ---------------------------------------------------------------- |
+| `@sprigedit/markdown-editor`                 | Any page: `mountMarkdownEditor(element, options)`                |
+| [`@sprigedit/markdown-editor-react`][react]  | React 19: `<MarkdownEditor>`, plus the outline rail and switches |
+| [`@sprigedit/markdown-editor-preact`][preac] | Preact 10: `<MarkdownEditor>`                                    |
+| [`@sprigedit/markdown-editor-vue`][vue]      | Vue 3: `<MarkdownEditor v-model>`                                |
+| [`@sprigedit/editor`][editor]                | The wasm core's loader and the helpers that build mode options   |
 
 [react]: ../markdown-editor-react/README.md
 [preac]: ../markdown-editor-preact/README.md
@@ -55,7 +55,7 @@ Apply the CodeMirror patch the editor is tested with, in your root
 {
   "pnpm": {
     "patchedDependencies": {
-      "@codemirror/view@6.43.10": "sprigedit/patches/@codemirror__view@6.43.10.patch"
+      "@codemirror/view@6.43.15": "sprigedit/patches/@codemirror__view@6.43.15.patch"
     }
   }
 }
@@ -66,8 +66,8 @@ Then depend on the packages you use. A plain-DOM host needs these two:
 ```json
 {
   "dependencies": {
-    "@amicus/editor": "workspace:*",
-    "@amicus/markdown-editor": "workspace:*"
+    "@sprigedit/editor": "workspace:*",
+    "@sprigedit/markdown-editor": "workspace:*"
   }
 }
 ```
@@ -114,11 +114,11 @@ written to `strict`, `noUncheckedIndexedAccess` and
 ## Loading the wasm core
 
 Visual mode reads the document through a Rust core compiled to WebAssembly
-(`@amicus/editor-wasm`, about 450 KB). Load it once, before the editor needs
+(`@sprigedit/editor-wasm`, about 450 KB). Load it once, before the editor needs
 it. The simplest way is to wait for it before you render:
 
 ```ts
-import { initEditorCore } from '@amicus/editor';
+import { initEditorCore } from '@sprigedit/editor';
 
 await initEditorCore();
 // …then mount the editor.
@@ -133,7 +133,7 @@ document when it arrives. Until then the editor shows plain Markdown, still
 editable:
 
 ```ts
-import { warmEditorCore, onEditorCoreReady } from '@amicus/editor';
+import { warmEditorCore, onEditorCoreReady } from '@sprigedit/editor';
 
 warmEditorCore(); // starts the load when the browser is idle; retries on failure
 const stop = onEditorCoreReady(() => editor.settle()); // re-segment once ready
@@ -142,9 +142,9 @@ const stop = onEditorCoreReady(() => editor.settle()); // re-segment once ready
 ## Mounting without a framework
 
 ```ts
-import '@amicus/markdown-editor/theme.css';
-import { createRichMode, createToolbarCore, initEditorCore } from '@amicus/editor';
-import { mountMarkdownEditor } from '@amicus/markdown-editor/mount';
+import '@sprigedit/markdown-editor/theme.css';
+import { createRichMode, createToolbarCore, initEditorCore } from '@sprigedit/editor';
+import { mountMarkdownEditor } from '@sprigedit/markdown-editor/mount';
 import { renderBlock } from './render'; // your Markdown → sanitised HTML
 
 await initEditorCore();
@@ -231,7 +231,7 @@ time.
 | `onSubmit`           | `() => void`                     | ⌘↵ / Ctrl+↵.                                                                                                                        |
 | `submitOnEnter`      | `boolean`                        | Create-time. Plain ↵ submits too: a single-line field.                                                                              |
 | `sigils`             | `EditorSigil[]`                  | Create-time. Mentions to decorate (`#tag`, `@person`).                                                                              |
-| `mentionSources`     | `MentionSource[]`                | Create-time. Autocomplete lists for those sigils.                                                                                   |
+| `mentionSources`     | `MentionSource[]`                | Create-time. Autocomplete lists for those sigils; `nameCharacters` lets a name hold `.`, `#`…                                       |
 | `onFollowLink`       | `(target, follow) => void`       | Create-time presence. ⌘-click on a `[[wikilink]]`; ⌘-click on a URL opens a new tab.                                                |
 | `onSelectionChange`  | `(selected: string) => void`     | Create-time presence. The selected text, when it changes.                                                                           |
 | `onFindQuery`        | `(query: string) => void`        | Create-time presence. The find field's query, when it changes.                                                                      |
@@ -320,7 +320,7 @@ its own design system declares them; any other host imports the default theme
 once:
 
 ```ts
-import '@amicus/markdown-editor/theme.css';
+import '@sprigedit/markdown-editor/theme.css';
 ```
 
 It gives plain neutral colours with a blue accent, the platform's system

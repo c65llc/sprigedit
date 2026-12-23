@@ -56,7 +56,7 @@ describe('mountMarkdownEditor — format() handle (#628)', () => {
       selection: { start: range.start, end: range.end },
     })),
     // Faithful stand-in for the core's `insert_template` (#1018): the real splice
-    // lives in Rust (golden-vector pinned, replayed in `@amicus/editor`); this
+    // lives in Rust (golden-vector pinned, replayed in `@sprigedit/editor`); this
     // lets the format() handle's template dispatch be exercised here.
     insertTemplate: vi.fn((source: string, range: { start: number; end: number }, template: string) => {
       const text = source.slice(range.start, range.end);
@@ -200,7 +200,7 @@ describe('mountMarkdownEditor — format() handle (#628)', () => {
 
 describe('mountMarkdownEditor — formatDocument() handle (#629)', () => {
   // A controllable formatter fake (the production implementation is
-  // @amicus/editor's formatDocument over the wasm core, golden-vectored in the
+  // @sprigedit/editor's formatDocument over the wasm core, golden-vectored in the
   // crate) — these assert the surface wiring: minimal change, caret remap,
   // and the canonical no-op.
   const fakeFormat = (newSource: string, caretMap: (pos: number) => number = (pos) => pos) => ({
@@ -269,7 +269,7 @@ const replaceCount = (view: EditorView): number => {
 };
 
 // Deterministic blank-line block segmenter over CM positions (stands in for
-// @amicus/editor-wasm `segment()`), so these assert the surface wiring.
+// @sprigedit/editor-wasm `segment()`), so these assert the surface wiring.
 const blockSegment = (source: string): { start: number; end: number }[] => {
   const blocks: { start: number; end: number }[] = [];
   let offset = 0;

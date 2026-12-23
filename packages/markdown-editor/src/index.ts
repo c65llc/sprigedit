@@ -1,8 +1,8 @@
-// @amicus/markdown-editor — the framework-free core of the Markdown editor.
+// @sprigedit/markdown-editor — the framework-free core of the Markdown editor.
 //
 // Imports no UI framework. A component package (React, Preact, Vue) mounts the
 // editor through `mountMarkdownEditor`, which lives at the
-// `@amicus/markdown-editor/mount` subpath and is deliberately NOT re-exported
+// `@sprigedit/markdown-editor/mount` subpath and is deliberately NOT re-exported
 // here: it pulls in the whole CodeMirror stack, so a host loads it with a
 // dynamic `import()` to keep that graph out of its first chunk. Its types are
 // re-exported below, because types cost nothing at runtime.

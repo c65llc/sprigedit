@@ -1,7 +1,7 @@
 {
-  "name": "@amicus/markdown-editor-vue",
+  "name": "@sprigedit/markdown-editor-vue",
   "version": "0.1.0",
-  "description": "Vue 3 component for the Markdown editor, with v-model: a thin wrapper over the framework-free @amicus/markdown-editor.",
+  "description": "Vue 3 component for the Markdown editor, with v-model: a thin wrapper over the framework-free @sprigedit/markdown-editor.",
   "license": "AGPL-3.0-only",
   "private": true,
   "type": "module",
@@ -28,14 +28,14 @@
     "ci": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run test:coverage"
   },
   "dependencies": {
-    "@amicus/markdown-editor": "workspace:*"
+    "@sprigedit/markdown-editor": "workspace:*"
   },
   "peerDependencies": {
     "vue": "^3.5.0"
   },
   "devDependencies": {
-    "@amicus/eslint-config": "workspace:*",
-    "@codemirror/view": "6.43.10",
+    "@sprigedit/eslint-config": "workspace:*",
+    "@codemirror/view": "6.43.15",
     "@eslint/js": "9.12.0",
     "@types/node": "26.6.6",
     "@typescript-eslint/eslint-plugin": "8.74.0",

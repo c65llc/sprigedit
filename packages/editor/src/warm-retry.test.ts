@@ -1,5 +1,5 @@
 // warmEditorCore's bounded-backoff retry (#799). Isolated in its own file so it
-// can mock `@amicus/editor-wasm`'s init to reject on demand — the real-wasm
+// can mock `@sprigedit/editor-wasm`'s init to reject on demand — the real-wasm
 // readiness suite (readiness.test.ts) can't, since it instantiates the actual
 // core. vitest isolates the module registry per file, so `coreReady`/`initPromise`
 // start fresh here.
@@ -8,7 +8,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 // Controllable init; the named exports must exist or `index.ts`'s import fails.
 // `vi.hoisted` so the fn exists before the hoisted `vi.mock` factory runs.
 const { initEditorWasm } = vi.hoisted(() => ({ initEditorWasm: vi.fn<() => Promise<unknown>>() }));
-vi.mock('@amicus/editor-wasm', () => ({
+vi.mock('@sprigedit/editor-wasm', () => ({
   default: initEditorWasm,
   segment: vi.fn(),
   offsetMap: vi.fn(),

@@ -21,11 +21,11 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@amicus/editor": "workspace:*",
-    "@amicus/markdown-editor": "workspace:*",
-    "@amicus/markdown-editor-preact": "workspace:*",
-    "@amicus/markdown-editor-react": "workspace:*",
-    "@amicus/markdown-editor-vue": "workspace:*",
+    "@sprigedit/editor": "workspace:*",
+    "@sprigedit/markdown-editor": "workspace:*",
+    "@sprigedit/markdown-editor-preact": "workspace:*",
+    "@sprigedit/markdown-editor-react": "workspace:*",
+    "@sprigedit/markdown-editor-vue": "workspace:*",
     "dompurify": "3.5.0",
     "markdown-it": "15.0.3",
     "preact": "10.29.8",
@@ -34,7 +34,7 @@
     "vue": "3.5.46"
   },
   "devDependencies": {
-    "@amicus/eslint-config": "workspace:*",
+    "@sprigedit/eslint-config": "workspace:*",
     "@eslint/js": "9.12.0",
     "@playwright/test": "1.65.1",
     "@types/node": "26.6.6",

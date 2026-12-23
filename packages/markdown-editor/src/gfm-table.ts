@@ -4,12 +4,12 @@
 // edit logic used to be hand-ported here (#564) AND in Swift
 // (the Apple app's `GfmTable.swift`, #537), kept identical by parallel
 // fixtures; both copies are gone — there is now ONE implementation, bridged to
-// web via `@amicus/editor` (over `@amicus/editor-wasm`) and to Apple/Android via
+// web via `@sprigedit/editor` (over `@sprigedit/editor-wasm`) and to Apple/Android via
 // UniFFI, exactly like `segment` / `highlightSpans` / `toggleInline`.
 //
 // The exported names + signatures are unchanged so `table-widget.ts`,
 // `rich-mode.ts`, `visual-mode.ts` and this package's barrel keep importing them
-// verbatim. Requires the host app to have called `@amicus/editor`'s
+// verbatim. Requires the host app to have called `@sprigedit/editor`'s
 // `initEditorCore()` at boot (it already does — Visual/Rich mode's `segment` has
 // the same requirement), which holds at every call site (these run only while
 // the editor is mounted). The dialect + canonical-form contract is documented on
@@ -29,4 +29,4 @@ export {
   moveColumn,
   type GfmTable,
   type TableAlign,
-} from '@amicus/editor';
+} from '@sprigedit/editor';

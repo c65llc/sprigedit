@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { EditorView } from '@codemirror/view';
-import { installRangeRectStubs } from '@amicus/editor/test-preset';
+import { installRangeRectStubs } from '@sprigedit/editor/test-preset';
 import { linkClickHandler, wikilinkAt, markdownLinkUrlAt, type LinkClickOptions } from './link-click';
 import { mentionDecorations, type EditorSigil } from './editor-extensions';
 

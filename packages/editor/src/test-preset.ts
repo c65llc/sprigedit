@@ -5,10 +5,10 @@
 // app's setup is a few compose-calls; app-specific shims (e.g. tasks's
 // virtualizer `offsetHeight`) stay in the app's own setup file.
 //
-// Lives in `@amicus/editor` (alongside `test-init`) because the editor mock
+// Lives in `@sprigedit/editor` (alongside `test-init`) because the editor mock
 // stubs *this* package's surface and every consumer already depends on
-// `@amicus/editor`. Imports `vitest` types only; the editor mock is returned as
-// a plain factory so callers pass it straight to `vi.mock('@amicus/editor', …)`
+// `@sprigedit/editor`. Imports `vitest` types only; the editor mock is returned as
+// a plain factory so callers pass it straight to `vi.mock('@sprigedit/editor', …)`
 // (vitest hoists `vi.mock`, but its factory runs lazily, so the imported helper
 // is callable at mock time).
 
@@ -76,14 +76,14 @@ export const clearStorageAfterEach = (): void => {
 };
 
 /**
- * The `@amicus/editor` mock used by suites that DON'T init the real wasm core
+ * The `@sprigedit/editor` mock used by suites that DON'T init the real wasm core
  * (sosta/tasks). The wasm editor core can't instantiate under jsdom, and boot
  * eagerly warms it, so the whole module is stubbed to inert no-ops; Visual-mode
  * wiring renders without calling the core (`createVisualMode` yields empty
- * segments). Editor-core behaviour is covered by `@amicus/ui` + `@amicus/editor`
+ * segments). Editor-core behaviour is covered by `@amicus/ui` + `@sprigedit/editor`
  * own tests and Playwright e2e.
  *
- * Pass the result straight to `vi.mock('@amicus/editor', editorCoreMock)`. Set
+ * Pass the result straight to `vi.mock('@sprigedit/editor', editorCoreMock)`. Set
  * `withToolbarCore: true` for hosts that mount the floating toolbar (#647) and
  * therefore reference `createToolbarCore` (tasks).
  */

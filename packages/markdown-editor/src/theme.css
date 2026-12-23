@@ -1,10 +1,10 @@
-/* @amicus/markdown-editor/theme.css — a plain default theme.
+/* @sprigedit/markdown-editor/theme.css — a plain default theme.
  *
  * The editor's CSS reads its colours, type and measures from custom properties
  * and declares almost none of them: in Pigeonpile the design system supplies
  * them. A host without one imports this file once, beside the editor:
  *
- *     import '@amicus/markdown-editor/theme.css';
+ *     import '@sprigedit/markdown-editor/theme.css';
  *
  * and gets a legible editor in light and dark — neutral greys, one blue
  * accent, the platform's own fonts. To restyle it, declare any of these names

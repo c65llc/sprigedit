@@ -2,16 +2,16 @@
 // framework-free `mountMarkdownEditor`, with `v-model` for the document. It
 // renders the host `div`, mounts the editor into it, hands it the full current
 // options whenever a prop changes, and destroys it on unmount — the same
-// contract as the React component in `@amicus/markdown-editor-react`.
+// contract as the React component in `@sprigedit/markdown-editor-react`.
 import { defineComponent, h, onBeforeUnmount, onMounted, shallowRef, toRaw, watch, type PropType } from 'vue';
 import {
   mountMarkdownEditor,
   type MarkdownEditorController,
   type MarkdownEditorHandle,
   type MarkdownEditorOptions,
-} from '@amicus/markdown-editor/mount';
+} from '@sprigedit/markdown-editor/mount';
 
-export type { MarkdownEditorHandle, MarkdownEditorOptions } from '@amicus/markdown-editor/mount';
+export type { MarkdownEditorHandle, MarkdownEditorOptions } from '@sprigedit/markdown-editor/mount';
 
 /** Every editor option except the document, which travels as `v-model`. */
 export type MarkdownEditorVueOptions = Omit<MarkdownEditorOptions, 'value' | 'onChange'>;

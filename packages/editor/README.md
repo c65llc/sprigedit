@@ -1,6 +1,6 @@
-# @amicus/editor
+# @sprigedit/editor
 
-Host-side glue around the wasm editor core (`@amicus/editor-wasm`, ADR 0014):
+Host-side glue around the wasm editor core (`@sprigedit/editor-wasm`, ADR 0014):
 it loads the core and builds the editor's mode options, so a host supplies
 **only its renderer**.
 
@@ -36,19 +36,19 @@ it loads the core and builds the editor's mode options, so a host supplies
 
 ```ts
 // Before the first render: wait for the core…
-import { initEditorCore } from '@amicus/editor';
+import { initEditorCore } from '@sprigedit/editor';
 await initEditorCore();
 
 // …or keep the ~450 KB fetch off first paint. `warmEditorCore()` loads it when
 // the browser is idle and retries a failed load. Until it is ready, Visual
 // mode shows the document as plain, editable Markdown, so re-read it once the
 // core arrives. Do NOT await this.
-import { warmEditorCore, onEditorCoreReady } from '@amicus/editor';
+import { warmEditorCore, onEditorCoreReady } from '@sprigedit/editor';
 warmEditorCore();
 const stop = onEditorCoreReady(() => handle.settle()); // `handle`: the editor's handle
 
 // The editor's options, made once at module scope:
-import { createRichMode, createToolbarCore } from '@amicus/editor';
+import { createRichMode, createToolbarCore } from '@sprigedit/editor';
 import { renderBlock } from './render';
 export const rich = createRichMode(renderBlock);
 export const toolbar = createToolbarCore();

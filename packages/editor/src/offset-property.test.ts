@@ -14,7 +14,7 @@
 // deterministically from the seed baked into the test.
 
 import { describe, it, expect } from 'vitest';
-import { richProjection, sourceToRich, richToSource, type RichProjection } from '@amicus/editor-wasm';
+import { richProjection, sourceToRich, richToSource, type RichProjection } from '@sprigedit/editor-wasm';
 import { toCmBlocks, toCmRange, toCharRange, toCmSpans, toCmRichProjection } from './offset';
 import { initEditorCoreSyncForTests } from './test-init';
 

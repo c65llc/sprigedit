@@ -1,10 +1,10 @@
 // The read-only surface, with even line endings to switch on and off.
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createEvenLines } from '@amicus/editor';
-import { Markdown } from '@amicus/markdown-editor-react';
+import { createEvenLines } from '@sprigedit/editor';
+import { Markdown } from '@sprigedit/markdown-editor-react';
 import { renderBlock } from './render';
-import '@amicus/markdown-editor/theme.css';
+import '@sprigedit/markdown-editor/theme.css';
 import './demo.css';
 
 const evenLines = createEvenLines();

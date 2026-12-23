@@ -70,7 +70,7 @@ import './editor.css';
 const TASK_MARKER = /^(\s*[-*+] )\[([ xX])\](?: |$)/;
 
 // --- The rich projection shape (structurally identical to the core's, redefined
-// here so the editor stays decoupled from `@amicus/editor-wasm` — the same
+// here so the editor stays decoupled from `@sprigedit/editor-wasm` — the same
 // convention as the former `RichSpan`). ---
 
 /** How a run's source slice relates to its rich presentation. */
@@ -944,7 +944,7 @@ const isCommittedPrefixLine = (text: string): boolean => text.endsWith(' ') && i
  * (`crates/amicus-editor/src/rich_projection.rs`), which is what the four native
  * shells call. It is restated here rather than imported for the reason stated at
  * the top of this file: the editor redefines the projection shape structurally
- * so it does not depend on `@amicus/editor-wasm`. The two are pinned to the same
+ * so it does not depend on `@sprigedit/editor-wasm`. The two are pinned to the same
  * answers by this module's tests and the core's.
  */
 const caretLineFullyReplaced = (

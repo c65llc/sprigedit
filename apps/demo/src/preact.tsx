@@ -2,8 +2,8 @@
 // The editor in Preact. No preact/compat: the component is plain Preact.
 import { render } from 'preact';
 import { useState } from 'preact/hooks';
-import { MarkdownEditor } from '@amicus/markdown-editor-preact';
-import type { EditorMode } from '@amicus/markdown-editor/mount';
+import { MarkdownEditor } from '@sprigedit/markdown-editor-preact';
+import type { EditorMode } from '@sprigedit/markdown-editor/mount';
 import { MODES, SAMPLE, describeLength, initEditorCore, rich, toolbar } from './shared';
 
 function App() {

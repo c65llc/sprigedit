@@ -2,7 +2,7 @@
 // framework-free `mountMarkdownEditor`. It renders the host `div`, mounts the
 // editor into it once, hands it the full current props on every commit, and
 // destroys it on unmount — the same contract as the React component in
-// `@amicus/markdown-editor-react`.
+// `@sprigedit/markdown-editor-react`.
 //
 // It imports nothing from `preact/compat`: compat installs global `options`
 // hooks on import (`onChange` → `onInput` on text inputs, `className` mapping)
@@ -14,9 +14,9 @@ import {
   type MarkdownEditorController,
   type MarkdownEditorHandle,
   type MarkdownEditorOptions,
-} from '@amicus/markdown-editor/mount';
+} from '@sprigedit/markdown-editor/mount';
 
-export type { MarkdownEditorHandle, MarkdownEditorOptions } from '@amicus/markdown-editor/mount';
+export type { MarkdownEditorHandle, MarkdownEditorOptions } from '@sprigedit/markdown-editor/mount';
 
 export interface MarkdownEditorProps extends MarkdownEditorOptions {
   readonly className?: string;

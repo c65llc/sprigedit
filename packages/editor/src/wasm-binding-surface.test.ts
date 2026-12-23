@@ -1,4 +1,4 @@
-// Binding-surface coverage for the shipped `@amicus/editor-wasm` artifact (#866 A).
+// Binding-surface coverage for the shipped `@sprigedit/editor-wasm` artifact (#866 A).
 // The golden + table + offset suites exercise most editor exports against the
 // crate's vectors; this fills the gaps so EVERY public export has at least one
 // Vitest test that calls it and asserts a real value (the Swift `SmokeTests.swift`
@@ -9,8 +9,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { describe, it, expect, beforeAll } from 'vitest';
-import * as editorWasm from '@amicus/editor-wasm';
-import { initSync, renderModel } from '@amicus/editor-wasm';
+import * as editorWasm from '@sprigedit/editor-wasm';
+import { initSync, renderModel } from '@sprigedit/editor-wasm';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 
@@ -20,7 +20,7 @@ beforeAll(() => {
   initSync({ module: readFileSync(resolve(repoRoot, 'packages/editor-wasm/pkg/amicus_editor_bg.wasm')) });
 });
 
-describe('@amicus/editor-wasm binding surface', () => {
+describe('@sprigedit/editor-wasm binding surface', () => {
   // renderModel is the one public export not driven by the golden/table/offset
   // suites — cover its ABI boundary + nested return shape (tsify round-trip).
   it('renderModel projects a heading block, collapsing the marker (real value)', () => {

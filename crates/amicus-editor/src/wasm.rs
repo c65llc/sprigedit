@@ -1,7 +1,7 @@
 //! Web / Tauri-frontend binding (`feature = "wasm"`).
 //!
 //! Phase 0 only **compile-checks** these wrappers (mirroring `amicus-search`);
-//! the `wasm-pack` → `@amicus/editor-wasm` packaging step is Phase 1.
+//! the `wasm-pack` → `@sprigedit/editor-wasm` packaging step is Phase 1.
 //!
 //! Build (Phase 1): `wasm-pack build crates/amicus-editor --features wasm --target web`.
 //!
@@ -315,7 +315,7 @@ pub fn rich_to_source(projection: RichProjection, rich_off: u32) -> u32 {
 // --- GFM table model (#722) ---
 //
 // `Option<GfmTable>` crosses the wasm boundary as `GfmTable | undefined`; the
-// `@amicus/editor` host adapter normalizes `undefined` → `null` to keep the
+// `@sprigedit/editor` host adapter normalizes `undefined` → `null` to keep the
 // `gfm-table.ts` signatures (which return `null`) stable for `@amicus/ui`.
 
 /// Parse a block's source as a GFM table (see [`crate::parse_gfm_table`]).
@@ -489,7 +489,7 @@ pub fn even_lines(paragraph: MeasuredParagraph, opts: EvenLinesOpts) -> EvenLine
 // They run on the host under `cargo test -p amicus-editor --features wasm`
 // (wasm-bindgen compiles for the host target; these exports are pure Rust over
 // `crate::` internals, so they run without a JS runtime). The generated `.js`/
-// `.d.ts` glue is exercised by `@amicus/editor`'s host-adapter parity tests; the
+// `.d.ts` glue is exercised by `@sprigedit/editor`'s host-adapter parity tests; the
 // committed-artifact drift gate in CI proves the glue rebuilds.
 #[cfg(test)]
 #[allow(clippy::disallowed_methods)] // tests may unwrap

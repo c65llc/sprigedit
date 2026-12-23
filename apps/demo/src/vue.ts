@@ -3,8 +3,8 @@
 //
 //   <MarkdownEditor v-model="value" :options="{ mode, rich, toolbar, 'aria-label': 'Document' }" />
 import { computed, createApp, defineComponent, h, ref } from 'vue';
-import { MarkdownEditor, type MarkdownEditorVueOptions } from '@amicus/markdown-editor-vue';
-import type { EditorMode } from '@amicus/markdown-editor/mount';
+import { MarkdownEditor, type MarkdownEditorVueOptions } from '@sprigedit/markdown-editor-vue';
+import type { EditorMode } from '@sprigedit/markdown-editor/mount';
 import { MODES, SAMPLE, describeLength, initEditorCore, rich, toolbar } from './shared';
 
 const App = defineComponent({

@@ -16,15 +16,15 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const TS = ['typecheck', 'lint', 'test:coverage'];
 const REQUIRED = {
-  '@amicus/editor': TS,
-  '@amicus/markdown-editor': TS,
-  '@amicus/markdown-editor-react': TS,
-  '@amicus/markdown-editor-preact': TS,
-  '@amicus/markdown-editor-vue': TS,
+  '@sprigedit/editor': TS,
+  '@sprigedit/markdown-editor': TS,
+  '@sprigedit/markdown-editor-react': TS,
+  '@sprigedit/markdown-editor-preact': TS,
+  '@sprigedit/markdown-editor-vue': TS,
   // Plain JavaScript: nothing to typecheck.
-  '@amicus/eslint-config': ['lint', 'test:coverage'],
+  '@sprigedit/eslint-config': ['lint', 'test:coverage'],
   // The committed wasm-pack artifact: `make wasm-check` is its gate.
-  '@amicus/editor-wasm': [],
+  '@sprigedit/editor-wasm': [],
   // The demo has no unit tests; its Playwright suite (`test:e2e`) needs a
   // browser, so `make ci` does not run it. `pnpm -F demo test:e2e` does.
   demo: ['typecheck', 'lint', 'test:e2e'],

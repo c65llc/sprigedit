@@ -13,7 +13,7 @@
 mail_addr_@host.com
 
 # The pnpm patch file name, which reads as an address (package.json, pnpm-lock.yaml).
-codemirror__view@6.43.10.patch
+codemirror__view@6.43.15.patch
 
 # The public home of the editor.
 c65llc/sprigedit

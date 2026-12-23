@@ -14,7 +14,7 @@ export default defineConfig({
       include: ['src/**/*.ts'],
       exclude: [
         'src/**/*.test.ts',
-        // The barrel wires the wasm core (`@amicus/editor-wasm` segment/init),
+        // The barrel wires the wasm core (`@sprigedit/editor-wasm` segment/init),
         // which can't instantiate under node; its glue is exercised in the apps'
         // Playwright e2e. The pure offset adapter (offset.ts) is gated below.
         'src/index.ts',

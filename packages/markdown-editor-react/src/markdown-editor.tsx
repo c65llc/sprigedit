@@ -65,4 +65,4 @@ export const MarkdownEditor = (props: MarkdownEditorProps): React.JSX.Element =>
 );
 
 // Source ink (036 · R18): the intensity vocabulary, beside the mode's.
-export type { SourceHighlighting } from '@amicus/markdown-editor';
+export type { SourceHighlighting } from '@sprigedit/markdown-editor';

@@ -1,13 +1,13 @@
 import js from '@eslint/js';
 import tsPlugin from '@typescript-eslint/eslint-plugin';
 import tsParser from '@typescript-eslint/parser';
-import { amicusConventions } from '@amicus/eslint-config';
+import { sprigeditConventions } from '@sprigedit/eslint-config';
 
 export default [
   { ignores: ['dist/**', 'node_modules/**', 'coverage/**', '*.config.ts', 'eslint.config.js'] },
   js.configs.recommended,
   // Suite-wide #756 rule: markers must reference an issue.
-  amicusConventions,
+  sprigeditConventions,
   {
     files: ['**/*.ts'],
     languageOptions: {

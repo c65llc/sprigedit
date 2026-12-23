@@ -1,5 +1,5 @@
 // Even line endings for rendered prose. The core (`evenLines` in
-// `@amicus/editor-wasm`, injected here) chooses the breaks; this module
+// `@sprigedit/editor-wasm`, injected here) chooses the breaks; this module
 // measures the words and lays the lines out.
 //
 // The text itself never changes: no `<br>`, no removed space. The stylesheet
@@ -24,7 +24,7 @@ export interface EvenLine {
   readonly letterSpacing: number;
 }
 
-/** The core, as {@link attachEvenLines} needs it. `createEvenLines` in `@amicus/editor` builds one. */
+/** The core, as {@link attachEvenLines} needs it. `createEvenLines` in `@sprigedit/editor` builds one. */
 export interface EvenLinesOptions {
   /** Choose the lines, or `null` while the core is still loading. */
   readonly breakLines: (

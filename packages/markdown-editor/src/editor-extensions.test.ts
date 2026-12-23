@@ -4,7 +4,7 @@ import { EditorView, runScopeHandlers } from '@codemirror/view';
 import { CompletionContext } from '@codemirror/autocomplete';
 import { undo } from '@codemirror/commands';
 import { forceParsing } from '@codemirror/language';
-import { createRichMode } from '@amicus/editor';
+import { createRichMode } from '@sprigedit/editor';
 import {
   mentionRanges,
   mentionCompletionSource,
@@ -64,6 +64,36 @@ describe('mentionCompletionSource', () => {
   it('routes to the matching source by sigil', () => {
     const result = source(completionAt('ping @da'));
     expect(result!.options.map((o) => o.label)).toEqual(['dave', 'dana']);
+  });
+
+  it('completes a name in parts when the source says what joins them', () => {
+    const names = ['trip.timeline', 'trip.timeline#days', 'trip.day'];
+    const refs: MentionSource = {
+      sigil: '@',
+      nameCharacters: '.#/~',
+      options: (q) => names.filter((o) => o.startsWith(q)),
+    };
+    const whole = mentionCompletionSource([tags, refs])(completionAt('Tap @trip.timeline#da'));
+    expect(whole!.from).toBe('Tap @'.length);
+    expect(whole!.options.map((o) => o.label)).toEqual(['trip.timeline#days']);
+    // The list is kept while one part is typed, and asked for again at the next.
+    const validFor = mentionCompletionSource([refs])(completionAt('Tap @trip.ti'))!.validFor as RegExp;
+    expect(['trip.time', 'trip.', 'trip.timeline#', 'trips'].map((text) => validFor.test(text))).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ]);
+    // Without them a name still ends at the first such character.
+    expect(source(completionAt('see @dave.x'))).toBeNull();
+  });
+
+  it('takes a hyphen among the joining characters as itself, not as a range', () => {
+    const labels = (nameCharacters: string, text: string) =>
+      mentionCompletionSource([{ sigil: '@', nameCharacters, options: () => ['a/b-c'] }])(completionAt(text))?.options;
+    expect(labels('.#/~-', 'see @a/b')).toHaveLength(1);
+    expect(labels('/-~', 'see @a/b')).toHaveLength(1);
+    expect(labels('/-~', 'see @a:b')).toBeUndefined();
   });
 
   it('does not trigger mid-word (no boundary before the sigil)', () => {

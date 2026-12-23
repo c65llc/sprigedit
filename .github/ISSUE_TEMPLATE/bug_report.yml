@@ -25,11 +25,11 @@ body:
       label: Package
       multiple: true
       options:
-        - '@amicus/markdown-editor (no framework)'
-        - '@amicus/markdown-editor-react'
-        - '@amicus/markdown-editor-preact'
-        - '@amicus/markdown-editor-vue'
-        - '@amicus/editor or @amicus/editor-wasm'
+        - '@sprigedit/markdown-editor (no framework)'
+        - '@sprigedit/markdown-editor-react'
+        - '@sprigedit/markdown-editor-preact'
+        - '@sprigedit/markdown-editor-vue'
+        - '@sprigedit/editor or @sprigedit/editor-wasm'
         - crates/amicus-editor (Rust)
         - apps/demo
         - Build or CI

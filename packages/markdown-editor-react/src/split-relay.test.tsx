@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { EditorView } from '@codemirror/view';
 import { undo } from '@codemirror/commands';
 import MarkdownEditor from './markdown-editor-impl';
-import { createSplitSyncGroup } from '@amicus/markdown-editor';
+import { createSplitSyncGroup } from '@sprigedit/markdown-editor';
 
 /**
  * The split-view relay (#2178): two `<MarkdownEditor>` panes bound to ONE host

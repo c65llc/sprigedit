@@ -1,11 +1,11 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach } from 'vitest';
-import { initEditorCoreSyncForTests } from '@amicus/editor/test-init';
+import { initEditorCoreSyncForTests } from '@sprigedit/editor/test-init';
 
 // The GFM table model now lives in the Rust editor core (#722), bridged through
-// `@amicus/editor`/`@amicus/editor-wasm`; the table widget calls it
+// `@sprigedit/editor`/`@sprigedit/editor-wasm`; the table widget calls it
 // synchronously while mounted. Apps init the wasm core at boot via
-// `@amicus/editor`'s `initEditorCore()`; under jsdom we instantiate the
+// `@sprigedit/editor`'s `initEditorCore()`; under jsdom we instantiate the
 // committed artifact synchronously so `TableWidget` and friends work in
 // component tests.
 initEditorCoreSyncForTests();

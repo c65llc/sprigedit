@@ -1,7 +1,7 @@
-# @amicus/markdown-editor-react
+# @sprigedit/markdown-editor-react
 
 React components for the Markdown editor, consumed as TypeScript source. It
-re-exports the framework-free core, `@amicus/markdown-editor`, so a React host
+re-exports the framework-free core, `@sprigedit/markdown-editor`, so a React host
 needs only this package for the editor's code. React 19.
 
 | Subpath          | What                                                                    |
@@ -23,16 +23,16 @@ README (a git submodule, a pnpm workspace entry, Vite and the
 ```json
 {
   "dependencies": {
-    "@amicus/editor": "workspace:*",
-    "@amicus/markdown-editor": "workspace:*",
-    "@amicus/markdown-editor-react": "workspace:*",
+    "@sprigedit/editor": "workspace:*",
+    "@sprigedit/markdown-editor": "workspace:*",
+    "@sprigedit/markdown-editor-react": "workspace:*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   }
 }
 ```
 
-`@amicus/markdown-editor` is listed for its `theme.css`; the components come
+`@sprigedit/markdown-editor` is listed for its `theme.css`; the components come
 from this package. Add `"jsx": "react-jsx"` to the TypeScript settings.
 
 ## Use
@@ -40,9 +40,9 @@ from this package. Add `"jsx": "react-jsx"` to the TypeScript settings.
 ```tsx
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@amicus/markdown-editor/theme.css';
-import { createRichMode, createToolbarCore, initEditorCore } from '@amicus/editor';
-import { MarkdownEditor, type EditorMode } from '@amicus/markdown-editor-react';
+import '@sprigedit/markdown-editor/theme.css';
+import { createRichMode, createToolbarCore, initEditorCore } from '@sprigedit/editor';
+import { MarkdownEditor, type EditorMode } from '@sprigedit/markdown-editor-react';
 import { renderBlock } from './render'; // Markdown → sanitised HTML
 
 // Stable objects, made once: a new `rich` re-reads the whole document.
@@ -99,7 +99,7 @@ React only: `Markdown` (a read-only rendered document), `ModeSwitcher` and
 with letter and word spacing changes too small to notice. It is off by default:
 
 ```tsx
-import { createEvenLines } from '@amicus/editor';
+import { createEvenLines } from '@sprigedit/editor';
 
 const evenLines = createEvenLines(); // once, at module scope; 'meticulous' pulls harder
 
@@ -115,7 +115,7 @@ rendered text work as before. Paragraphs and simple list items are set. One that
 holds an image or a nested list, or is not left-aligned, left-to-right prose,
 keeps the browser's own wrapping. The phrase rules (never end a line on "the")
 are English. Other frameworks can call `attachEvenLines` from
-`@amicus/markdown-editor` on any rendered, read-only element.
+`@sprigedit/markdown-editor` on any rendered, read-only element.
 
 The line breaker is ported from [Good Rag](https://goodrag.design) (MIT, ©
 Jean Chen); its licence is in `crates/amicus-editor/src/line_breaks.rs`.

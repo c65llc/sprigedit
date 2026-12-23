@@ -289,26 +289,26 @@ export interface MarkdownEditorOptions {
    */
   readonly firstLineTitle?: boolean;
   /**
-   * Visual-mode dependencies: a block `segment` (from `@amicus/editor-wasm`, in
+   * Visual-mode dependencies: a block `segment` (from `@sprigedit/editor-wasm`, in
    * CM positions) and a sanitized `renderBlock`. Pass a **stable** reference —
    * a new object re-segments the document. Ignored in source mode.
    */
   readonly visual?: VisualModeOptions;
   /**
    * Rich-mode dependencies (#626): Visual mode's plus the core span classifier
-   * (`@amicus/editor`'s `createRichMode()`). Pass a **stable** reference.
+   * (`@sprigedit/editor`'s `createRichMode()`). Pass a **stable** reference.
    * Ignored outside `'rich'` mode.
    */
   readonly rich?: RichModeOptions;
   /**
-   * Contextual floating-toolbar core hooks (#468): pass `@amicus/editor`'s
+   * Contextual floating-toolbar core hooks (#468): pass `@sprigedit/editor`'s
    * `createToolbarCore()` to enable the selection toolbar + its keyboard
    * shortcuts in both modes. Treated as create-time config — pass a stable
    * value (module-scope). Omit to disable.
    */
   readonly toolbar?: FloatingToolbarOptions;
   /**
-   * Whole-document formatter core hook (#629): pass `@amicus/editor`'s
+   * Whole-document formatter core hook (#629): pass `@sprigedit/editor`'s
    * `formatDocument` to enable the handle's `formatDocument()` (the Format
    * menu / ⇧⌥⌘F path). Injected as its own create-time option — the same
    * decoupling as `visual`/`rich`/`toolbar`, kept separate from the toolbar

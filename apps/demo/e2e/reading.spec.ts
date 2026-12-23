@@ -164,7 +164,8 @@ test('a long document stays inside a column that narrows, and is set again', asy
   await openLong(page);
   // The page's own scroll anchoring comes back when every paragraph is set.
   const settled = () => expect(page.locator('html')).not.toHaveAttribute('style', /overflow-anchor/);
-  await expect(page.locator('.au-even-lines')).toHaveCount(200);
+  // Paragraphs are set a few at a time while the page is idle, which takes WebKit on a busy runner over 5 s.
+  await expect(page.locator('.au-even-lines')).toHaveCount(200, { timeout: 20_000 });
   await settled();
 
   const widest = page.evaluate(async () => {

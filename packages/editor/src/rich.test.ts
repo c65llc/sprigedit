@@ -3,7 +3,7 @@
 // classification semantics are pinned by the golden vectors (golden.test.ts);
 // this suite proves the CM-offset contract Rich mode consumes — UTF-16 out,
 // astral characters included — and the `createRichMode` options shape. Unlike
-// golden.test.ts (which calls into `@amicus/editor-wasm` directly), these
+// golden.test.ts (which calls into `@sprigedit/editor-wasm` directly), these
 // wrappers ride the readiness gate (#797), so we bootstrap via
 // `initEditorCoreSyncForTests` — it both instantiates the artifact AND flips the
 // `coreReady` flag that `highlightBlock`/`segmentForEditor`/`mapVisualToSource`
