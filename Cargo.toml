@@ -20,7 +20,7 @@ serde = { version = "1", features = ["derive"] }
 # parse-then-print is not a fixed point and a double can come back one digit off.
 serde_json = { version = "1", features = ["float_roundtrip"] }
 tsify-next = { version = "0.5", default-features = false, features = ["js"] }
-uniffi = "0.32"
+uniffi = "0.33"
 wasm-bindgen = "0.2"
 
 # Lint levels are "warn" here; CI runs `cargo clippy -- -D warnings`, which
